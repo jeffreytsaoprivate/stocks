@@ -259,6 +259,24 @@
           <span class="hint">Weekend or holiday dates use the last close on or before that date.</span>
         </div>
       </div>
+
+      <div class="row-label" style="margin-top:10px;">
+        <span class="idx">DEBUG</span>
+        <div class="row-label-wrap">
+          <h2>Firebase connection</h2>
+          <p>Copy this log if saving to Firebase isn't working.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="set-row" style="margin-bottom:10px;">
+          <button class="btn" id="dbgRead">Test read</button>
+          <button class="btn" id="dbgWrite">Test write</button>
+          <button class="btn" id="dbgReconnect">Reconnect</button>
+          <button class="btn" id="dbgCopy">Copy log</button>
+          <span class="hint">"Test write" writes a small timestamp to <span class="mono">…/public/data/volatility/_debugPing</span>.</span>
+        </div>
+        <pre id="debugLog" class="mono" style="margin:0; max-height:340px; overflow:auto; white-space:pre-wrap; font-size:11.5px; line-height:1.5; background:#0d1117; border:1px solid var(--panel-border); border-radius:6px; padding:10px; color:#c9d1dc;"></pre>
+      </div>
     </section>
   </div>
 </main>
@@ -274,16 +292,22 @@
 // instead (the status pill in the header says which one is in use).
 // ===========================================================================
 const FIREBASE_CONFIG = {
-        apiKey: "AIzaSyBneeyGlDn5csKxfxEW1rufZ6-d8mBF2ow",
-        authDomain: "public-4b925.firebaseapp.com",
-        projectId: "public-4b925",
-        storageBucket: "public-4b925.firebasestorage.app",
-        messagingSenderId: "204296915157",
-        appId: "1:204296915157:web:1ba42818704e3bcaa9ba5c",
-        measurementId: "G-E85CLC0M3W"
+  apiKey: "AIzaSyBneeyGlDn5csKxfxEW1rufZ6-d8mBF2ow",
+  authDomain: "public-4b925.firebaseapp.com",
+  projectId: "public-4b925",
+  storageBucket: "public-4b925.firebasestorage.app",
+  messagingSenderId: "204296915157",
+  appId: "1:204296915157:web:1ba42818704e3bcaa9ba5c",
+  measurementId: "G-E85CLC0M3W",
 };
+// Same hierarchy as lib/firebase_public.js:
+//   artifacts/{appId}/public/data/{collectionName}/{docId}
+// with anonymous sign-in before any read/write.
 const FIRESTORE_COLLECTION = 'volatility';
 const FIRESTORE_DOC = 'settings';
+const collPath = () => `artifacts/${FIREBASE_CONFIG.appId}/public/data/${FIRESTORE_COLLECTION}`;
+const docRef = id => fsApi.doc(db, 'artifacts', FIREBASE_CONFIG.appId, 'public', 'data', FIRESTORE_COLLECTION, id);
+let authApi = null, auth = null, authUid = null;
 const LOCAL_KEY = 'volatility-settings-v1';
 const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/SP500.js';
 
@@ -354,18 +378,117 @@ function setSaveStatus(kind, text){
   el.querySelector('span').textContent = text;
 }
 
+// ---------------------------------------------------------------------------
+// Debug log (shown on the Settings page and mirrored to the browser console)
+// ---------------------------------------------------------------------------
+const debugLines = [];
+function dbg(msg, level = 'info'){
+  const line = new Date().toISOString().slice(11, 23) + '  ' + (level === 'error' ? '✖ ' : level === 'ok' ? '✔ ' : '· ') + msg;
+  debugLines.push(line);
+  (level === 'error' ? console.error : console.log)('[volatility] ' + msg);
+  const el = document.getElementById('debugLog');
+  if (el) { el.textContent = debugLines.join('\n'); el.scrollTop = el.scrollHeight; }
+}
+const mask = v => !v ? '(empty)' : v.length <= 10 ? v : v.slice(0, 6) + '…' + v.slice(-4) + ' (' + v.length + ' chars)';
+
+// Plain-English hint for the most common Firestore failure codes.
+function firebaseHint(e){
+  const code = (e && e.code) || '';
+  const msg = String((e && e.message) || '');
+  if (code === 'permission-denied' || /insufficient permissions/i.test(msg))
+    return 'Firestore security rules are blocking this. Check that rules allow signed-in users to read/write ' + collPath() + ', and that anonymous sign-in succeeded above.';
+  if (/database .*does not exist|NOT_FOUND/i.test(msg) || code === 'not-found')
+    return 'No Firestore database in this project yet — create one in the Firebase console (Build → Firestore Database).';
+  if (code === 'unavailable' || /offline/i.test(msg))
+    return 'Could not reach Firestore (network/ad-blocker/VPN), or projectId is wrong.';
+  if (/api[- ]?key/i.test(msg) || code === 'invalid-api-key')
+    return 'API key rejected — check apiKey, and any HTTP-referrer restrictions on the key in Google Cloud console (this page\'s origin must be allowed).';
+  if (code === 'failed-precondition')
+    return 'Firestore is not enabled for this project, or a precondition failed — see message.';
+  if (/Failed to fetch dynamically imported module|import/i.test(msg))
+    return 'Could not download the Firebase SDK from gstatic.com (network or blocker).';
+  return '';
+}
+function logError(where, e){
+  dbg(where + ' FAILED', 'error');
+  dbg('   code:    ' + ((e && e.code) || '(none)'), 'error');
+  dbg('   name:    ' + ((e && e.name) || '(none)'), 'error');
+  dbg('   message: ' + ((e && e.message) || String(e)), 'error');
+  const h = firebaseHint(e);
+  if (h) dbg('   hint:    ' + h, 'error');
+}
+function withTimeout(promise, ms, label){
+  return Promise.race([promise, new Promise((_, rej) => setTimeout(() => {
+    const err = new Error(label + ' timed out after ' + ms / 1000 + 's'); err.code = 'timeout'; rej(err);
+  }, ms))]);
+}
+
 async function initFirebase(){
-  if (!FIREBASE_CONFIG.apiKey) return false;
+  dbg('Page origin: ' + location.origin + '  (protocol ' + location.protocol + ')');
+  dbg('Config: projectId=' + (FIREBASE_CONFIG.projectId || '(empty)') +
+      '  authDomain=' + (FIREBASE_CONFIG.authDomain || '(empty)') +
+      '  apiKey=' + mask(FIREBASE_CONFIG.apiKey) +
+      '  appId=' + mask(FIREBASE_CONFIG.appId));
+  dbg('Firestore doc: ' + collPath() + '/' + FIRESTORE_DOC);
+  if (!FIREBASE_CONFIG.apiKey) { dbg('apiKey is empty → Firebase disabled, using localStorage', 'error'); return false; }
+  if (!FIREBASE_CONFIG.projectId) dbg('projectId is empty — Firestore needs it', 'error');
   try {
+    dbg('Importing Firebase SDK 10.12.2 from gstatic…');
     const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
     fsApi = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const app = appMod.initializeApp(FIREBASE_CONFIG);
+    dbg('SDK loaded', 'ok');
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
     db = fsApi.getFirestore(app);
+    dbg('initializeApp + getFirestore OK', 'ok');
+
+    dbg('Signing in anonymously…');
+    authApi = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    auth = authApi.getAuth(app);
+    if (!auth.currentUser) {
+      try {
+        await withTimeout(authApi.signInAnonymously(auth), 15000, 'signInAnonymously');
+      } catch (e) {
+        logError('Anonymous sign-in', e);
+        if (e.code === 'auth/operation-not-allowed') dbg('   hint:    enable Anonymous sign-in in Firebase console → Authentication → Sign-in method', 'error');
+        if (e.code === 'auth/unauthorized-domain' || /domain/i.test(e.message || '')) dbg('   hint:    add ' + location.hostname + ' to Authentication → Settings → Authorized domains', 'error');
+        db = null;
+        return false;
+      }
+    }
+    authUid = auth.currentUser && auth.currentUser.uid;
+    dbg('Signed in anonymously, uid=' + authUid, 'ok');
     return true;
   } catch (e) {
-    console.error('Firebase init failed', e);
+    logError('Firebase init', e);
+    db = null;
     return false;
   }
+}
+
+async function debugRead(){
+  if (!db) { dbg('No Firestore connection — press Reconnect', 'error'); return; }
+  const t0 = performance.now();
+  dbg('getDoc ' + collPath() + '/' + FIRESTORE_DOC + ' …');
+  try {
+    const snap = await withTimeout(fsApi.getDoc(docRef(FIRESTORE_DOC)), 15000, 'getDoc');
+    const ms = Math.round(performance.now() - t0);
+    if (snap.exists()) {
+      const d = snap.data();
+      dbg(`read OK in ${ms} ms — ${Array.isArray(d.events) ? d.events.length : 0} events, updatedAt ${d.updatedAt || '?'}, fromCache=${snap.metadata.fromCache}`, 'ok');
+    } else {
+      dbg(`read OK in ${ms} ms — document does not exist yet (will be created on first save)`, 'ok');
+    }
+    return snap;
+  } catch (e) { logError('getDoc', e); throw e; }
+}
+async function debugWrite(){
+  if (!db) { dbg('No Firestore connection — press Reconnect', 'error'); return; }
+  const t0 = performance.now();
+  dbg('setDoc ' + collPath() + '/_debugPing …');
+  try {
+    await withTimeout(fsApi.setDoc(docRef('_debugPing'), { at: new Date().toISOString(), origin: location.origin }), 15000, 'setDoc');
+    dbg('write OK in ' + Math.round(performance.now() - t0) + ' ms', 'ok');
+  } catch (e) { logError('setDoc', e); }
 }
 
 function normalizeSettings(raw){
@@ -386,12 +509,11 @@ async function loadSettings(){
   let raw = null;
   if (db) {
     try {
-      const snap = await fsApi.getDoc(fsApi.doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC));
-      if (snap.exists()) raw = snap.data();
+      const snap = await debugRead();
+      if (snap && snap.exists()) raw = snap.data();
       setSaveStatus('ok', 'Synced with Firebase');
     } catch (e) {
-      console.error(e);
-      setSaveStatus('err', 'Firebase read failed — using local copy');
+      setSaveStatus('err', 'Firebase read failed (' + (e.code || 'error') + ') — see Settings → Debug');
       db = null;
     }
   }
@@ -422,11 +544,12 @@ async function saveNow(){
     return;
   }
   try {
-    await fsApi.setDoc(fsApi.doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC), payload);
+    await withTimeout(fsApi.setDoc(docRef(FIRESTORE_DOC), payload), 15000, 'save');
     setSaveStatus('ok', 'Saved to Firebase · ' + new Date().toLocaleTimeString());
+    dbg('saved settings (' + settings.events.length + ' events)', 'ok');
   } catch (e) {
-    console.error(e);
-    setSaveStatus('err', 'Firebase save failed — saved locally');
+    logError('save', e);
+    setSaveStatus('err', 'Firebase save failed (' + (e.code || 'error') + ') — saved locally');
   }
 }
 
@@ -867,6 +990,20 @@ function wire(){
     if (first) { first.focus(); first.select(); }
   });
 
+  document.getElementById('dbgRead').addEventListener('click', () => debugRead().catch(() => {}));
+  document.getElementById('dbgWrite').addEventListener('click', () => debugWrite());
+  document.getElementById('dbgReconnect').addEventListener('click', async () => {
+    dbg('— Reconnect —');
+    if (await initFirebase()) {
+      try { await debugRead(); setSaveStatus('ok', 'Connected to Firebase'); scheduleSave(); }
+      catch (e) { setSaveStatus('err', 'Firebase read failed (' + (e.code || 'error') + ') — see Settings → Debug'); }
+    }
+  });
+  document.getElementById('dbgCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(debugLines.join('\n')); dbg('log copied to clipboard', 'ok'); }
+    catch { dbg('clipboard blocked — select the text and copy manually', 'error'); }
+  });
+
   const summary = document.getElementById('summaryTable');
   let hoverId = null;
   summary.addEventListener('mouseover', e => {
@@ -894,6 +1031,9 @@ function wire(){
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+window.addEventListener('unhandledrejection', ev => logError('unhandled promise', ev.reason));
+window.addEventListener('error', ev => dbg('JS error: ' + ev.message + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || ''), 'error'));
+
 async function boot(){
   try {
     setLoading('Connecting to Firebase…');
@@ -926,6 +1066,7 @@ async function boot(){
     hideLoading();
   } catch (e) {
     console.error(e);
+    logError('boot', e);
     loadingFailed('Failed to load', e.message + ' — check your connection and reload.');
   }
 }
