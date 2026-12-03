@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S&amp;P500 &amp; VIX around market events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #10141b;
+    --panel: #171d27;
+    --panel-border: #262f3d;
+    --text: #e7ebf2;
+    --text-dim: #8996ab;
+    --grid: #223047;
+    --gspc: #5fb0e0;
+    --vix: #e05f7e;
+    --accent: #4fd1a5;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Space Grotesk', system-ui, sans-serif; }
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; }
+
+  header{
+    padding: 24px clamp(16px,4vw,40px) 16px;
+    border-bottom: 1px solid var(--panel-border);
+    display:flex; flex-direction:column; gap:16px;
+    position: sticky; top:0; z-index:10;
+    background: linear-gradient(180deg, var(--bg) 80%, rgba(16,20,27,0.85));
+    backdrop-filter: blur(6px);
+  }
+  .title-row{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  h1{ margin:0; font-size: clamp(20px, 2.4vw, 28px); font-weight:700; letter-spacing:-0.01em; }
+  h1 .dim{ color:var(--text-dim); font-weight:500; }
+  #asOf{ color:var(--text-dim); font-size:12.5px; }
+
+  .controls{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .range-group{ display:inline-flex; background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:3px; gap:2px; }
+  .range-btn{
+    appearance:none; border:none; background:transparent; color:var(--text-dim);
+    font-family:inherit; font-size:13px; font-weight:600; letter-spacing:.01em;
+    padding:7px 14px; border-radius:6px; cursor:pointer; transition: background .15s, color .15s;
+  }
+  .range-btn:hover{ color: var(--text); }
+  .range-btn.active{ background: var(--accent); color:#0b1710; }
+
+  .roll-toggle{ display:inline-flex; background:#131822; border:1px solid var(--panel-border); border-radius:7px; padding:2px; gap:2px; }
+  .roll-btn{
+    appearance:none; border:none; background:transparent; color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
+    padding:5px 9px; border-radius:5px; cursor:pointer; transition: background .15s, color .15s;
+  }
+  .roll-btn:hover{ color: var(--text); }
+  .roll-btn.active{ background: var(--accent); color:#0b1710; }
+
+  .save-status{ font-size:11.5px; color:var(--text-dim); margin-left:auto; display:flex; align-items:center; gap:6px; }
+  .save-status i{ width:8px; height:8px; border-radius:50%; background:var(--text-dim); display:inline-block; }
+  .save-status.ok i{ background:#59d19a; }
+  .save-status.busy i{ background:#e0a85f; }
+  .save-status.err i{ background:#e2687e; }
+
+  .ticker-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .chip{ display:flex; align-items:baseline; gap:8px; background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 12px; min-width:170px; }
+  .chip .swatch{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .chip .sym{ font-weight:700; font-size:13px; }
+  .chip .px{ font-size:13px; margin-left:auto; }
+  .chip .chg{ font-size:12px; font-weight:600; }
+  .up{ color:#59d19a; } .down{ color:#e2687e; }
+
+  main{ padding: 22px clamp(16px,4vw,40px) 60px; display:flex; flex-direction:column; gap:30px; }
+  .view{ display:none; flex-direction:column; gap:30px; }
+  .view.active{ display:flex; }
+
+  .row-label{ display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .row-label .idx{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--bg); background:var(--text-dim); border-radius:4px; padding:2px 6px; font-weight:600; }
+  .row-label h2{ font-size:15px; margin:0; font-weight:600; }
+  .row-label p{ margin:2px 0 0; font-size:12.5px; color:var(--text-dim); }
+  .row-label-wrap{ display:flex; flex-direction:column; }
+
+  .grid2{ display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+  @media (max-width: 1100px){ .grid2{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:14px 14px 10px; display:flex; flex-direction:column; }
+  .panel-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; gap:10px; }
+  .panel-head .sym{ font-weight:700; font-size:13.5px; }
+  .panel-head .sub{ font-size:11.5px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-align:right; }
+  .chart-wrap{ position:relative; height:440px; }
+
+  .legend-row{ display:flex; gap:6px 8px; flex-wrap:wrap; font-size:11.5px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .legend-item{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--panel-border); border-radius:6px; cursor:pointer; user-select:none; background:#131822; }
+  .legend-item:hover{ color:var(--text); }
+  .legend-item.off{ opacity:.35; }
+  .legend-item.latest{ color:var(--text); border-color:#3a475f; font-weight:700; }
+  .legend-item i{ width:14px; height:3px; border-radius:2px; display:inline-block; }
+  .legend-item.latest i{ height:5px; }
+  .legend-item.avg i{ background:repeating-linear-gradient(90deg,#e7ebf2 0 5px,transparent 5px 8px); height:3px; }
+  .legend-item.band i{ background:rgba(231,235,242,0.22); height:10px; }
+  .legend-item.static{ cursor:default; }
+
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td{ padding:7px 10px; border-bottom:1px solid var(--panel-border); text-align:right; white-space:nowrap; }
+  th{ color:var(--text-dim); font-weight:600; font-size:11.5px; font-family:'IBM Plex Mono',monospace; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2){ text-align:left; }
+  td.num{ font-family:'IBM Plex Mono',monospace; }
+  tr.latest td{ font-weight:700; }
+  #summaryTable th.sep, #summaryTable td.sep{ border-left:1px solid #3a475f; }
+  #summaryTable tr[data-id]{ cursor:default; transition: background .1s; }
+  #summaryTable tr[data-id]:hover td, #summaryTable tr.hl td{ background:#1f2836; }
+  #summaryTable tr[data-id]:hover td:first-child{ box-shadow: inset 3px 0 0 var(--accent); }
+  tr.avg td{ color:var(--text-dim); font-style:italic; }
+  .table-scroll{ overflow-x:auto; }
+  th.grp{ text-align:center; border-bottom:none; }
+
+  /* Settings */
+  .settings-grid{ display:grid; grid-template-columns: 1fr; gap:16px; max-width:900px; }
+  .set-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:13px; }
+  .set-row label{ color:var(--text-dim); font-size:12px; font-family:'IBM Plex Mono',monospace; min-width:150px; }
+  input[type=text], input[type=date], input[type=number]{
+    background:#131822; color:var(--text); border:1px solid var(--panel-border); border-radius:6px;
+    padding:7px 9px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color-scheme: dark;
+  }
+  input[type=text]{ width:100%; min-width:220px; }
+  input[type=number]{ width:90px; }
+  input:focus{ outline:none; border-color:var(--accent); }
+  input[type=checkbox]{ accent-color: var(--accent); width:15px; height:15px; cursor:pointer; }
+  .events-table td{ text-align:left; }
+  .events-table td.cov{ font-size:11.5px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .events-table td.cov.warn{ color:#e0a85f; }
+  .btn{
+    appearance:none; border:1px solid var(--panel-border); background:#131822; color:var(--text);
+    font-family:'IBM Plex Mono',monospace; font-size:12px; padding:7px 12px; border-radius:6px; cursor:pointer;
+  }
+  .btn:hover{ border-color:#3a475f; }
+  .btn.primary{ background:var(--accent); color:#0b1710; border-color:var(--accent); font-weight:700; }
+  .btn.del{ color:#e2687e; padding:5px 9px; }
+  .swatch-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .hint{ font-size:12px; color:var(--text-dim); margin:0; }
+
+  footer{ padding: 0 clamp(16px,4vw,40px) 30px; color:var(--text-dim); font-size:11.5px; }
+
+  .loading-overlay{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; background: rgba(10,13,18,0.92); backdrop-filter: blur(3px); transition: opacity .4s ease; }
+  .loading-overlay.hidden{ opacity:0; pointer-events:none; }
+  .loading-box{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:30px 34px; width:min(380px, 86vw); display:flex; flex-direction:column; align-items:center; gap:14px; box-shadow:0 20px 60px rgba(0,0,0,0.45); }
+  .loading-spinner{ width:34px; height:34px; border-radius:50%; flex:none; border:3px solid #263143; border-top-color:var(--accent); animation: loading-spin 0.9s linear infinite; }
+  @keyframes loading-spin{ to{ transform:rotate(360deg); } }
+  .loading-title{ font-weight:700; font-size:15px; }
+  .loading-status{ font-size:13px; color:var(--text); text-align:center; min-height:18px; }
+  .loading-detail{ font-size:11px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-align:center; min-height:14px; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner" id="loadingSpinner"></div>
+    <div class="loading-title">Loading market data</div>
+    <div class="loading-status" id="loadingStatus">Connecting&hellip;</div>
+    <div class="loading-detail" id="loadingDetail"></div>
+  </div>
+</div>
+
+<header>
+  <div class="title-row">
+    <h1>S&amp;P500 <span class="dim">&amp;</span> VIX <span class="dim">around event dates</span></h1>
+    <div id="asOf" class="mono"></div>
+  </div>
+  <div class="controls">
+    <div class="range-group" id="tabGroup">
+      <button class="range-btn active" data-tab="charts">Charts</button>
+      <button class="range-btn" data-tab="settings">Settings</button>
+    </div>
+    <div class="roll-toggle" id="avgModeGroup" title="Which events go into the average and SD band">
+      <button type="button" class="roll-btn active" data-avg="all">Avg: all events</button>
+      <button type="button" class="roll-btn" data-avg="excl">Avg: excl. latest</button>
+    </div>
+    <div class="ticker-row" id="tickerRow"></div>
+    <div class="save-status" id="saveStatus"><i></i><span>Loading settings…</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= CHARTS ================= -->
+  <div class="view active" id="view-charts">
+    <section>
+      <div class="row-label">
+        <span class="idx">EVENTS</span>
+        <div class="row-label-wrap">
+          <h2>Event dates</h2>
+          <p>Click an event to show / hide it. The most recent event is drawn thicker.</p>
+        </div>
+      </div>
+      <div class="legend-row" id="eventLegend"></div>
+    </section>
+
+    <section>
+      <div class="row-label">
+        <span class="idx">ROW 1</span>
+        <div class="row-label-wrap">
+          <h2>% change from the event date</h2>
+          <p id="row1Sub">Calendar days from the event date (day 0 = last close on or before the event date)</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><span class="sym" style="color:var(--gspc)">S&amp;P500</span><span class="sub" id="sub-gspc"></span></div>
+          <div class="chart-wrap"><canvas id="chart-gspc"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="sym" style="color:var(--vix)">VIX</span><span class="sub" id="sub-vix"></span></div>
+          <div class="chart-wrap"><canvas id="chart-vix"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row-label">
+        <span class="idx">ROW 2</span>
+        <div class="row-label-wrap">
+          <h2>Snapshot table</h2>
+          <p>% change from day 0 at selected offsets</p>
+        </div>
+      </div>
+      <div class="panel table-scroll"><table id="summaryTable"></table></div>
+    </section>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div class="view" id="view-settings">
+    <section class="settings-grid">
+      <div class="row-label">
+        <span class="idx">SETTINGS</span>
+        <div class="row-label-wrap">
+          <h2>Event dates &amp; labels</h2>
+          <p>Changes are saved to Firebase automatically.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="set-row" style="margin-bottom:12px;">
+          <label for="windowDays">Window (± days)</label>
+          <input type="number" id="windowDays" min="10" max="365" step="5" value="100">
+          <span class="hint">X axis runs from −window to +window calendar days.</span>
+        </div>
+        <div class="set-row" style="margin-bottom:12px;">
+          <label>Shaded band</label>
+          <div class="roll-toggle" id="sdMultGroup">
+            <button type="button" class="roll-btn" data-sd="1">± 1 SD</button>
+            <button type="button" class="roll-btn" data-sd="2">± 2 SD</button>
+          </div>
+          <span class="hint">Width of the shaded area around the average.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="events-table" id="eventsTable"></table>
+        </div>
+        <div class="set-row" style="margin-top:12px;">
+          <button class="btn primary" id="addEvent">+ Add event</button>
+          <span class="hint">Weekend or holiday dates use the last close on or before that date.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Data source: Yahoo Finance (via getSP500.js) · Event settings stored in Firebase
+</footer>
+
+<script type="module">
+// ===========================================================================
+// FIREBASE CONFIG — paste your project's web config here.
+// If apiKey is left empty, settings are saved to this browser's localStorage
+// instead (the status pill in the header says which one is in use).
+// ===========================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+};
+const FIRESTORE_COLLECTION = 'volatility';
+const FIRESTORE_DOC = 'settings';
+const LOCAL_KEY = 'volatility-settings-v1';
+const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/SP500.js';
+
+const SYM_GSPC = '^GSPC', SYM_VIX = '^VIX';
+const DAY_MS = 86400000;
+const SNAPSHOT_OFFSETS = [5, 20, 60, 100];
+
+// Seed list used only the first time (when no saved settings exist yet).
+const DEFAULT_EVENTS = [
+  { date: '2008-09-15', label: 'Lehman bankruptcy' },
+  { date: '2010-05-06', label: 'Flash crash' },
+  { date: '2011-08-08', label: 'US credit downgrade' },
+  { date: '2015-08-24', label: 'China deval selloff' },
+  { date: '2018-02-05', label: 'Volmageddon' },
+  { date: '2020-02-24', label: 'COVID crash begins' },
+  { date: '2024-08-05', label: 'Yen carry unwind' },
+  { date: '2025-04-03', label: 'Liberation Day tariffs' },
+];
+
+const PALETTE = ['#5fb0e0','#e0a85f','#a78bfa','#59d19a','#f2d15c','#4fc3d1','#d17ae0','#9bd15c','#e07f4f','#7f9cf5','#d1a07f','#e05f7e','#62d1c0','#c9c96a'];
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let settings = { windowDays: 100, sdMult: 1, events: [] };
+let avgMode = 'all';
+let series = {};           // sym -> { t:[ms], v:[price] } ascending
+let charts = {};
+let db = null, fsApi = null;
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const toMs = s => Date.parse(s + 'T00:00:00Z');
+const fmtPct = x => (x === null || x === undefined || Number.isNaN(x)) ? '--' : (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
+
+// ---------------------------------------------------------------------------
+// Loading overlay
+// ---------------------------------------------------------------------------
+function setLoading(status, detail){
+  document.getElementById('loadingStatus').textContent = status || '';
+  document.getElementById('loadingDetail').textContent = detail || '';
+}
+function loadingFailed(status, detail){
+  setLoading(status, detail);
+  const sp = document.getElementById('loadingSpinner');
+  sp.style.borderTopColor = '#e2687e'; sp.style.animation = 'none';
+}
+function hideLoading(){
+  const el = document.getElementById('loadingOverlay');
+  el.classList.add('hidden'); setTimeout(() => el.remove(), 450);
+}
+function loadScript(url){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url + '?v=' + Date.now();
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load ' + url));
+    document.head.appendChild(s);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Settings persistence (Firebase, with localStorage fallback)
+// ---------------------------------------------------------------------------
+function setSaveStatus(kind, text){
+  const el = document.getElementById('saveStatus');
+  el.className = 'save-status ' + kind;
+  el.querySelector('span').textContent = text;
+}
+
+async function initFirebase(){
+  if (!FIREBASE_CONFIG.apiKey) return false;
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    fsApi = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.initializeApp(FIREBASE_CONFIG);
+    db = fsApi.getFirestore(app);
+    return true;
+  } catch (e) {
+    console.error('Firebase init failed', e);
+    return false;
+  }
+}
+
+function normalizeSettings(raw){
+  const s = raw && typeof raw === 'object' ? raw : {};
+  return {
+    windowDays: Number(s.windowDays) > 0 ? Number(s.windowDays) : 100,
+    sdMult: Number(s.sdMult) === 2 ? 2 : 1,
+    events: Array.isArray(s.events) ? s.events.map(e => ({
+      id: e.id || uid(),
+      date: String(e.date || ''),
+      label: String(e.label || ''),
+      enabled: e.enabled !== false,
+    })) : [],
+  };
+}
+
+async function loadSettings(){
+  let raw = null;
+  if (db) {
+    try {
+      const snap = await fsApi.getDoc(fsApi.doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC));
+      if (snap.exists()) raw = snap.data();
+      setSaveStatus('ok', 'Synced with Firebase');
+    } catch (e) {
+      console.error(e);
+      setSaveStatus('err', 'Firebase read failed — using local copy');
+      db = null;
+    }
+  }
+  if (!raw) {
+    try { raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch { raw = null; }
+  }
+  if (!raw) {
+    raw = { windowDays: 100, sdMult: 1, events: DEFAULT_EVENTS.map(e => ({ ...e, id: uid(), enabled: true })) };
+    settings = normalizeSettings(raw);
+    await saveNow();
+  } else {
+    settings = normalizeSettings(raw);
+  }
+  if (!db && FIREBASE_CONFIG.apiKey === '') setSaveStatus('', 'Firebase not configured — saving in this browser');
+}
+
+let saveTimer = null;
+function scheduleSave(){
+  setSaveStatus('busy', 'Saving…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 600);
+}
+async function saveNow(){
+  const payload = { windowDays: settings.windowDays, sdMult: settings.sdMult, events: settings.events, updatedAt: new Date().toISOString() };
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(payload)); } catch {}
+  if (!db) {
+    setSaveStatus('', FIREBASE_CONFIG.apiKey ? 'Saved locally (Firebase unavailable)' : 'Firebase not configured — saved in this browser');
+    return;
+  }
+  try {
+    await fsApi.setDoc(fsApi.doc(db, FIRESTORE_COLLECTION, FIRESTORE_DOC), payload);
+    setSaveStatus('ok', 'Saved to Firebase · ' + new Date().toLocaleTimeString());
+  } catch (e) {
+    console.error(e);
+    setSaveStatus('err', 'Firebase save failed — saved locally');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Event math
+// ---------------------------------------------------------------------------
+// Last close on or before time t (carry-forward over weekends/holidays).
+// Returns null before the first bar or after the last bar.
+function closeAtOrBefore(sym, t){
+  const s = series[sym];
+  if (!s || !s.t.length) return null;
+  if (t < s.t[0] || t > s.t[s.t.length - 1] + DAY_MS * 0.5) return null;
+  let lo = 0, hi = s.t.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (s.t[mid] <= t) lo = mid; else hi = mid - 1;
+  }
+  return s.v[lo];
+}
+
+// For one event & symbol: array indexed by offset (−W..W) of % change, or null.
+function eventCurve(sym, dateStr, W){
+  const t0 = toMs(dateStr);
+  if (Number.isNaN(t0)) return null;
+  const base = closeAtOrBefore(sym, t0);
+  if (!(base > 0)) return null;
+  const out = [];
+  for (let k = -W; k <= W; k++) {
+    const v = closeAtOrBefore(sym, t0 + k * DAY_MS);
+    out.push(v === null ? null : (v / base - 1) * 100);
+  }
+  return out;
+}
+
+function stats(curves, W, mult){
+  const mean = [], lo = [], hi = [];
+  for (let i = 0; i <= 2 * W; i++) {
+    const vals = curves.map(c => c[i]).filter(v => v !== null && v !== undefined);
+    const n = vals.length;
+    if (!n) { mean.push(null); lo.push(null); hi.push(null); continue; }
+    const m = vals.reduce((a, b) => a + b, 0) / n;
+    mean.push(m);
+    if (n >= 2) {
+      const sd = Math.sqrt(vals.reduce((a, v) => a + (v - m) * (v - m), 0) / (n - 1));
+      lo.push(m - mult * sd); hi.push(m + mult * sd);
+    } else { lo.push(null); hi.push(null); }
+  }
+  return { mean, lo, hi };
+}
+
+// Colors are assigned by chronological order so they stay stable.
+function eventColors(){
+  const sorted = [...settings.events].sort((a, b) => a.date.localeCompare(b.date));
+  const map = {};
+  sorted.forEach((e, i) => { map[e.id] = PALETTE[i % PALETTE.length]; });
+  return map;
+}
+
+function computeAll(){
+  const W = settings.windowDays;
+  const colors = eventColors();
+  const evs = [...settings.events].filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date));
+  const rows = evs.map(e => ({
+    ...e,
+    color: colors[e.id],
+    gspc: eventCurve(SYM_GSPC, e.date, W),
+    vix: eventCurve(SYM_VIX, e.date, W),
+  }));
+  const usable = rows.filter(r => r.enabled && (r.gspc || r.vix));
+  const latest = usable.length ? usable[usable.length - 1] : null;
+  const avgPool = avgMode === 'excl' && latest ? usable.filter(r => r !== latest) : usable;
+  return {
+    W, rows, latest, avgPool,
+    gspcStats: stats(avgPool.filter(r => r.gspc).map(r => r.gspc), W, settings.sdMult),
+    vixStats: stats(avgPool.filter(r => r.vix).map(r => r.vix), W, settings.sdMult),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Charts
+// ---------------------------------------------------------------------------
+Chart.defaults.color = '#8996ab';
+Chart.defaults.borderColor = '#223047';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 10.5;
+
+const zeroCross = {
+  id: 'zeroCross',
+  beforeDatasetsDraw(chart){
+    const { ctx, scales: { x, y } } = chart;
+    if (!x || !y) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1;
+    const px = x.getPixelForValue(0);
+    ctx.beginPath(); ctx.moveTo(px, y.top); ctx.lineTo(px, y.bottom); ctx.stroke();
+    if (y.min < 0 && y.max > 0) {
+      const py = y.getPixelForValue(0);
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(x.left, py); ctx.lineTo(x.right, py); ctx.stroke();
+    }
+    ctx.restore();
+  }
+};
+Chart.register(zeroCross);
+
+function toXY(arr, W){
+  return arr.map((v, i) => ({ x: i - W, y: v }));
+}
+
+function buildChart(canvasId, key, statsObj, comp){
+  const { W, rows, latest } = comp;
+  const datasets = [];
+
+  const sdTxt = '±' + settings.sdMult + ' SD';
+  // SD band: upper line fills down to the lower line (next dataset).
+  datasets.push({
+    label: '+' + settings.sdMult + ' SD', _kind: 'band', data: toXY(statsObj.hi, W),
+    borderColor: 'rgba(231,235,242,0.25)', borderWidth: 0.8, pointRadius: 0,
+    backgroundColor: 'rgba(231,235,242,0.10)', fill: '+1', tension: 0.15, spanGaps: false, order: 50,
+  });
+  datasets.push({
+    label: '−' + settings.sdMult + ' SD', _kind: 'band', data: toXY(statsObj.lo, W),
+    borderColor: 'rgba(231,235,242,0.25)', borderWidth: 0.8, pointRadius: 0,
+    fill: false, tension: 0.15, spanGaps: false, order: 50,
+  });
+
+  rows.filter(r => r.enabled && r[key]).forEach(r => {
+    const isLatest = r === latest;
+    datasets.push({
+      label: (r.label || r.date) + ' (' + r.date + ')',
+      _kind: 'event', _id: r.id,
+      data: toXY(r[key], W),
+      borderColor: isLatest ? r.color : r.color + 'b0',
+      borderWidth: isLatest ? 4 : 1.4,
+      pointRadius: 0, pointHoverRadius: isLatest ? 4 : 3,
+      fill: false, tension: 0.1, spanGaps: false,
+      order: isLatest ? 1 : 20,
+    });
+  });
+
+  datasets.push({
+    label: 'Average', _kind: 'avg', data: toXY(statsObj.mean, W),
+    borderColor: '#e7ebf2', borderWidth: 3, borderDash: [8, 5],
+    pointRadius: 0, pointHoverRadius: 3, fill: false, tension: 0.15, spanGaps: false, order: 2,
+  });
+
+  if (charts[canvasId]) charts[canvasId].destroy();
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      parsing: false, normalized: true,
+      interaction: { mode: 'x', intersect: false },
+      plugins: {
+        legend: { display: false },
+        filler: { propagate: false },
+        tooltip: {
+          filter: item => item.raw && item.raw.y !== null && item.dataset._kind !== 'band',
+          itemSort: (a, b) => b.raw.y - a.raw.y,
+          callbacks: {
+            title: items => items.length ? 'Day ' + (items[0].raw.x > 0 ? '+' : '') + items[0].raw.x : '',
+            label: ctx => ctx.dataset.label + ': ' + fmtPct(ctx.raw.y),
+            afterBody: items => {
+              if (!items.length) return '';
+              const i = items[0].raw.x + W;
+              const lo = statsObj.lo[i], hi = statsObj.hi[i];
+              return (lo !== null && hi !== null) ? sdTxt + ': ' + fmtPct(lo) + ' to ' + fmtPct(hi) : '';
+            },
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear', min: -W, max: W,
+          title: { display: true, text: 'calendar days from event', color: '#8996ab' },
+          ticks: { stepSize: W >= 100 ? 25 : 10, color: '#8996ab', callback: v => (v > 0 ? '+' : '') + v },
+          grid: { color: '#1c2534' },
+        },
+        y: {
+          title: { display: true, text: '% change from day 0', color: '#8996ab' },
+          ticks: { color: '#8996ab', callback: v => (v > 0 ? '+' : '') + v + '%' },
+          grid: { color: '#1c2534' },
+        }
+      }
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function renderCharts(){
+  const comp = computeAll();
+  buildChart('chart-gspc', 'gspc', comp.gspcStats, comp);
+  buildChart('chart-vix', 'vix', comp.vixStats, comp);
+
+  const nAvg = comp.avgPool.length;
+  const avgTxt = 'avg of ' + nAvg + ' event' + (nAvg === 1 ? '' : 's') + (avgMode === 'excl' ? ' (excl. latest)' : '') + ' · shaded ±' + settings.sdMult + ' SD';
+  document.getElementById('sub-gspc').textContent = avgTxt;
+  document.getElementById('sub-vix').textContent = avgTxt;
+  document.getElementById('row1Sub').textContent =
+    `Calendar days from the event date, ±${comp.W} days (day 0 = last close on or before the event date)`;
+
+  renderLegend(comp);
+  renderTable(comp);
+  renderChips(comp);
+}
+
+function renderLegend(comp){
+  const el = document.getElementById('eventLegend');
+  const items = comp.rows.map(r => {
+    const cls = ['legend-item'];
+    if (!r.enabled) cls.push('off');
+    if (r === comp.latest) cls.push('latest');
+    const noData = !r.gspc && !r.vix ? ' · no data' : '';
+    return `<span class="${cls.join(' ')}" data-id="${r.id}" title="Click to show/hide">
+      <i style="background:${r.color}"></i>${escapeHtml(r.label || '(no label)')} <span style="opacity:.7">${r.date}${noData}</span></span>`;
+  });
+  items.push(`<span class="legend-item static avg"><i></i>Average</span>`);
+  items.push(`<span class="legend-item static band"><i></i>±${settings.sdMult} SD</span>`);
+  el.innerHTML = items.join('');
+}
+
+function renderTable(comp){
+  const W = comp.W;
+  const offs = SNAPSHOT_OFFSETS.filter(o => o <= W);
+  const cell = (arr, o, sep) => {
+    const sc = sep ? ' sep' : '';
+    if (!arr) return `<td class="num${sc}">--</td>`;
+    const v = arr[o + W];
+    const cls = v === null || v === undefined ? '' : (v >= 0 ? 'up' : 'down');
+    return `<td class="num ${cls}${sc}">${fmtPct(v)}</td>`;
+  };
+  const vixCells = arr => offs.map((o, i) => cell(arr, o, i === 0)).join('');
+  let html = `<tr><th></th><th></th><th class="grp" colspan="${offs.length}">S&amp;P500</th><th class="grp sep" colspan="${offs.length}">VIX</th></tr>`;
+  html += '<tr><th>Event</th><th>Date</th>' +
+    offs.map(o => `<th>+${o}d</th>`).join('') + offs.map((o, i) => `<th${i === 0 ? ' class="sep"' : ''}>+${o}d</th>`).join('') + '</tr>';
+  [...comp.rows].reverse().filter(r => r.enabled).forEach(r => {
+    html += `<tr data-id="${r.id}" class="${r === comp.latest ? 'latest' : ''}">
+      <td><span class="swatch-dot" style="background:${r.color}"></span> ${escapeHtml(r.label || '')}</td>
+      <td class="num">${r.date}</td>
+      ${offs.map(o => cell(r.gspc, o)).join('')}${vixCells(r.vix)}
+    </tr>`;
+  });
+  html += `<tr class="avg" data-id="__avg"><td>Average</td><td></td>
+    ${offs.map(o => cell(comp.gspcStats.mean, o)).join('')}${vixCells(comp.vixStats.mean)}</tr>`;
+  document.getElementById('summaryTable').innerHTML = html;
+}
+
+function renderChips(comp){
+  const row = document.getElementById('tickerRow');
+  const L = comp.latest;
+  if (!L) { row.innerHTML = ''; return; }
+  const lastIdx = arr => { if (!arr) return -1; for (let i = arr.length - 1; i >= 0; i--) if (arr[i] !== null) return i; return -1; };
+  const chip = (name, color, arr) => {
+    const i = lastIdx(arr);
+    const v = i >= 0 ? arr[i] : null;
+    const day = i >= 0 ? i - comp.W : null;
+    return `<div class="chip"><span class="swatch" style="background:${color}"></span>
+      <span class="sym">${name}</span>
+      <span class="px mono">${day === null ? '--' : 'day ' + (day > 0 ? '+' : '') + day}</span>
+      <span class="chg mono ${v >= 0 ? 'up' : 'down'}">${fmtPct(v)}</span></div>`;
+  };
+  row.innerHTML =
+    `<div class="chip" style="min-width:0"><span class="sym" style="color:var(--text-dim);font-weight:500">Latest:</span><span class="sym">${escapeHtml(L.label || L.date)}</span></div>` +
+    chip('S&amp;P500', '#5fb0e0', L.gspc) + chip('VIX', '#e05f7e', L.vix);
+}
+
+function coverageText(e){
+  if (!e.date) return { text: 'set a date', warn: true };
+  const t0 = toMs(e.date);
+  if (Number.isNaN(t0)) return { text: 'invalid date', warn: true };
+  const parts = [];
+  for (const [sym, name] of [[SYM_GSPC, 'S&P'], [SYM_VIX, 'VIX']]) {
+    const s = series[sym];
+    if (!s) { parts.push(name + ': no data'); continue; }
+    if (t0 < s.t[0]) parts.push(name + ': before data start');
+    else if (t0 > s.t[s.t.length - 1]) parts.push(name + ': after latest data');
+  }
+  if (parts.length) return { text: parts.join(' · '), warn: true };
+  const daysAfter = Math.floor((series[SYM_GSPC].t[series[SYM_GSPC].t.length - 1] - t0) / DAY_MS);
+  return daysAfter < settings.windowDays
+    ? { text: daysAfter + ' days of data after', warn: false }
+    : { text: 'full window', warn: false };
+}
+
+function renderSettings(){
+  document.getElementById('windowDays').value = settings.windowDays;
+  document.querySelectorAll('#sdMultGroup .roll-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sd) === settings.sdMult));
+  const colors = eventColors();
+  const evs = [...settings.events].sort((a, b) => (b.date || '9999').localeCompare(a.date || '9999'));
+  let html = '<tr><th style="width:40px">Show</th><th style="width:20px"></th><th style="width:160px">Date</th><th>Label</th><th>Coverage</th><th></th></tr>';
+  evs.forEach(e => {
+    const cov = coverageText(e);
+    html += `<tr data-id="${e.id}">
+      <td><input type="checkbox" data-field="enabled" ${e.enabled ? 'checked' : ''}></td>
+      <td><span class="swatch-dot" style="background:${colors[e.id]}"></span></td>
+      <td><input type="date" data-field="date" value="${e.date}"></td>
+      <td><input type="text" data-field="label" value="${escapeAttr(e.label)}" placeholder="Label"></td>
+      <td class="cov ${cov.warn ? 'warn' : ''}">${cov.text}</td>
+      <td style="text-align:right"><button class="btn del" data-action="delete" title="Delete">✕</button></td>
+    </tr>`;
+  });
+  document.getElementById('eventsTable').innerHTML = html;
+}
+
+// Emphasize one event line (or the average, id '__avg') on both charts and
+// fade the rest; pass null to restore normal styling.
+function highlightLine(id){
+  Object.values(charts).forEach(chart => {
+    chart.data.datasets.forEach(ds => {
+      if (!ds._base) ds._base = { borderColor: ds.borderColor, borderWidth: ds.borderWidth, order: ds.order, backgroundColor: ds.backgroundColor };
+      const b = ds._base;
+      const match = id && ((ds._kind === 'event' && ds._id === id) || (ds._kind === 'avg' && id === '__avg'));
+      if (!id) {
+        Object.assign(ds, b);
+      } else if (match) {
+        ds.borderColor = typeof b.borderColor === 'string' && b.borderColor.length === 9 ? b.borderColor.slice(0, 7) : b.borderColor;
+        ds.borderWidth = Math.max(4, b.borderWidth + 2);
+        ds.order = 0;
+      } else if (ds._kind === 'band') {
+        ds.borderColor = 'rgba(231,235,242,0.10)';
+        ds.backgroundColor = b.backgroundColor ? 'rgba(231,235,242,0.05)' : b.backgroundColor;
+        ds.order = b.order;
+      } else {
+        const hex = String(b.borderColor).slice(0, 7);
+        ds.borderColor = hex.startsWith('#') ? hex + '30' : 'rgba(231,235,242,0.25)';
+        ds.borderWidth = b.borderWidth;
+        ds.order = b.order;
+      }
+    });
+    chart.update('none');
+  });
+}
+
+// Update coverage text and color swatches without rebuilding the table, so
+// whatever input currently has focus keeps it.
+function refreshSettingsInPlace(){
+  const colors = eventColors();
+  document.querySelectorAll('#eventsTable tr[data-id]').forEach(tr => {
+    const ev = settings.events.find(x => x.id === tr.dataset.id);
+    if (!ev) return;
+    const cov = coverageText(ev);
+    const td = tr.querySelector('td.cov');
+    td.textContent = cov.text;
+    td.classList.toggle('warn', cov.warn);
+    tr.querySelector('.swatch-dot').style.background = colors[ev.id];
+  });
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+const escapeAttr = escapeHtml;
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+function wire(){
+  document.getElementById('tabGroup').addEventListener('click', e => {
+    const b = e.target.closest('.range-btn'); if (!b) return;
+    document.querySelectorAll('#tabGroup .range-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + b.dataset.tab));
+    if (b.dataset.tab === 'settings') renderSettings(); else renderCharts();
+  });
+
+  document.getElementById('avgModeGroup').addEventListener('click', e => {
+    const b = e.target.closest('.roll-btn'); if (!b) return;
+    avgMode = b.dataset.avg;
+    document.querySelectorAll('#avgModeGroup .roll-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderCharts();
+  });
+
+  document.getElementById('eventLegend').addEventListener('click', e => {
+    const item = e.target.closest('.legend-item[data-id]'); if (!item) return;
+    const ev = settings.events.find(x => x.id === item.dataset.id); if (!ev) return;
+    ev.enabled = !ev.enabled;
+    renderCharts(); scheduleSave();
+  });
+
+  const table = document.getElementById('eventsTable');
+  table.addEventListener('change', e => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    const ev = settings.events.find(x => x.id === tr.dataset.id); if (!ev) return;
+    const f = e.target.dataset.field;
+    if (f === 'date') {
+      // Date inputs fire 'change' on every keystroke while typing the year
+      // (e.g. "2" -> 0002-...), so never rebuild the table here — that would
+      // steal focus. Only accept the value once it's a plausible full year.
+      const v = e.target.value;
+      const yr = Number(v.slice(0, 4));
+      if (!v || yr < 1900) return;
+      ev.date = v;
+      refreshSettingsInPlace(); renderCharts(); scheduleSave();
+      return;
+    }
+    if (f === 'enabled') ev.enabled = e.target.checked;
+    else if (f === 'label') ev.label = e.target.value;
+    refreshSettingsInPlace(); renderCharts(); scheduleSave();
+  });
+  // Re-sort rows by date only once the user leaves the date field.
+  table.addEventListener('focusout', e => {
+    if (e.target.dataset.field !== 'date') return;
+    setTimeout(() => {
+      const domOrder = [...table.querySelectorAll('tr[data-id]')].map(tr => tr.dataset.id).join(',');
+      const sorted = [...settings.events].sort((a, b) => (b.date || '9999').localeCompare(a.date || '9999')).map(e => e.id).join(',');
+      if (domOrder === sorted) return;
+      // Remember where focus went (e.g. tabbing into the label box), rebuild, restore it.
+      const a = document.activeElement;
+      const keep = a && table.contains(a) ? { id: a.closest('tr[data-id]')?.dataset.id, field: a.dataset.field } : null;
+      renderSettings();
+      if (keep && keep.id) table.querySelector(`tr[data-id="${keep.id}"] [data-field="${keep.field}"]`)?.focus();
+    }, 0);
+  });
+  // Save label edits as you type (without re-rendering, so focus isn't lost).
+  table.addEventListener('input', e => {
+    if (e.target.dataset.field !== 'label') return;
+    const tr = e.target.closest('tr[data-id]');
+    const ev = settings.events.find(x => x.id === tr.dataset.id); if (!ev) return;
+    ev.label = e.target.value;
+    scheduleSave();
+  });
+  table.addEventListener('click', e => {
+    const b = e.target.closest('[data-action="delete"]'); if (!b) return;
+    const tr = b.closest('tr[data-id]');
+    const ev = settings.events.find(x => x.id === tr.dataset.id);
+    if (!ev || !confirm(`Delete "${ev.label || ev.date}"?`)) return;
+    settings.events = settings.events.filter(x => x !== ev);
+    renderSettings(); renderCharts(); scheduleSave();
+  });
+
+  document.getElementById('addEvent').addEventListener('click', () => {
+    const now = new Date();
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); // local date
+    settings.events.push({ id: uid(), date: today, label: 'New event', enabled: true });
+    renderSettings(); renderCharts(); scheduleSave();
+    const first = document.querySelector('#eventsTable tr[data-id] input[type=text]');
+    if (first) { first.focus(); first.select(); }
+  });
+
+  const summary = document.getElementById('summaryTable');
+  let hoverId = null;
+  summary.addEventListener('mouseover', e => {
+    const tr = e.target.closest('tr[data-id]');
+    const id = tr ? tr.dataset.id : null;
+    if (id === hoverId) return;
+    hoverId = id; highlightLine(id);
+  });
+  summary.addEventListener('mouseleave', () => { hoverId = null; highlightLine(null); });
+
+  document.getElementById('sdMultGroup').addEventListener('click', e => {
+    const b = e.target.closest('.roll-btn'); if (!b) return;
+    settings.sdMult = Number(b.dataset.sd);
+    renderSettings(); renderCharts(); scheduleSave();
+  });
+
+  document.getElementById('windowDays').addEventListener('change', e => {
+    const v = Math.round(Number(e.target.value));
+    settings.windowDays = Math.max(10, Math.min(365, v || 100));
+    e.target.value = settings.windowDays;
+    renderSettings(); renderCharts(); scheduleSave();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+async function boot(){
+  try {
+    setLoading('Connecting to Firebase…');
+    await initFirebase();
+    setLoading('Loading saved event dates…');
+    await loadSettings();
+
+    setLoading('Downloading price history…', 'S&P500 + VIX daily closes');
+    if (typeof STOCK_DATA === 'undefined') await loadScript(DATA_URL);
+    if (typeof STOCK_DATA === 'undefined') throw new Error('STOCK_DATA missing');
+
+    for (const sym of [SYM_GSPC, SYM_VIX]) {
+      const raw = STOCK_DATA.series[sym];
+      if (!raw) { console.warn('No data for ' + sym); continue; }
+      const pts = raw.filter(p => p.price > 0).map(p => ({ t: toMs(p.date), v: p.price })).sort((a, b) => a.t - b.t);
+      series[sym] = { t: pts.map(p => p.t), v: pts.map(p => p.v) };
+    }
+    if (!series[SYM_VIX]) {
+      loadingFailed('VIX data not found', 'Re-run getSP500.js (with ^VIX in SYMBOLS) to refresh SP500.js.');
+      return;
+    }
+
+    const lastT = Math.max(...Object.values(series).map(s => s.t[s.t.length - 1]));
+    document.getElementById('asOf').textContent =
+      'through ' + new Date(lastT).toISOString().slice(0, 10) + ' · generated ' + String(STOCK_DATA.generatedAt).slice(0, 10);
+
+    setLoading('Building charts…');
+    wire();
+    renderCharts();
+    hideLoading();
+  } catch (e) {
+    console.error(e);
+    loadingFailed('Failed to load', e.message + ' — check your connection and reload.');
+  }
+}
+boot();
+</script>
+</body>
+</html>
