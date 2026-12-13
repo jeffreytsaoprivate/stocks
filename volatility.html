@@ -656,6 +656,39 @@ const zeroCross = {
 };
 Chart.register(zeroCross);
 
+// Custom hover mode: the single point (on an event line or the average line)
+// closest to the mouse in pixels. Band edges and gaps are ignored, and nothing
+// is picked if the mouse is more than 40 px from every line.
+Chart.Interaction.modes.nearestLine = function(chart, e){
+  const pos = Chart.helpers.getRelativePosition(e, chart);
+  let best = null, bestD = 40 * 40;
+  chart.data.datasets.forEach((ds, di) => {
+    if (ds._kind === 'band' || !chart.isDatasetVisible(di)) return;
+    const meta = chart.getDatasetMeta(di);
+    meta.data.forEach((el, idx) => {
+      const raw = ds.data[idx];
+      if (!raw || raw.y === null || raw.y === undefined || el.skip) return;
+      const dx = el.x - pos.x, dy = el.y - pos.y, d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = { element: el, datasetIndex: di, index: idx }; }
+    });
+  });
+  return best ? [best] : [];
+};
+
+// Which line the mouse is on in a chart (event id, '__avg', or null);
+// highlights the same line on both charts.
+let chartHoverId = null;
+function onChartHover(_evt, items, chart){
+  let id = null;
+  if (items.length) {
+    const ds = chart.data.datasets[items[0].datasetIndex];
+    id = ds._kind === 'avg' ? '__avg' : ds._id;
+  }
+  if (id === chartHoverId) return;
+  chartHoverId = id;
+  highlightLine(id);
+}
+
 function toXY(arr, W){
   return arr.map((v, i) => ({ x: i - W, y: v }));
 }
@@ -704,18 +737,17 @@ function buildChart(canvasId, key, statsObj, comp){
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       parsing: false, normalized: true,
-      interaction: { mode: 'x', intersect: false },
+      interaction: { mode: 'nearestLine', intersect: false },
+      onHover: onChartHover,
       plugins: {
         legend: { display: false },
         filler: { propagate: false },
         tooltip: {
-          filter: item => item.raw && item.raw.y !== null && item.dataset._kind !== 'band',
-          itemSort: (a, b) => b.raw.y - a.raw.y,
           callbacks: {
-            title: items => items.length ? 'Day ' + (items[0].raw.x > 0 ? '+' : '') + items[0].raw.x : '',
-            label: ctx => ctx.dataset.label + ': ' + fmtPct(ctx.raw.y),
+            title: items => items.length ? items[0].dataset.label : '',
+            label: ctx => 'Day ' + (ctx.raw.x > 0 ? '+' : '') + ctx.raw.x + ': ' + fmtPct(ctx.raw.y),
             afterBody: items => {
-              if (!items.length) return '';
+              if (!items.length || items[0].dataset._kind !== 'avg') return '';
               const i = items[0].raw.x + W;
               const lo = statsObj.lo[i], hi = statsObj.hi[i];
               return (lo !== null && hi !== null) ? sdTxt + ': ' + fmtPct(lo) + ' to ' + fmtPct(hi) : '';
@@ -1013,6 +1045,9 @@ function wire(){
     hoverId = id; highlightLine(id);
   });
   summary.addEventListener('mouseleave', () => { hoverId = null; highlightLine(null); });
+  ['chart-gspc', 'chart-vix'].forEach(id => document.getElementById(id).addEventListener('mouseleave', () => {
+    if (chartHoverId !== null) { chartHoverId = null; highlightLine(null); }
+  }));
 
   document.getElementById('sdMultGroup').addEventListener('click', e => {
     const b = e.target.closest('.roll-btn'); if (!b) return;
