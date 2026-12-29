@@ -383,8 +383,8 @@ function renderScatter() {
     // close the line onto the axes: straight down from the least-volatile fund to the bottom axis,
     // and straight across from the highest-CAGR fund to the high-volatility (left) edge
     const data = edge.length ? [{ x: edge[0].x, y: cMin, pad: true }, ...edge, { x: vMax, y: edge[edge.length - 1].y, pad: true }] : [];
-    return { label: `${rg}Y frontier`, type: 'line', data, borderColor: FRONT_COL[10], backgroundColor: FRONT_COL[10],
-      borderDash: cur ? [] : [5, 4], borderWidth: cur ? 2.5 : 1.3, pointRadius: data.map((d) => (d.pad || cur ? 0 : 2.5)),
+    return { label: `${rg}Y frontier`, type: 'line', data, borderColor: muted, backgroundColor: muted,
+      borderDash: [4, 4], borderWidth: 1.5, pointRadius: data.map((d) => (d.pad || cur ? 0 : 2.5)),
       pointHoverRadius: data.map((d) => (d.pad ? 0 : 5)), pointHitRadius: data.map((d) => (d.pad ? 0 : 4)), fill: false, order: cur ? 2 : 4, isFront: true };
   });
   charts.scatter = new Chart($('cScatter'), {
