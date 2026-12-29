@@ -326,9 +326,21 @@ function axisToggleHandler(key) {
 }
 // log scale only where every value is positive: never for rolling CAGR or price change %
 const logOn = (key) => !!S.logY[key] && key !== 'cagr' && !(key === 'price' && S.pxMode === 'chg');
-// vertical gridline at each new year (works whether ticks fall on months, quarters or years)
-const yearGrid = (ctx) => { const v = ctx.tick?.value; if (v == null) return 'transparent'; const d = new Date(v);
-  return d.getMonth() === 0 && d.getDate() <= 7 ? (getComputedStyle(document.body).getPropertyValue('--line').trim() || '#ccc') : 'transparent'; };
+// vertical line at every January 1, drawn directly so it shows whatever dates the axis labels land on
+const yearLines = {
+  id: 'yearLines',
+  beforeDatasetsDraw(chart) {
+    const x = chart.scales.x, ca = chart.chartArea; if (!x || x.type !== 'time') return;
+    const ctx = chart.ctx, col = getComputedStyle(document.body).getPropertyValue('--line').trim() || '#ccc';
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); let n = 0;
+    for (let yr = new Date(x.min).getFullYear() + 1; yr <= new Date(x.max).getFullYear(); yr++) {
+      const px = Math.round(x.getPixelForValue(new Date(yr, 0, 1).getTime())) + 0.5;
+      if (px < ca.left || px > ca.right) continue;
+      ctx.moveTo(px, ca.top); ctx.lineTo(px, ca.bottom); n++;
+    }
+    ctx.stroke(); ctx.restore(); chart.$yearLines = n;
+  },
+};
 function mkChart(id, key, yTitle) {
   if (charts[key]) charts[key].destroy();
   const lg = logOn(key);
@@ -340,12 +352,13 @@ function mkChart(id, key, yTitle) {
       plugins: { legend: { display: false }, tooltip: { mode: 'nearest', intersect: false,
         callbacks: { label: (c) => `${c.dataset.label}: ${key === 'price' && S.pxMode === 'px' ? '$' : ''}${c.parsed.y.toFixed(2)}${key === 'yield' || key === 'cagr' || (key === 'price' && S.pxMode === 'chg') ? '%' : ''}` } } },
       scales: {
-        x: { type: 'time', time: { tooltipFormat: 'MMM d, yyyy' }, grid: { display: true, color: yearGrid, lineWidth: 1, drawTicks: true } },
+        x: { type: 'time', min: Date.now() - S.range * 365.25 * DAY, max: Date.now(), time: { tooltipFormat: 'MMM d, yyyy' }, grid: { display: false } },
         y: { type: lg ? 'logarithmic' : 'linear', title: { display: true, text: yTitle + (lg ? ' (log)' : '') } },
       },
       onClick: axisToggleHandler(key),
       elements: { point: { radius: 0, hitRadius: 6 }, line: { borderWidth: 1.8 } },
     },
+    plugins: [yearLines],
   });
   return charts[key];
 }
