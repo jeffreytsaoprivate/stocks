@@ -65,6 +65,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
         <div class="row">
           <div class="seg" id="gMode"><button data-m="te" class="on">Tax-equivalent</button><button data-m="pre">Pre-tax</button></div>
           <label class="row muted"><input type="checkbox" id="scAll"> show all funds</label>
+          <div class="seg selbtns"><button data-act="none" title="Clear every selected fund">Unselect all</button></div>
         </div>
       </div>
       <div class="muted" id="scNote">Each dot is one fund over the selected range. Up = higher CAGR; right = <b>less</b> volatile (axis is flipped), so the best trade-offs sit top-right. The line is the frontier for the selected range: it connects the best trade-offs (funds no other fund beats on both CAGR and volatility) and is closed onto the axes, so every fund below and left of it is beaten on both counts. Click a dot to add or remove it. CAGR (compound annual growth rate) is the yearly rate that turns a starting investment into its ending value, with every distribution reinvested. It already counts <b>price changes</b>, <b>distributions (the yield)</b> and <b>expense ratios</b>, since fees come out of the fund before prices and payouts.</div>
@@ -81,9 +82,12 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <b>Price</b>
-        <div class="seg scale" data-chart="price"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+        <div class="row">
+          <div class="seg" id="pxMode"><button data-m="chg" class="on">Price change %</button><button data-m="px">Price $</button></div>
+          <div class="seg scale" data-chart="price" id="pxScale"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+        </div>
       </div>
-      <div class="muted">Market price only (per share), without distributions — compare with CAGR to see how much of the return came from income.</div>
+      <div class="muted">Market price only, without distributions — compare with CAGR to see how much of the return came from income. <b>Price change %</b> is measured from each fund's first week in the selected range (log scale applies to Price $ only).</div>
       <div class="chartbox"><canvas id="cPrice"></canvas></div>
     </div>
     <div class="card">
@@ -163,7 +167,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
 const LS = 'taxexempt.v1';
 const DEF = {
   url: 'https://raw.githubusercontent.com/jeffreytsaoprivate/stocks/main/taxexempt/data.json',
-  fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', cWin: 1,
+  fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', cWin: 1, pxMode: 'chg',
   sel: ['MUB', 'VTEB', 'SUB', 'HYD', 'VWIUX', '^TNX'], erOv: {}, yBasis: 'net',
   att: { method: 'frontier', maxVol: 0, topN: 8, mmf: true, cefs: true, igOnly: false }, gMode: 'te', scAll: true, logY: {}, sort: { k: 'ttm', d: -1 },
   cols: { type: 1, cat: 1, state: 1, px: 1, cagr: 1, vol: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
@@ -315,7 +319,7 @@ function axisToggleHandler(key) {
     const { x, y } = evt; const ca = chart.chartArea;
     if (x < ca.left || y > ca.bottom) {
       const ax = x < ca.left ? 'y' : 'x'; if (ax === 'x') return;   // time axis stays linear
-      if (key === 'cagr') return;
+      if (key === 'cagr' || (key === 'price' && S.pxMode === 'chg')) return;
       S.logY[key] = !S.logY[key]; save(); renderCharts();
     }
   };
@@ -328,7 +332,7 @@ function mkChart(id, key, yTitle) {
       responsive: true, maintainAspectRatio: false, animation: false, parsing: false, normalized: true,
       interaction: { mode: 'nearest', intersect: false, axis: 'xy' },
       plugins: { legend: { display: false }, tooltip: { mode: 'nearest', intersect: false,
-        callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y.toFixed(2)}${key === 'yield' ? '%' : ''}` } } },
+        callbacks: { label: (c) => `${c.dataset.label}: ${key === 'price' && S.pxMode === 'px' ? '$' : ''}${c.parsed.y.toFixed(2)}${key === 'yield' || key === 'cagr' || (key === 'price' && S.pxMode === 'chg') ? '%' : ''}` } } },
       scales: {
         x: { type: 'time', time: { tooltipFormat: 'MMM d, yyyy' }, grid: { display: false } },
         y: { type: S.logY[key] ? 'logarithmic' : 'linear', title: { display: true, text: yTitle + (S.logY[key] ? ' (log)' : '') } },
@@ -432,7 +436,9 @@ function renderCharts() {
   renderScatter();
   const tMin = Date.now() - S.range * 365.25 * DAY;
   const yc = mkChart('cYield', 'yield', S.yMode === 'tey' ? 'Tax-equivalent yield %' : 'Yield %');
-  const pc = mkChart('cPrice', 'price', 'Price $');
+  const pc = mkChart('cPrice', 'price', S.pxMode === 'chg' ? 'Price change %' : 'Price $');
+  if (S.pxMode === 'chg') pc.options.scales.y.type = 'linear';
+  $('pxScale').classList.toggle('hide', S.pxMode === 'chg');
   const cc = mkChart('cCagr', 'cagr', `Rolling ${S.cWin}Y CAGR %${S.gMode === 'te' ? ' (tax-eq)' : ''}`);
   cc.options.scales.y.type = 'linear';
   for (const s of S.sel) {
@@ -444,7 +450,10 @@ function renderCharts() {
     yc.data.datasets.push({ label: s, data: yd, borderColor: col, backgroundColor: col, borderDash: bench ? [5, 4] : [] });
     if (!bench) {
       const pd = [];
-      sr.t.forEach((t, i) => { const ms = t * DAY; if (ms >= tMin) pd.push({ x: ms, y: sr.c[i] }); });
+      let p0 = null;
+      sr.t.forEach((t, i) => { const ms = t * DAY; if (ms < tMin) return;
+        if (p0 == null) p0 = sr.c[i];
+        pd.push({ x: ms, y: S.pxMode === 'chg' ? (sr.c[i] / p0 - 1) * 100 : sr.c[i] }); });
       pc.data.datasets.push({ label: s, data: pd, borderColor: col, backgroundColor: col });
       cc.data.datasets.push({ label: s, data: rollingCagr(it, sr, tMin), borderColor: col, backgroundColor: col });
     }
@@ -574,7 +583,7 @@ function initSettings() {
   $('colToggles').querySelectorAll('[data-col]').forEach((c) => c.onchange = () => { S.cols[c.dataset.col] = c.checked ? 1 : 0; save(); renderTable(); });
 }
 function renderAll() {
-  seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('cWin', 'cWin', 'y', renderCharts);
+  seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('cWin', 'cWin', 'y', renderCharts); seg('pxMode', 'pxMode', 'm', renderCharts);
   seg('gMode', 'gMode', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   seg('yBasis', 'yBasis', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable();
