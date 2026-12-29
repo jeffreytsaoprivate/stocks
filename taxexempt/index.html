@@ -65,7 +65,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
         <div class="row">
           <div class="seg" id="gMode"><button data-m="te" class="on">Tax-equivalent</button><button data-m="pre">Pre-tax</button></div>
           <label class="row muted"><input type="checkbox" id="scAll"> show all funds</label>
-          <div class="seg selbtns"><button data-act="none" title="Clear every selected fund">Unselect all</button></div>
+          <div class="seg selbtns"><button data-act="all" title="Select every fund shown (Funds tab filters apply)">Select all</button><button data-act="none" title="Clear every selected fund">Unselect all</button><button data-act="best" title="Rules under ⚙️ Settings">★ Most attractive</button></div>
         </div>
       </div>
       <div class="muted" id="scNote">Each dot is one fund over the selected range. Up = higher CAGR; right = <b>less</b> volatile (axis is flipped), so the best trade-offs sit top-right. The line is the frontier for the selected range: it connects the best trade-offs (funds no other fund beats on both CAGR and volatility) and is closed onto the axes, so every fund below and left of it is beaten on both counts. Click a dot to add or remove it. CAGR (compound annual growth rate) is the yearly rate that turns a starting investment into its ending value, with every distribution reinvested. It already counts <b>price changes</b>, <b>distributions (the yield)</b> and <b>expense ratios</b>, since fees come out of the fund before prices and payouts.</div>
@@ -324,8 +324,14 @@ function axisToggleHandler(key) {
     }
   };
 }
+// log scale only where every value is positive: never for rolling CAGR or price change %
+const logOn = (key) => !!S.logY[key] && key !== 'cagr' && !(key === 'price' && S.pxMode === 'chg');
+// vertical gridline at each new year (works whether ticks fall on months, quarters or years)
+const yearGrid = (ctx) => { const v = ctx.tick?.value; if (v == null) return 'transparent'; const d = new Date(v);
+  return d.getMonth() === 0 && d.getDate() <= 7 ? (getComputedStyle(document.body).getPropertyValue('--line').trim() || '#ccc') : 'transparent'; };
 function mkChart(id, key, yTitle) {
   if (charts[key]) charts[key].destroy();
+  const lg = logOn(key);
   charts[key] = new Chart($(id), {
     type: 'line', data: { datasets: [] },
     options: {
@@ -334,8 +340,8 @@ function mkChart(id, key, yTitle) {
       plugins: { legend: { display: false }, tooltip: { mode: 'nearest', intersect: false,
         callbacks: { label: (c) => `${c.dataset.label}: ${key === 'price' && S.pxMode === 'px' ? '$' : ''}${c.parsed.y.toFixed(2)}${key === 'yield' || key === 'cagr' || (key === 'price' && S.pxMode === 'chg') ? '%' : ''}` } } },
       scales: {
-        x: { type: 'time', time: { tooltipFormat: 'MMM d, yyyy' }, grid: { display: false } },
-        y: { type: S.logY[key] ? 'logarithmic' : 'linear', title: { display: true, text: yTitle + (S.logY[key] ? ' (log)' : '') } },
+        x: { type: 'time', time: { tooltipFormat: 'MMM d, yyyy' }, grid: { display: true, color: yearGrid, lineWidth: 1, drawTicks: true } },
+        y: { type: lg ? 'logarithmic' : 'linear', title: { display: true, text: yTitle + (lg ? ' (log)' : '') } },
       },
       onClick: axisToggleHandler(key),
       elements: { point: { radius: 0, hitRadius: 6 }, line: { borderWidth: 1.8 } },
@@ -347,7 +353,7 @@ function syncScaleButtons() {
   document.querySelectorAll('.seg.scale').forEach((g) => {
     const key = g.dataset.chart;
     g.querySelectorAll('button').forEach((b) => {
-      b.classList.toggle('on', (b.dataset.s === 'log') === !!S.logY[key]);
+      b.classList.toggle('on', (b.dataset.s === 'log') === logOn(key));
       b.onclick = () => { S.logY[key] = b.dataset.s === 'log'; save(); renderCharts(); };
     });
   });
@@ -437,10 +443,8 @@ function renderCharts() {
   const tMin = Date.now() - S.range * 365.25 * DAY;
   const yc = mkChart('cYield', 'yield', S.yMode === 'tey' ? 'Tax-equivalent yield %' : 'Yield %');
   const pc = mkChart('cPrice', 'price', S.pxMode === 'chg' ? 'Price change %' : 'Price $');
-  if (S.pxMode === 'chg') pc.options.scales.y.type = 'linear';
   $('pxScale').classList.toggle('hide', S.pxMode === 'chg');
   const cc = mkChart('cCagr', 'cagr', `Rolling ${S.cWin}Y CAGR %${S.gMode === 'te' ? ' (tax-eq)' : ''}`);
-  cc.options.scales.y.type = 'linear';
   for (const s of S.sel) {
     const it = IDX[s], sr = D.series[s]; if (!it || !sr) continue;
     const col = colorOf(s), bench = it.type === 'BENCH';
