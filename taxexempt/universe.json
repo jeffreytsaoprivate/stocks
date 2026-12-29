@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T13:38:13.352Z",
+ "updated": "2026-12-29T13:59:42.124Z",
  "items": [
   {
    "s": "AHYM",
@@ -20,7 +20,13 @@
    "erDate": "2026-12-29",
    "aum": 185657424,
    "family": "Allspring Global Investments",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 28.5,
+   "hyPct": 17.6,
+   "unratedPct": 53.9,
+   "duration": 5.03,
+   "maturity": 9.521,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "AMHI",
@@ -56,7 +62,13 @@
    "erDate": "2026-12-29",
    "aum": 1463063424,
    "family": "BNY Mellon",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 72.6,
+   "hyPct": 8.6,
+   "unratedPct": 15.2,
+   "duration": 5.04,
+   "maturity": 9.527,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "CGHM",
@@ -77,7 +89,13 @@
    "erDate": "2026-12-29",
    "aum": 3858781184,
    "family": "Capital Group",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 53.4,
+   "hyPct": 12.9,
+   "unratedPct": 33.7,
+   "duration": 4.87,
+   "maturity": 9.366,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "EOT",
@@ -113,7 +131,13 @@
    "erDate": "2026-12-29",
    "aum": 61394888,
    "family": "Eaton Vance ETFs",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 39.7,
+   "hyPct": 20.6,
+   "unratedPct": 39.7,
+   "duration": 5.51,
+   "maturity": 9.506,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FCAL",
@@ -134,7 +158,13 @@
    "erDate": "2026-12-29",
    "aum": 207828432,
    "family": "First Trust",
-   "yahooCategory": "Muni California Long"
+   "yahooCategory": "Muni California Long",
+   "igPct": 78.2,
+   "hyPct": 1.6,
+   "unratedPct": 18.3,
+   "duration": 4.82,
+   "maturity": 10.19,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FMHI",
@@ -155,7 +185,13 @@
    "erDate": "2026-12-29",
    "aum": 1095934208,
    "family": "First Trust",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 42.9,
+   "hyPct": 14.4,
+   "unratedPct": 41.6,
+   "duration": 5,
+   "maturity": 9.496,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FMNY",
@@ -176,7 +212,13 @@
    "erDate": "2026-12-29",
    "aum": 29575032,
    "family": "First Trust",
-   "yahooCategory": "Muni New York Long"
+   "yahooCategory": "Muni New York Long",
+   "igPct": 88.2,
+   "hyPct": 3,
+   "unratedPct": 8.8,
+   "duration": 4.71,
+   "maturity": 10.019,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FMUB",
@@ -197,7 +239,13 @@
    "erDate": "2026-12-29",
    "aum": 457094880,
    "family": "Fidelity Investments",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 89.5,
+   "hyPct": 2.9,
+   "unratedPct": 7.7,
+   "duration": 4.6,
+   "maturity": 9.679,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTMH",
@@ -218,7 +266,13 @@
    "erDate": "2026-12-29",
    "aum": 712580992,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 39.6,
+   "hyPct": 17,
+   "unratedPct": 45.2,
+   "duration": 5.37,
+   "maturity": 9.281,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "HIMU",
@@ -239,7 +293,13 @@
    "erDate": "2026-12-29",
    "aum": 2938817024,
    "family": "iShares",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 38.4,
+   "hyPct": 6.8,
+   "unratedPct": 54.9,
+   "duration": 5.25,
+   "maturity": 8.535,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "HMOP",
@@ -260,7 +320,13 @@
    "erDate": "2026-12-29",
    "aum": 964551424,
    "family": "Hartford Mutual Funds",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 91.8,
+   "hyPct": 3.5,
+   "unratedPct": 4.7,
+   "duration": 4.82,
+   "maturity": 10.234,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "HTAX",
@@ -281,7 +347,9 @@
    "erDate": "2026-12-29",
    "aum": 104045032,
    "family": "Nomura",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "duration": 5.22,
+   "maturity": 9.425
   },
   {
    "s": "HYD",
@@ -303,7 +371,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 50.4,
+   "hyPct": 18.4,
+   "unratedPct": 31.1,
+   "duration": 5.02,
+   "maturity": 9.451,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "HYMB",
@@ -325,7 +399,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 37.7,
+   "hyPct": 19.1,
+   "unratedPct": 43.2,
+   "duration": 5.08,
+   "maturity": 9.238,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IROC",
@@ -361,7 +441,13 @@
    "erDate": "2026-12-29",
    "aum": 291641632,
    "family": "JPMorgan",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 66,
+   "hyPct": 11.8,
+   "unratedPct": 22.1,
+   "duration": 4.98,
+   "maturity": 9.196,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MFLX",
@@ -382,7 +468,9 @@
    "erDate": "2026-12-29",
    "aum": 19744424,
    "family": "First Trust",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "duration": 5.06,
+   "maturity": 9.686
   },
   {
    "s": "MHF",
@@ -418,7 +506,13 @@
    "erDate": "2026-12-29",
    "aum": 1181162112,
    "family": "PIMCO",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 95.4,
+   "hyPct": 4.6,
+   "unratedPct": 0,
+   "duration": 4.93,
+   "maturity": 10.006,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMD",
@@ -454,7 +548,9 @@
    "erDate": "2026-12-29",
    "aum": 46662848,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "duration": 5.27,
+   "maturity": 9.189
   },
   {
    "s": "NDMO",
@@ -490,7 +586,9 @@
    "erDate": "2026-12-29",
    "aum": 146566672,
    "family": "Nuveen",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "duration": 5.23,
+   "maturity": 9.514
   },
   {
    "s": "NMCO",
@@ -603,7 +701,13 @@
    "erDate": "2026-12-29",
    "aum": 68576520,
    "family": "PGIM",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 78.1,
+   "hyPct": 4.2,
+   "unratedPct": 17.8,
+   "duration": 4.8,
+   "maturity": 10.141,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "PMO",
@@ -654,7 +758,13 @@
    "erDate": "2026-12-29",
    "aum": 502942176,
    "family": "Rockefeller & Co. LLC",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 37.2,
+   "hyPct": 8.4,
+   "unratedPct": 54.4,
+   "duration": 5.59,
+   "maturity": 9.66,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SHYD",
@@ -675,7 +785,13 @@
    "erDate": "2026-12-29",
    "aum": 542894272,
    "family": "VanEck",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 48.5,
+   "hyPct": 24.1,
+   "unratedPct": 27.4,
+   "duration": 4.9,
+   "maturity": 10.017,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SHYM",
@@ -711,7 +827,13 @@
    "erDate": "2026-12-29",
    "aum": 35212800,
    "family": "T. Rowe Price",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 38.8,
+   "hyPct": 21.1,
+   "unratedPct": 40.1,
+   "duration": 5.16,
+   "maturity": 9.359,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VMHY",
@@ -732,7 +854,13 @@
    "erDate": "2026-12-29",
    "aum": 24181776,
    "family": "Victory Capital",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 80.9,
+   "hyPct": 0,
+   "unratedPct": 19.2,
+   "duration": 5.69,
+   "maturity": 10.023,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VMO",
@@ -770,7 +898,14 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 75,
+   "hyPct": 6.2,
+   "unratedPct": 18.9,
+   "maturity": 9.563,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "WTMY",
@@ -791,7 +926,13 @@
    "erDate": "2026-12-29",
    "aum": 4902666,
    "family": "WisdomTree",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 72.3,
+   "hyPct": 16.3,
+   "unratedPct": 11.4,
+   "duration": 5.31,
+   "maturity": 10.424,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "YYYM",
@@ -812,7 +953,13 @@
    "erDate": "2026-12-29",
    "aum": 1407170,
    "family": "Amplify ETFs",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 79.8,
+   "hyPct": 6.1,
+   "unratedPct": 14.2,
+   "duration": 5.17,
+   "maturity": 9.382,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTEXX",
@@ -863,7 +1010,7 @@
    "term": "",
    "currency": "USD",
    "first": 19464,
-   "last": 20816
+   "last": 20808
   },
   {
    "s": "AFB",
@@ -899,7 +1046,13 @@
    "erDate": "2026-12-29",
    "aum": 61606744,
    "family": "Aberdeen",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 100.1,
+   "hyPct": 1.7,
+   "unratedPct": -1.7,
+   "duration": 4.1,
+   "maturity": 10.043,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "APMU",
@@ -920,7 +1073,9 @@
    "erDate": "2026-12-29",
    "aum": 255749952,
    "family": "Active Passive Funds",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.79,
+   "maturity": 10.423
   },
   {
    "s": "ASTM",
@@ -941,7 +1096,13 @@
    "erDate": "2026-12-29",
    "aum": 1870266112,
    "family": "Allspring Global Investments",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 79.6,
+   "hyPct": 9.1,
+   "unratedPct": 11.3,
+   "duration": 4.51,
+   "maturity": 9.966,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "AUSM",
@@ -962,7 +1123,9 @@
    "erDate": "2026-12-29",
    "aum": 32920636,
    "family": "Allspring Global Investments",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "duration": 3.75,
+   "maturity": 10.057
   },
   {
    "s": "AVMU",
@@ -983,28 +1146,13 @@
    "erDate": "2026-12-29",
    "aum": 169529280,
    "family": "Avantis Investors",
-   "yahooCategory": "Muni National Interm"
-  },
-  {
-   "s": "BAB",
-   "type": "ETF",
-   "name": "Invesco Taxable Municipal Bond ETF",
-   "source": "yahoo-search",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
-   "er": 0.0028,
-   "erSource": "Yahoo annual report",
-   "erDate": "2026-12-29",
-   "aum": 873617280,
-   "family": "Invesco",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 99.1,
+   "hyPct": 0.8,
+   "unratedPct": 0.2,
+   "duration": 4.54,
+   "maturity": 9.929,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BBLS",
@@ -1028,21 +1176,6 @@
    "yahooCategory": "Equity Energy"
   },
   {
-   "s": "BBN",
-   "type": "CEF",
-   "name": "BlackRock Taxable Municipal Bond Trust",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
-  },
-  {
    "s": "BKMI",
    "type": "ETF",
    "name": "BNY Mellon Municipal Intermediate ETF",
@@ -1061,7 +1194,13 @@
    "erDate": "2026-12-29",
    "aum": 1496853248,
    "family": "BNY Mellon",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 97.9,
+   "hyPct": 0.6,
+   "unratedPct": 1.5,
+   "duration": 4.63,
+   "maturity": 10.202,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BKMS",
@@ -1082,7 +1221,13 @@
    "erDate": "2026-12-29",
    "aum": 454382144,
    "family": "BNY Mellon",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 98,
+   "hyPct": 0.4,
+   "unratedPct": 1.6,
+   "duration": 4.64,
+   "maturity": 10.241,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BMN",
@@ -1118,7 +1263,9 @@
    "erDate": "2026-12-29",
    "aum": 25608912,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 4.87,
+   "maturity": 10.371
   },
   {
    "s": "BSMR",
@@ -1139,7 +1286,13 @@
    "erDate": "2026-12-29",
    "aum": 387224416,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.5,
+   "hyPct": 0.3,
+   "unratedPct": 0.2,
+   "duration": 4.87,
+   "maturity": 10.048,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMS",
@@ -1160,7 +1313,13 @@
    "erDate": "2026-12-29",
    "aum": 377050592,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.9,
+   "hyPct": 0,
+   "unratedPct": 0.1,
+   "duration": 4.9,
+   "maturity": 10.159,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMT",
@@ -1181,7 +1340,13 @@
    "erDate": "2026-12-29",
    "aum": 326515360,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.88,
+   "maturity": 10.284,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMU",
@@ -1202,7 +1367,13 @@
    "erDate": "2026-12-29",
    "aum": 297630592,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.8,
+   "hyPct": 0.1,
+   "unratedPct": 0.1,
+   "duration": 4.83,
+   "maturity": 10.368,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMV",
@@ -1223,7 +1394,13 @@
    "erDate": "2026-12-29",
    "aum": 216787856,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.9,
+   "hyPct": 0,
+   "unratedPct": 0.1,
+   "duration": 4.83,
+   "maturity": 10.475,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMW",
@@ -1244,7 +1421,13 @@
    "erDate": "2026-12-29",
    "aum": 245640032,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.96,
+   "maturity": 10.491,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMY",
@@ -1265,7 +1448,13 @@
    "erDate": "2026-12-29",
    "aum": 165656832,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.8,
+   "hyPct": 0,
+   "unratedPct": 0.2,
+   "duration": 4.99,
+   "maturity": 10.542,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BSMZ",
@@ -1286,7 +1475,9 @@
    "erDate": "2026-12-29",
    "aum": 75902320,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 5.03,
+   "maturity": 10.516
   },
   {
    "s": "BSSX",
@@ -1307,7 +1498,13 @@
    "erDate": "2026-12-29",
    "aum": 151966624,
    "family": "Invesco",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 99.8,
+   "hyPct": 0,
+   "unratedPct": 0.2,
+   "duration": 4.93,
+   "maturity": 10.501,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "BTT",
@@ -1343,7 +1540,13 @@
    "erDate": "2026-12-29",
    "aum": 7788944896,
    "family": "Capital Group",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 87.4,
+   "hyPct": 3.9,
+   "unratedPct": 8.7,
+   "duration": 4.69,
+   "maturity": 10.186,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "CGSM",
@@ -1364,7 +1567,13 @@
    "erDate": "2026-12-29",
    "aum": 1834717952,
    "family": "Capital Group",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 92.6,
+   "hyPct": 1.6,
+   "unratedPct": 6.7,
+   "duration": 4.47,
+   "maturity": 10.196,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "DFNM",
@@ -1386,7 +1595,13 @@
    "term": "",
    "currency": "USD",
    "first": 18946,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.73,
+   "maturity": 10.339,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "DMB",
@@ -1450,21 +1665,6 @@
    "last": 20815
   },
   {
-   "s": "ETG",
-   "type": "CEF",
-   "name": "Eaton Vance Tax-Advantaged Global Dividend Income Fund",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
-  },
-  {
    "s": "ETX",
    "type": "CEF",
    "name": "Eaton Vance Municipal Income 2028 Term Trust",
@@ -1498,7 +1698,13 @@
    "erDate": "2026-12-29",
    "aum": 402963520,
    "family": "Eaton Vance ETFs",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 94.3,
+   "hyPct": 3.8,
+   "unratedPct": 2.2,
+   "duration": 4.98,
+   "maturity": 10.296,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "EVN",
@@ -1534,22 +1740,13 @@
    "erDate": "2026-12-29",
    "aum": 1239100928,
    "family": "Eaton Vance ETFs",
-   "yahooCategory": "Muni National Short"
-  },
-  {
-   "s": "EVT",
-   "type": "CEF",
-   "name": "Eaton Vance Tax-Advantaged Dividend Income Fund",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
+   "yahooCategory": "Muni National Short",
+   "igPct": 99,
+   "hyPct": 1.5,
+   "unratedPct": -0.3,
+   "duration": 4.61,
+   "maturity": 10.208,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FECM",
@@ -1570,7 +1767,9 @@
    "erDate": "2026-12-29",
    "aum": 17128060,
    "family": "First Eagle",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.73,
+   "maturity": 9.763
   },
   {
    "s": "FHIGX",
@@ -1592,7 +1791,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 93.9,
+   "hyPct": 2.3,
+   "unratedPct": 3.8,
+   "duration": 4.78,
+   "maturity": 9.757,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FIMU",
@@ -1613,7 +1820,13 @@
    "erDate": "2026-12-29",
    "aum": 12441032704,
    "family": "Fidelity Investments",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 96.3,
+   "hyPct": 1.5,
+   "unratedPct": 2.3,
+   "duration": 4.75,
+   "maturity": 10.175,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FLMB",
@@ -1634,7 +1847,13 @@
    "erDate": "2026-12-29",
    "aum": 50181624,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 85.7,
+   "hyPct": 3.3,
+   "unratedPct": 11,
+   "duration": 4.52,
+   "maturity": 9.504,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FLMI",
@@ -1655,7 +1874,13 @@
    "erDate": "2026-12-29",
    "aum": 2518145536,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 66.6,
+   "hyPct": 8,
+   "unratedPct": 25.4,
+   "duration": 4.9,
+   "maturity": 9.87,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FLTMX",
@@ -1677,7 +1902,15 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 96.3,
+   "hyPct": 1.5,
+   "unratedPct": 2.3,
+   "duration": 4.75,
+   "maturity": 10.175,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FMB",
@@ -1699,20 +1932,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
-  },
-  {
-   "s": "FMBIX",
-   "type": "MF",
-   "name": "Fidelity Municipal Bond Index",
-   "state": null,
-   "kind": null,
-   "source": "seed",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 2,
-   "cat": "National muni",
-   "term": ""
+   "last": 20815,
+   "igPct": 87.9,
+   "hyPct": 2.7,
+   "unratedPct": 9.4,
+   "duration": 4.79,
+   "maturity": 10.09,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FMN",
@@ -1739,17 +1965,23 @@
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
    "fails": 0,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 20185,
-   "last": 20815,
    "er": 0.0005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 176778336,
    "family": "Fidelity Investments",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 20185,
+   "last": 20815,
+   "igPct": 99.7,
+   "hyPct": 0,
+   "unratedPct": 0.3,
+   "duration": 4.69,
+   "maturity": 9.888,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FSAJX",
@@ -1770,7 +2002,15 @@
    "erDate": "2026-12-29",
    "aum": 5789195776,
    "family": "Fidelity Investments",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 95.6,
+   "hyPct": 1.5,
+   "unratedPct": 2.9,
+   "duration": 4.79,
+   "maturity": 9.941,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FSMB",
@@ -1791,7 +2031,13 @@
    "erDate": "2026-12-29",
    "aum": 686451264,
    "family": "First Trust",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 86.9,
+   "hyPct": 4.5,
+   "unratedPct": 8.6,
+   "duration": 4.25,
+   "maturity": 10.129,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FSTFX",
@@ -1813,7 +2059,15 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 97.2,
+   "hyPct": 1,
+   "unratedPct": 1.9,
+   "duration": 4.57,
+   "maturity": 10.248,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTABX",
@@ -1835,7 +2089,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 94.2,
+   "hyPct": 2.6,
+   "unratedPct": 3.2,
+   "duration": 4.68,
+   "maturity": 9.684,
+   "minInit": 25000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTMS",
@@ -1856,7 +2118,13 @@
    "erDate": "2026-12-29",
    "aum": 288180704,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 79.4,
+   "hyPct": 1.4,
+   "unratedPct": 19.2,
+   "duration": 4.5,
+   "maturity": 10.11,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTMU",
@@ -1877,7 +2145,13 @@
    "erDate": "2026-12-29",
    "aum": 500890272,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 81.8,
+   "hyPct": 7.4,
+   "unratedPct": 10.7,
+   "duration": 4.98,
+   "maturity": 9.57,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FUMB",
@@ -1898,22 +2172,13 @@
    "erDate": "2026-12-29",
    "aum": 319046624,
    "family": "First Trust",
-   "yahooCategory": "Muni National Short"
-  },
-  {
-   "s": "GBAB",
-   "type": "CEF",
-   "name": "Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
+   "yahooCategory": "Muni National Short",
+   "igPct": 98.2,
+   "hyPct": 0.7,
+   "unratedPct": 1.1,
+   "duration": 4.38,
+   "maturity": 10.086,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "GENM",
@@ -1934,7 +2199,9 @@
    "erDate": "2026-12-29",
    "aum": 35350524,
    "family": "Genter funds",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.51,
+   "maturity": 10.246
   },
   {
    "s": "GMUB",
@@ -1955,7 +2222,13 @@
    "erDate": "2026-12-29",
    "aum": 808252672,
    "family": "Goldman Sachs",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 87,
+   "hyPct": 2,
+   "unratedPct": 11,
+   "duration": 4.66,
+   "maturity": 10.171,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "GUMI",
@@ -1976,22 +2249,13 @@
    "erDate": "2026-12-29",
    "aum": 112145648,
    "family": "Goldman Sachs",
-   "yahooCategory": "Muni National Short"
-  },
-  {
-   "s": "HTD",
-   "type": "CEF",
-   "name": "John Hancock Tax-Advantaged Dividend Income Fund",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
+   "yahooCategory": "Muni National Short",
+   "igPct": 81,
+   "hyPct": 0,
+   "unratedPct": 19,
+   "duration": 3.91,
+   "maturity": 10.092,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMP",
@@ -2012,7 +2276,13 @@
    "erDate": "2026-12-29",
    "aum": 687616576,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.91,
+   "maturity": 10.108,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMQ",
@@ -2033,7 +2303,13 @@
    "erDate": "2026-12-29",
    "aum": 709414272,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.88,
+   "maturity": 10.226,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMR",
@@ -2054,7 +2330,13 @@
    "erDate": "2026-12-29",
    "aum": 563281920,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.89,
+   "maturity": 10.366,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMS",
@@ -2074,6 +2356,12 @@
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 440270368,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.89,
+   "maturity": 10.502,
+   "ratingsDate": "2026-12-29",
    "family": "iShares",
    "yahooCategory": "Muni Target Maturity"
   },
@@ -2096,7 +2384,13 @@
    "erDate": "2026-12-29",
    "aum": 239595984,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0.1,
+   "unratedPct": 0,
+   "duration": 4.86,
+   "maturity": 10.619,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMU",
@@ -2116,6 +2410,12 @@
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 51211896,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.88,
+   "maturity": 10.686,
+   "ratingsDate": "2026-12-29",
    "family": "iShares",
    "yahooCategory": "Muni Target Maturity"
   },
@@ -2137,6 +2437,12 @@
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 29864008,
+   "igPct": 99.9,
+   "hyPct": 0.1,
+   "unratedPct": 0,
+   "duration": 4.91,
+   "maturity": 10.8,
+   "ratingsDate": "2026-12-29",
    "family": "iShares",
    "yahooCategory": "Muni Target Maturity"
   },
@@ -2159,7 +2465,13 @@
    "erDate": "2026-12-29",
    "aum": 23566656,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.95,
+   "maturity": 10.882,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IBMX",
@@ -2180,7 +2492,13 @@
    "erDate": "2026-12-29",
    "aum": 45625456,
    "family": "iShares",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.99,
+   "maturity": 10.973,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "IIM",
@@ -2216,7 +2534,13 @@
    "erDate": "2026-12-29",
    "aum": 870175040,
    "family": "iShares",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 96.5,
+   "hyPct": 1.2,
+   "unratedPct": 2.3,
+   "duration": 4.72,
+   "maturity": 10.34,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "INTM",
@@ -2237,7 +2561,9 @@
    "erDate": "2026-12-29",
    "aum": 104710312,
    "family": "Invesco",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 5.05,
+   "maturity": 10.165
   },
   {
    "s": "IQI",
@@ -2274,7 +2600,13 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 90.4,
+   "hyPct": 0.1,
+   "unratedPct": 9.5,
+   "duration": 4.72,
+   "maturity": 10.353,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JHMU",
@@ -2295,7 +2627,13 @@
    "erDate": "2026-12-29",
    "aum": 104823144,
    "family": "John Hancock",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 86.4,
+   "hyPct": 4.8,
+   "unratedPct": 8.8,
+   "duration": 4.88,
+   "maturity": 10.16,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JMSI",
@@ -2316,7 +2654,13 @@
    "erDate": "2026-12-29",
    "aum": 404414784,
    "family": "JPMorgan",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 93,
+   "hyPct": 3.3,
+   "unratedPct": 3.7,
+   "duration": 4.9,
+   "maturity": 10.135,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JMST",
@@ -2337,7 +2681,13 @@
    "erDate": "2026-12-29",
    "aum": 8564954112,
    "family": "JPMorgan",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 84,
+   "hyPct": 0.2,
+   "unratedPct": 15.9,
+   "duration": 4.15,
+   "maturity": 10.137,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JMUB",
@@ -2359,7 +2709,13 @@
    "term": "",
    "currency": "USD",
    "first": 17840,
-   "last": 20815
+   "last": 20815,
+   "igPct": 90.8,
+   "hyPct": 2.6,
+   "unratedPct": 6.5,
+   "duration": 4.86,
+   "maturity": 10.102,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "LMUB",
@@ -2380,7 +2736,13 @@
    "erDate": "2026-12-29",
    "aum": 2017401344,
    "family": "iShares",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.78,
+   "maturity": 9.896,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "LTAX",
@@ -2401,7 +2763,9 @@
    "erDate": "2026-12-29",
    "aum": 7166661,
    "family": "Nomura",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "duration": 5.09,
+   "maturity": 9.695
   },
   {
    "s": "MBND",
@@ -2422,7 +2786,9 @@
    "erDate": "2026-12-29",
    "aum": 19977012,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.71,
+   "maturity": 9.902
   },
   {
    "s": "MEAR",
@@ -2443,7 +2809,13 @@
    "erDate": "2026-12-29",
    "aum": 1535114112,
    "family": "iShares",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4,
+   "maturity": 10.154,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MFM",
@@ -2479,7 +2851,13 @@
    "erDate": "2026-12-29",
    "aum": 138751472,
    "family": "MFS",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 92.4,
+   "hyPct": 3.4,
+   "unratedPct": 4.2,
+   "duration": 5.03,
+   "maturity": 10.316,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MFSX",
@@ -2500,7 +2878,13 @@
    "erDate": "2026-12-29",
    "aum": 29384324,
    "family": "MFS",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 95.2,
+   "hyPct": 0,
+   "unratedPct": 4.8,
+   "duration": 4.68,
+   "maturity": 10.3,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MHD",
@@ -2537,7 +2921,13 @@
    "term": "Long",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 85.2,
+   "hyPct": 0,
+   "unratedPct": 14.7,
+   "duration": 4.81,
+   "maturity": 9.644,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMIN",
@@ -2558,7 +2948,13 @@
    "erDate": "2026-12-29",
    "aum": 549025024,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.94,
+   "maturity": 9.762,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMIT",
@@ -2579,7 +2975,13 @@
    "erDate": "2026-12-29",
    "aum": 1675160320,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 96.4,
+   "hyPct": 0,
+   "unratedPct": 3.6,
+   "duration": 4.68,
+   "maturity": 10.174,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMMA",
@@ -2600,7 +3002,13 @@
    "erDate": "2026-12-29",
    "aum": 57910160,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 87,
+   "hyPct": 0,
+   "unratedPct": 13.1,
+   "duration": 4.71,
+   "maturity": 9.603,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMSD",
@@ -2621,7 +3029,13 @@
    "erDate": "2026-12-29",
    "aum": 88073576,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 87.9,
+   "hyPct": 2.2,
+   "unratedPct": 9.9,
+   "duration": 4.47,
+   "maturity": 10.076,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MMU",
@@ -2657,7 +3071,13 @@
    "erDate": "2026-12-29",
    "aum": 55797896,
    "family": "ALPS",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 99,
+   "hyPct": 0,
+   "unratedPct": 1,
+   "duration": 4.55,
+   "maturity": 9.76,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MQY",
@@ -2710,7 +3130,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0.1,
+   "duration": 4.77,
+   "maturity": 10.151,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNA",
@@ -2731,7 +3157,13 @@
    "erDate": "2026-12-29",
    "aum": 7971861,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.93,
+   "maturity": 10.365,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNB",
@@ -2752,7 +3184,13 @@
    "erDate": "2026-12-29",
    "aum": 13919423,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.9,
+   "maturity": 10.707,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNC",
@@ -2773,7 +3211,13 @@
    "erDate": "2026-12-29",
    "aum": 8015427,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 5.01,
+   "maturity": 10.698,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUND",
@@ -2794,7 +3238,13 @@
    "erDate": "2026-12-29",
    "aum": 10077067,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 5.04,
+   "maturity": 10.52,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNF",
@@ -2815,7 +3265,13 @@
    "erDate": "2026-12-29",
    "aum": 4977788,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.96,
+   "maturity": 10.758,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNG",
@@ -2836,7 +3292,13 @@
    "erDate": "2026-12-29",
    "aum": 9957295,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 5.02,
+   "maturity": 10.705,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNH",
@@ -2857,7 +3319,13 @@
    "erDate": "2026-12-29",
    "aum": 9855898,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.98,
+   "maturity": 10.354,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNI",
@@ -2879,7 +3347,13 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100.6,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.67,
+   "maturity": 10.209,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNJ",
@@ -2900,7 +3374,13 @@
    "erDate": "2026-12-29",
    "aum": 4984763,
    "family": "Northern Trust",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.92,
+   "maturity": 10.458,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUNX",
@@ -2921,7 +3401,12 @@
    "erDate": "2026-12-29",
    "aum": 19376720,
    "family": "AMG Funds",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 91.6,
+   "hyPct": 5.6,
+   "unratedPct": 2.8,
+   "maturity": 9.975,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MUST",
@@ -2942,7 +3427,13 @@
    "erDate": "2026-12-29",
    "aum": 527391136,
    "family": "Columbia Threadneedle",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 90.7,
+   "hyPct": 8.9,
+   "unratedPct": 0.4,
+   "duration": 4.72,
+   "maturity": 10.003,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MYI",
@@ -2979,7 +3470,9 @@
    "erDate": "2026-12-29",
    "aum": 8619093,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 5.01,
+   "maturity": 10.092
   },
   {
    "s": "MYMH",
@@ -3000,7 +3493,9 @@
    "erDate": "2026-12-29",
    "aum": 7348535,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 4.94,
+   "maturity": 10.16
   },
   {
    "s": "MYMI",
@@ -3021,7 +3516,9 @@
    "erDate": "2026-12-29",
    "aum": 14616765,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 4.94,
+   "maturity": 10.293
   },
   {
    "s": "MYMJ",
@@ -3042,7 +3539,9 @@
    "erDate": "2026-12-29",
    "aum": 13464068,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 4.95,
+   "maturity": 10.344
   },
   {
    "s": "MYMK",
@@ -3063,7 +3562,9 @@
    "erDate": "2026-12-29",
    "aum": 11110773,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 4.9,
+   "maturity": 10.441
   },
   {
    "s": "MYML",
@@ -3084,7 +3585,9 @@
    "erDate": "2026-12-29",
    "aum": 5103952,
    "family": "State Street Investment Management",
-   "yahooCategory": "Muni Target Maturity"
+   "yahooCategory": "Muni Target Maturity",
+   "duration": 5.01,
+   "maturity": 10.78
   },
   {
    "s": "NAD",
@@ -3096,21 +3599,6 @@
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
    "fails": 0,
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815
-  },
-  {
-   "s": "NBB",
-   "type": "CEF",
-   "name": "Nuveen Taxable Municipal Income Fund",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 0,
-   "state": null,
    "cat": "National muni",
    "term": "",
    "currency": "USD",
@@ -3182,7 +3670,9 @@
    "erDate": "2026-12-29",
    "aum": 46494072,
    "family": "Simplify Asset Management",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.9,
+   "maturity": 9.542
   },
   {
    "s": "NUMI",
@@ -3203,7 +3693,9 @@
    "erDate": "2026-12-29",
    "aum": 120688288,
    "family": "Nuveen",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.88,
+   "maturity": 10.136
   },
   {
    "s": "NUV",
@@ -3269,7 +3761,13 @@
    "erDate": "2026-12-29",
    "aum": 44614636,
    "family": "Liquid Strategies",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 99.9,
+   "hyPct": 0,
+   "unratedPct": 0.1,
+   "duration": 4.76,
+   "maturity": 10.164,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "PML",
@@ -3321,7 +3819,13 @@
    "erDate": "2026-12-29",
    "aum": 229135824,
    "family": "PGIM",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 94,
+   "hyPct": 0.7,
+   "unratedPct": 5.3,
+   "duration": 4.4,
+   "maturity": 10.078,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "PVI",
@@ -3342,7 +3846,13 @@
    "erDate": "2026-12-29",
    "aum": 35998396,
    "family": "Invesco",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 2.16,
+   "maturity": 10,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "PZA",
@@ -3364,7 +3874,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.9,
+   "hyPct": 0.1,
+   "unratedPct": 0,
+   "duration": 4.67,
+   "maturity": 9.564,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "RFM",
@@ -3415,7 +3931,13 @@
    "erDate": "2026-12-29",
    "aum": 46982704,
    "family": "Raymond James",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 96.7,
+   "hyPct": 3.3,
+   "unratedPct": 0,
+   "duration": 4.8,
+   "maturity": 10.061,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "RMM",
@@ -3466,7 +3988,13 @@
    "erDate": "2026-12-29",
    "aum": 129599528,
    "family": "Xtrackers",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.95,
+   "maturity": 10.223,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SBI",
@@ -3503,7 +4031,13 @@
    "term": "",
    "currency": "USD",
    "first": 19275,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.7,
+   "hyPct": 0,
+   "unratedPct": 0.3,
+   "duration": 4.79,
+   "maturity": 10.101,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SCNM",
@@ -3524,7 +4058,13 @@
    "erDate": "2026-12-29",
    "aum": 224984432,
    "family": "Sterling Capital Funds",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 98.4,
+   "hyPct": 1.6,
+   "unratedPct": 0,
+   "duration": 5.03,
+   "maturity": 10.19,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SHM",
@@ -3546,7 +4086,13 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.85,
+   "maturity": 10.408,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SMB",
@@ -3568,7 +4114,13 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 93.3,
+   "hyPct": 0,
+   "unratedPct": 6.7,
+   "duration": 4.77,
+   "maturity": 10.3,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SMMU",
@@ -3589,7 +4141,13 @@
    "erDate": "2026-12-29",
    "aum": 1394948096,
    "family": "PIMCO",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 106.4,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.35,
+   "maturity": 10.256,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "STAX",
@@ -3610,7 +4168,9 @@
    "erDate": "2026-12-29",
    "aum": 11263383,
    "family": "Nomura",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "duration": 4.76,
+   "maturity": 10.282
   },
   {
    "s": "SUB",
@@ -3632,7 +4192,13 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.78,
+   "maturity": 10.363,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SWNTX",
@@ -3654,7 +4220,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 88.7,
+   "hyPct": 0.2,
+   "unratedPct": 11.1,
+   "duration": 4.79,
+   "maturity": 9.935,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAFI",
@@ -3675,7 +4249,13 @@
    "erDate": "2026-12-29",
    "aum": 1555546496,
    "family": "AllianceBernstein",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 89.1,
+   "hyPct": 4.6,
+   "unratedPct": 6.2,
+   "duration": 4.55,
+   "maturity": 10.173,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAFL",
@@ -3696,7 +4276,13 @@
    "erDate": "2026-12-29",
    "aum": 55384328,
    "family": "AllianceBernstein",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 92.3,
+   "hyPct": 3.8,
+   "unratedPct": 4.1,
+   "duration": 4.87,
+   "maturity": 9.856,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAFM",
@@ -3717,7 +4303,13 @@
    "erDate": "2026-12-29",
    "aum": 1627154944,
    "family": "AllianceBernstein",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 91.4,
+   "hyPct": 3.8,
+   "unratedPct": 4.8,
+   "duration": 5,
+   "maturity": 10.214,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAXE",
@@ -3738,7 +4330,13 @@
    "erDate": "2026-12-29",
    "aum": 474264448,
    "family": "T. Rowe Price",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 89,
+   "hyPct": 3.4,
+   "unratedPct": 7.6,
+   "duration": 4.54,
+   "maturity": 10.048,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAXF",
@@ -3759,7 +4357,13 @@
    "erDate": "2026-12-29",
    "aum": 770320256,
    "family": "American Century Investments",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 83.3,
+   "hyPct": 4,
+   "unratedPct": 12.7,
+   "duration": 4.88,
+   "maturity": 9.985,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAXI",
@@ -3780,7 +4384,13 @@
    "erDate": "2026-12-29",
    "aum": 391180128,
    "family": "Northern Trust",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 99.8,
+   "hyPct": 0,
+   "unratedPct": 0.2,
+   "duration": 4.96,
+   "maturity": 10.564,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAXS",
@@ -3801,7 +4411,13 @@
    "erDate": "2026-12-29",
    "aum": 215133968,
    "family": "Northern Trust",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.97,
+   "maturity": 10.405,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TAXT",
@@ -3822,7 +4438,13 @@
    "erDate": "2026-12-29",
    "aum": 203930128,
    "family": "Northern Trust",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 99.5,
+   "hyPct": 0,
+   "unratedPct": 0.5,
+   "duration": 4.84,
+   "maturity": 10.251,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TFI",
@@ -3844,7 +4466,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.9,
+   "hyPct": 0.1,
+   "unratedPct": 0,
+   "duration": 4.76,
+   "maturity": 10.117,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TMNL",
@@ -3865,7 +4493,13 @@
    "erDate": "2026-12-29",
    "aum": 23113936,
    "family": "T. Rowe Price",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 80.9,
+   "hyPct": 5.8,
+   "unratedPct": 13.3,
+   "duration": 4.79,
+   "maturity": 9.483,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TMNS",
@@ -3886,7 +4520,13 @@
    "erDate": "2026-12-29",
    "aum": 23427842,
    "family": "T. Rowe Price",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 89.2,
+   "hyPct": 3.7,
+   "unratedPct": 7.1,
+   "duration": 4.45,
+   "maturity": 10.111,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TMSD",
@@ -3895,7 +4535,7 @@
    "source": "nasdaqtrader",
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
-   "fails": 1,
+   "fails": 2,
    "state": null,
    "cat": "National muni",
    "term": "Short"
@@ -3907,7 +4547,7 @@
    "source": "nasdaqtrader",
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
-   "fails": 1,
+   "fails": 2,
    "state": null,
    "cat": "National muni",
    "term": ""
@@ -3931,7 +4571,12 @@
    "erDate": "2026-12-29",
    "aum": 3279680000,
    "family": "Vanguard",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 93.4,
+   "hyPct": 1.7,
+   "unratedPct": 4.9,
+   "maturity": 9.853,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VGM",
@@ -3999,7 +4644,14 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 90,
+   "hyPct": 2.3,
+   "unratedPct": 7.7,
+   "maturity": 10.231,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VMSD",
@@ -4020,7 +4672,13 @@
    "erDate": "2026-12-29",
    "aum": 23437158,
    "family": "Victory Capital",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 81.7,
+   "hyPct": 0,
+   "unratedPct": 18.3,
+   "duration": 4.46,
+   "maturity": 10.173,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VSDM",
@@ -4040,6 +4698,11 @@
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 1701735936,
+   "igPct": 93.8,
+   "hyPct": 1.5,
+   "unratedPct": 4.8,
+   "maturity": 10.279,
+   "ratingsDate": "2026-12-29",
    "family": "Vanguard",
    "yahooCategory": "Muni National Short"
   },
@@ -4062,7 +4725,14 @@
    "erDate": "2026-12-29",
    "aum": 56807874560,
    "family": "Vanguard",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 99.2,
+   "hyPct": 0.1,
+   "unratedPct": 0.7,
+   "maturity": 10.064,
+   "minInit": 3000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VTEB",
@@ -4084,7 +4754,12 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.2,
+   "hyPct": 0.1,
+   "unratedPct": 0.7,
+   "maturity": 10.064,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VTEI",
@@ -4105,7 +4780,12 @@
    "erDate": "2026-12-29",
    "aum": 2499944960,
    "family": "Vanguard",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 97.5,
+   "hyPct": 0,
+   "unratedPct": 2.5,
+   "maturity": 10.297,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VTEL",
@@ -4126,7 +4806,12 @@
    "erDate": "2026-12-29",
    "aum": 498500000,
    "family": "Vanguard",
-   "yahooCategory": "Muni National Long"
+   "yahooCategory": "Muni National Long",
+   "igPct": 99.5,
+   "hyPct": 0.1,
+   "unratedPct": 0.4,
+   "maturity": 9.777,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VTES",
@@ -4147,7 +4832,12 @@
    "erDate": "2026-12-29",
    "aum": 4302870016,
    "family": "Vanguard",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 97.5,
+   "hyPct": 0,
+   "unratedPct": 2.5,
+   "maturity": 10.449,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VWIUX",
@@ -4169,7 +4859,14 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 92,
+   "hyPct": 1.3,
+   "unratedPct": 6.7,
+   "maturity": 10.118,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VWLUX",
@@ -4191,7 +4888,14 @@
    "term": "Long",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 90.5,
+   "hyPct": 1.6,
+   "unratedPct": 7.9,
+   "maturity": 9.769,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VWSUX",
@@ -4213,7 +4917,14 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 74.7,
+   "hyPct": 1.5,
+   "unratedPct": 23.8,
+   "maturity": 10.071,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "WTMU",
@@ -4234,7 +4945,13 @@
    "erDate": "2026-12-29",
    "aum": 9023790,
    "family": "WisdomTree",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "igPct": 97.9,
+   "hyPct": 2.1,
+   "unratedPct": 0,
+   "duration": 5.01,
+   "maturity": 10.588,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "XMPT",
@@ -4255,7 +4972,11 @@
    "erDate": "2026-12-29",
    "aum": 211112256,
    "family": "VanEck",
-   "yahooCategory": "High Yield Muni"
+   "yahooCategory": "High Yield Muni",
+   "igPct": 0,
+   "hyPct": 0,
+   "unratedPct": 100,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "ZMUN",
@@ -4276,7 +4997,13 @@
    "erDate": "2026-12-29",
    "aum": 38148752,
    "family": "F/m Investments LLC",
-   "yahooCategory": "Muni National Short"
+   "yahooCategory": "Muni National Short",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.69,
+   "maturity": 9.999,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "ZTAX",
@@ -4297,7 +5024,9 @@
    "erDate": "2026-12-29",
    "aum": 4973916,
    "family": "Xsquare Capital",
-   "yahooCategory": "Muni National Interm"
+   "yahooCategory": "Muni National Interm",
+   "duration": 4.68,
+   "maturity": 9.522
   },
   {
    "s": "BHV",
@@ -4333,7 +5062,13 @@
    "erDate": "2026-12-29",
    "aum": 729907200,
    "family": "iShares",
-   "yahooCategory": "Muni Single State Short"
+   "yahooCategory": "Muni Single State Short",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 3.29,
+   "maturity": 10.124,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "CAM",
@@ -4354,7 +5089,13 @@
    "erDate": "2026-12-29",
    "aum": 1195614464,
    "family": "AllianceBernstein",
-   "yahooCategory": "Muni Single State Short"
+   "yahooCategory": "Muni Single State Short",
+   "igPct": 90,
+   "hyPct": 2.9,
+   "unratedPct": 7.1,
+   "duration": 4.72,
+   "maturity": 10.116,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "CATF",
@@ -4375,7 +5116,13 @@
    "erDate": "2026-12-29",
    "aum": 165983632,
    "family": "American Century Investments",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 84.5,
+   "hyPct": 1.3,
+   "unratedPct": 14.3,
+   "duration": 4.79,
+   "maturity": 10.14,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "CAV",
@@ -4432,7 +5179,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.9,
+   "hyPct": 0,
+   "unratedPct": 0.1,
+   "duration": 4.66,
+   "maturity": 10.147,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "DFCA",
@@ -4453,7 +5206,13 @@
    "erDate": "2026-12-29",
    "aum": 569041664,
    "family": "Dimensional Fund Advisors",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.69,
+   "maturity": 10.381,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FCTFX",
@@ -4475,7 +5234,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 98,
+   "hyPct": 0,
+   "unratedPct": 2,
+   "duration": 4.64,
+   "maturity": 9.51,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FDMMX",
@@ -4497,7 +5264,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 95.4,
+   "hyPct": 3,
+   "unratedPct": 1.5,
+   "duration": 4.58,
+   "maturity": 9.716,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTCA",
@@ -4518,7 +5293,13 @@
    "erDate": "2026-12-29",
    "aum": 818027776,
    "family": "Franklin Templeton",
-   "yahooCategory": "Muni California Long"
+   "yahooCategory": "Muni California Long",
+   "igPct": 69.6,
+   "hyPct": 2.6,
+   "unratedPct": 25.4,
+   "duration": 4.99,
+   "maturity": 9.761,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTFMX",
@@ -4540,7 +5321,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 95,
+   "hyPct": 2.1,
+   "unratedPct": 2.9,
+   "duration": 4.24,
+   "maturity": 9.292,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTMA",
@@ -4561,7 +5350,13 @@
    "erDate": "2026-12-29",
    "aum": 282001376,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni Massachusetts"
+   "yahooCategory": "Muni Massachusetts",
+   "igPct": 89.5,
+   "hyPct": 4.4,
+   "unratedPct": 4.7,
+   "duration": 4.82,
+   "maturity": 9.821,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTMN",
@@ -4582,7 +5377,13 @@
    "erDate": "2026-12-29",
    "aum": 302914688,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni Minnesota"
+   "yahooCategory": "Muni Minnesota",
+   "igPct": 90.1,
+   "hyPct": 4.3,
+   "unratedPct": 5.6,
+   "duration": 4.47,
+   "maturity": 9.668,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTNJ",
@@ -4603,7 +5404,13 @@
    "erDate": "2026-12-29",
    "aum": 206332400,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni New Jersey"
+   "yahooCategory": "Muni New Jersey",
+   "igPct": 90,
+   "hyPct": 1.3,
+   "unratedPct": 8.7,
+   "duration": 4.69,
+   "maturity": 9.891,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTNY",
@@ -4624,7 +5431,13 @@
    "erDate": "2026-12-29",
    "aum": 605257856,
    "family": "Franklin Templeton",
-   "yahooCategory": "Muni New York Long"
+   "yahooCategory": "Muni New York Long",
+   "igPct": 82.5,
+   "hyPct": 7,
+   "unratedPct": 9.1,
+   "duration": 4.69,
+   "maturity": 9.424,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTOH",
@@ -4645,7 +5458,13 @@
    "erDate": "2026-12-29",
    "aum": 80870688,
    "family": "Franklin Templeton, Inc",
-   "yahooCategory": "Muni Ohio"
+   "yahooCategory": "Muni Ohio",
+   "igPct": 93.2,
+   "hyPct": 2.5,
+   "unratedPct": 4.3,
+   "duration": 4.87,
+   "maturity": 9.822,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "FTPA",
@@ -4681,7 +5500,13 @@
    "erDate": "2026-12-29",
    "aum": 270003616,
    "family": "Goldman Sachs",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 77.5,
+   "hyPct": 2,
+   "unratedPct": 19.2,
+   "duration": 4.72,
+   "maturity": 9.909,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "GMNY",
@@ -4702,7 +5527,13 @@
    "erDate": "2026-12-29",
    "aum": 62661516,
    "family": "Goldman Sachs",
-   "yahooCategory": "Muni New York Intermediate"
+   "yahooCategory": "Muni New York Intermediate",
+   "igPct": 79.8,
+   "hyPct": 4,
+   "unratedPct": 15,
+   "duration": 4.44,
+   "maturity": 9.854,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JCAL",
@@ -4723,7 +5554,13 @@
    "erDate": "2026-12-29",
    "aum": 542424448,
    "family": "JPMorgan",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 93.8,
+   "hyPct": 1.2,
+   "unratedPct": 5,
+   "duration": 4.72,
+   "maturity": 10.045,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "JTNY",
@@ -4744,7 +5581,13 @@
    "erDate": "2026-12-29",
    "aum": 456745024,
    "family": "JPMorgan",
-   "yahooCategory": "Muni New York Intermediate"
+   "yahooCategory": "Muni New York Intermediate",
+   "igPct": 85.1,
+   "hyPct": 1.4,
+   "unratedPct": 13.4,
+   "duration": 4.62,
+   "maturity": 9.8,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MINN",
@@ -4765,7 +5608,9 @@
    "erDate": "2026-12-29",
    "aum": 56806512,
    "family": "Mairs & Power",
-   "yahooCategory": "Muni Minnesota"
+   "yahooCategory": "Muni Minnesota",
+   "duration": 4.53,
+   "maturity": 10.163
   },
   {
    "s": "MIY",
@@ -4801,7 +5646,13 @@
    "erDate": "2026-12-29",
    "aum": 110915600,
    "family": "New York Life Investment Management LLC",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 87.4,
+   "hyPct": 0.8,
+   "unratedPct": 11.9,
+   "duration": 4.66,
+   "maturity": 10.284,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MPA",
@@ -4867,7 +5718,12 @@
    "erDate": "2026-12-29",
    "aum": 813401984,
    "family": "Vanguard",
-   "yahooCategory": "Muni New York Intermediate"
+   "yahooCategory": "Muni New York Intermediate",
+   "igPct": 99.5,
+   "hyPct": 0,
+   "unratedPct": 0.5,
+   "maturity": 10.103,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "MYN",
@@ -5054,7 +5910,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.73,
+   "maturity": 10.133,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "NYM",
@@ -5075,7 +5937,13 @@
    "erDate": "2026-12-29",
    "aum": 1205650432,
    "family": "AllianceBernstein",
-   "yahooCategory": "Muni Single State Short"
+   "yahooCategory": "Muni Single State Short",
+   "igPct": 93.1,
+   "hyPct": 2.9,
+   "unratedPct": 4.2,
+   "duration": 4.56,
+   "maturity": 10.121,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "NYV",
@@ -5147,7 +6015,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 99.3,
+   "hyPct": 0.6,
+   "unratedPct": 0.1,
+   "duration": 4.67,
+   "maturity": 9.706,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "PZT",
@@ -5168,7 +6042,13 @@
    "erDate": "2026-12-29",
    "aum": 127808496,
    "family": "Invesco",
-   "yahooCategory": "Muni New York Long"
+   "yahooCategory": "Muni New York Long",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.59,
+   "maturity": 9.451,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "RMCA",
@@ -5189,7 +6069,13 @@
    "erDate": "2026-12-29",
    "aum": 21006996,
    "family": "Rockefeller & Co. LLC",
-   "yahooCategory": "Muni California Long"
+   "yahooCategory": "Muni California Long",
+   "igPct": 64.6,
+   "hyPct": 6.5,
+   "unratedPct": 28.8,
+   "duration": 5.02,
+   "maturity": 9.421,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "RMNY",
@@ -5210,7 +6096,13 @@
    "erDate": "2026-12-29",
    "aum": 29408904,
    "family": "Rockefeller & Co. LLC",
-   "yahooCategory": "Muni New York Long"
+   "yahooCategory": "Muni New York Long",
+   "igPct": 85.4,
+   "hyPct": 8.6,
+   "unratedPct": 6,
+   "duration": 5.1,
+   "maturity": 9.687,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SCNC",
@@ -5234,7 +6126,7 @@
    "source": "nasdaqtrader",
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
-   "fails": 1,
+   "fails": 2,
    "state": "VA",
    "cat": "State muni",
    "term": "Intermediate"
@@ -5259,7 +6151,15 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 91.6,
+   "hyPct": 1.2,
+   "unratedPct": 7.2,
+   "duration": 4.76,
+   "maturity": 9.98,
+   "minInit": 0,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TXCA",
@@ -5280,7 +6180,13 @@
    "erDate": "2026-12-29",
    "aum": 7669756,
    "family": "Northern Trust",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.81,
+   "maturity": 10.562,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TXNY",
@@ -5301,7 +6207,13 @@
    "erDate": "2026-12-29",
    "aum": 16177126,
    "family": "Northern Trust",
-   "yahooCategory": "Muni New York Intermediate"
+   "yahooCategory": "Muni New York Intermediate",
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.81,
+   "maturity": 10.374,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VCADX",
@@ -5323,7 +6235,14 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 92.8,
+   "hyPct": 1.2,
+   "unratedPct": 6,
+   "maturity": 10.061,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VCV",
@@ -5360,7 +6279,14 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 92.7,
+   "hyPct": 3.2,
+   "unratedPct": 4.1,
+   "maturity": 9.77,
+   "minInit": 3000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VNYUX",
@@ -5382,7 +6308,14 @@
    "term": "Long",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 96.1,
+   "hyPct": 1.4,
+   "unratedPct": 2.5,
+   "maturity": 9.656,
+   "minInit": 50000,
+   "minSub": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VPV",
@@ -5418,7 +6351,12 @@
    "erDate": "2026-12-29",
    "aum": 4645641216,
    "family": "Vanguard",
-   "yahooCategory": "Muni California Intermediate"
+   "yahooCategory": "Muni California Intermediate",
+   "igPct": 99.4,
+   "hyPct": 0,
+   "unratedPct": 0.6,
+   "maturity": 10.163,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VTN",
@@ -5455,7 +6393,13 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 199.6,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.28,
+   "maturity": 9.585,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SCHO",
@@ -5477,7 +6421,13 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 199.8,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 3.34,
+   "maturity": 9.774,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "SGOV",
@@ -5499,7 +6449,11 @@
    "term": "Short",
    "currency": "USD",
    "first": 18414,
-   "last": 20815
+   "last": 20815,
+   "igPct": 190.8,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "TLT",
@@ -5521,7 +6475,13 @@
    "term": "Long",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 199.6,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 3.67,
+   "maturity": 7.714,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "VGIT",
@@ -5543,7 +6503,12 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20815,
+   "igPct": 199.1,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "maturity": 9.526,
+   "ratingsDate": "2026-12-29"
   },
   {
    "s": "^FVX",
@@ -5611,224 +6576,25 @@
   }
  ],
  "log": [
-  "nasdaqListed: 259 matches, 211 added",
-  "yahooSearch: 31 matches, 0 added",
+  "removed non-exempt BAB (Invesco Taxable Municipal Bond ETF)",
+  "removed non-exempt BBN (BlackRock Taxable Municipal Bond Trust)",
+  "removed non-exempt ETG (Eaton Vance Tax-Advantaged Global Dividend Income Fund)",
+  "removed non-exempt EVT (Eaton Vance Tax-Advantaged Dividend Income Fund)",
+  "removed non-exempt GBAB (Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust)",
+  "removed non-exempt HTD (John Hancock Tax-Advantaged Dividend Income Fund)",
+  "removed non-exempt IBMS (iShares iBonds Dec 2030 Term Mu)",
+  "removed non-exempt IBMU (iShares iBonds Dec 2032 Term Mu)",
+  "removed non-exempt IBMV (iShares iBonds Dec 2033 Term Mu)",
+  "removed non-exempt NBB (Nuveen Taxable Municipal Income Fund)",
+  "removed non-exempt VSDM (Vanguard Short Duration Tax-Exe)",
+  "removed non-exempt SCNC (Sterling Capital North Carolina)",
+  "nasdaqListed: 252 matches, 5 added",
+  "yahooSearch: 32 matches, 0 added",
   "FMBIX: no data",
-  "SCVA: no data",
   "TMSD: no data",
-  "TMUN: no data"
+  "TMUN: no data",
+  "SCVA: no data",
+  "dropped after 3 failed runs: FMBIX"
  ],
- "newThisRun": [
-  "AFB",
-  "AHYM",
-  "AMHI",
-  "AMUN",
-  "APMU",
-  "ASTM",
-  "AUSM",
-  "AVMU",
-  "BBLS",
-  "BBN",
-  "BHV",
-  "BKMI",
-  "BKMS",
-  "BMN",
-  "BMOP",
-  "BSMA",
-  "BSMR",
-  "BSMS",
-  "BSMT",
-  "BSMV",
-  "BSMW",
-  "BSMY",
-  "BSSX",
-  "BTT",
-  "CALI",
-  "CATF",
-  "CAV",
-  "CEV",
-  "CGHM",
-  "CGMU",
-  "CGSM",
-  "DFCA",
-  "DMB",
-  "DSM",
-  "DTF",
-  "EOT",
-  "ETG",
-  "ETX",
-  "EVIM",
-  "EVN",
-  "EVSM",
-  "EVT",
-  "EVYM",
-  "FCAL",
-  "FECM",
-  "FIMU",
-  "FLMB",
-  "FMHI",
-  "FMN",
-  "FMNY",
-  "FMUB",
-  "FSMB",
-  "FTCA",
-  "FTMA",
-  "FTMH",
-  "FTMN",
-  "FTMS",
-  "FTMU",
-  "FTNJ",
-  "FTNY",
-  "FTOH",
-  "FTPA",
-  "FUMB",
-  "GBAB",
-  "GCAL",
-  "GENM",
-  "GMNY",
-  "GMUB",
-  "GUMI",
-  "HIMU",
-  "HMOP",
-  "HTAX",
-  "HTD",
-  "IBMP",
-  "IBMQ",
-  "IBMR",
-  "IBMS",
-  "IBMT",
-  "IBMU",
-  "IBMV",
-  "IBMW",
-  "IBMX",
-  "IIM",
-  "INMU",
-  "INTM",
-  "IQI",
-  "JCAL",
-  "JHMU",
-  "JMSI",
-  "JMST",
-  "JTNY",
-  "LMUB",
-  "LTAX",
-  "MBND",
-  "MEAR",
-  "MFLX",
-  "MFM",
-  "MFSM",
-  "MFSX",
-  "MHD",
-  "MHF",
-  "MINO",
-  "MIY",
-  "MMCA",
-  "MMD",
-  "MMHI",
-  "MMIN",
-  "MMIT",
-  "MMMA",
-  "MMSD",
-  "MMU",
-  "MNBD",
-  "MPA",
-  "MUA",
-  "MUC",
-  "MUJ",
-  "MUNA",
-  "MUNB",
-  "MUNC",
-  "MUND",
-  "MUNF",
-  "MUNG",
-  "MUNH",
-  "MUNJ",
-  "MUNX",
-  "MUNY",
-  "MUST",
-  "MYMG",
-  "MYMH",
-  "MYMI",
-  "MYMJ",
-  "MYMK",
-  "MYML",
-  "MYN",
-  "NAN",
-  "NAZ",
-  "NBB",
-  "NBH",
-  "NCA",
-  "NDMO",
-  "NIM",
-  "NKX",
-  "NMB",
-  "NMCO",
-  "NMI",
-  "NMS",
-  "NMT",
-  "NMZ",
-  "NNY",
-  "NUMI",
-  "NUV",
-  "NUW",
-  "NXP",
-  "NYM",
-  "NYV",
-  "OIA",
-  "OVM",
-  "PMIO",
-  "PMM",
-  "PMO",
-  "PNI",
-  "PUSH",
-  "PVI",
-  "RFM",
-  "RFMZ",
-  "RJMI",
-  "RMCA",
-  "RMI",
-  "RMM",
-  "RMMZ",
-  "RMNY",
-  "RMOP",
-  "RVNU",
-  "SBI",
-  "SCNC",
-  "SCNM",
-  "SCVA",
-  "SHYM",
-  "SMMU",
-  "STAX",
-  "TAFI",
-  "TAFL",
-  "TAFM",
-  "TAXE",
-  "TAXF",
-  "TAXI",
-  "TAXS",
-  "TAXT",
-  "THYM",
-  "TMNL",
-  "TMNS",
-  "TMSD",
-  "TMUN",
-  "TXCA",
-  "TXNY",
-  "VCV",
-  "VGM",
-  "VKI",
-  "VMHY",
-  "VMSD",
-  "VPV",
-  "VSDM",
-  "VTEC",
-  "VTEL",
-  "VTN",
-  "WTMU",
-  "WTMY",
-  "XMPT",
-  "YYYM",
-  "ZMUN",
-  "ZTAX"
- ]
+ "newThisRun": []
 }
