@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T13:59:42.124Z",
+ "updated": "2026-12-29T16:59:01.832Z",
  "items": [
   {
    "s": "AHYM",
@@ -14,18 +14,18 @@
    "term": "",
    "currency": "USD",
    "first": 20745,
-   "last": 20815,
+   "last": 20816,
    "er": 0.005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 185657424,
    "family": "Allspring Global Investments",
    "yahooCategory": "High Yield Muni",
-   "igPct": 28.5,
-   "hyPct": 17.6,
-   "unratedPct": 53.9,
-   "duration": 5.03,
-   "maturity": 9.521,
+   "igPct": 31.5,
+   "hyPct": 17.1,
+   "unratedPct": 51.4,
+   "duration": 5.01,
+   "maturity": 9.534,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -56,7 +56,7 @@
    "term": "",
    "currency": "USD",
    "first": 20465,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -83,7 +83,7 @@
    "term": "",
    "currency": "USD",
    "first": 19898,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -110,7 +110,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "EVYM",
@@ -125,7 +125,7 @@
    "term": "",
    "currency": "USD",
    "first": 20143,
-   "last": 20815,
+   "last": 20816,
    "er": 0.004,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -152,7 +152,7 @@
    "term": "",
    "currency": "USD",
    "first": 17343,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -179,7 +179,7 @@
    "term": "",
    "currency": "USD",
    "first": 17469,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -206,7 +206,7 @@
    "term": "",
    "currency": "USD",
    "first": 18757,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -233,7 +233,7 @@
    "term": "",
    "currency": "USD",
    "first": 20185,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -260,7 +260,7 @@
    "term": "",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -287,7 +287,7 @@
    "term": "",
    "currency": "USD",
    "first": 20129,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0039,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -314,7 +314,7 @@
    "term": "",
    "currency": "USD",
    "first": 17511,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0029,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -341,7 +341,7 @@
    "term": "",
    "currency": "USD",
    "first": 20150,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -367,17 +367,17 @@
    "aum": 4793248256,
    "family": "VanEck",
    "yahooCategory": "High Yield Muni",
-   "cat": "High-yield muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 50.4,
    "hyPct": 18.4,
    "unratedPct": 31.1,
    "duration": 5.02,
    "maturity": 9.451,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "High-yield muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "HYMB",
@@ -395,17 +395,17 @@
    "aum": 3809702144,
    "family": "State Street Investment Management",
    "yahooCategory": "High Yield Muni",
-   "cat": "High-yield muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 37.7,
    "hyPct": 19.1,
    "unratedPct": 43.2,
    "duration": 5.08,
    "maturity": 9.238,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "High-yield muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "IROC",
@@ -420,7 +420,7 @@
    "term": "",
    "currency": "USD",
    "first": 19338,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "JMHI",
@@ -435,18 +435,18 @@
    "term": "",
    "currency": "USD",
    "first": 19555,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 291641632,
    "family": "JPMorgan",
    "yahooCategory": "High Yield Muni",
-   "igPct": 66,
-   "hyPct": 11.8,
-   "unratedPct": 22.1,
+   "igPct": 66.7,
+   "hyPct": 10.6,
+   "unratedPct": 22.6,
    "duration": 4.98,
-   "maturity": 9.196,
+   "maturity": 9.268,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -462,7 +462,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0049,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -485,7 +485,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MINO",
@@ -500,7 +500,7 @@
    "term": "",
    "currency": "USD",
    "first": 18876,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0039,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -527,7 +527,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MMHI",
@@ -542,7 +542,7 @@
    "term": "",
    "currency": "USD",
    "first": 20724,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -565,7 +565,7 @@
    "term": "",
    "currency": "USD",
    "first": 18498,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NHYM",
@@ -580,7 +580,7 @@
    "term": "",
    "currency": "USD",
    "first": 20108,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -603,7 +603,7 @@
    "term": "",
    "currency": "USD",
    "first": 18155,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NMI",
@@ -618,7 +618,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NMZ",
@@ -633,7 +633,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NVG",
@@ -649,7 +649,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NZF",
@@ -665,7 +665,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "OIA",
@@ -680,7 +680,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "PMIO",
@@ -695,7 +695,7 @@
    "term": "",
    "currency": "USD",
    "first": 20073,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -722,7 +722,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RMI",
@@ -737,7 +737,7 @@
    "term": "",
    "currency": "USD",
    "first": 17826,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RMOP",
@@ -752,7 +752,7 @@
    "term": "",
    "currency": "USD",
    "first": 19947,
-   "last": 20815,
+   "last": 20816,
    "er": 0.008,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -779,7 +779,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0032,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -806,7 +806,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 18701,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "THYM",
@@ -821,7 +821,7 @@
    "term": "",
    "currency": "USD",
    "first": 20409,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0032,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -876,7 +876,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VWALX",
@@ -894,18 +894,18 @@
    "aum": 16730126336,
    "family": "Vanguard",
    "yahooCategory": "Muni National Long",
-   "cat": "High-yield muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 75,
    "hyPct": 6.2,
    "unratedPct": 18.9,
    "maturity": 9.563,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "High-yield muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "WTMY",
@@ -920,7 +920,7 @@
    "term": "",
    "currency": "USD",
    "first": 20178,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -947,7 +947,7 @@
    "term": "",
    "currency": "USD",
    "first": 20521,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0278,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1010,7 +1010,7 @@
    "term": "",
    "currency": "USD",
    "first": 19464,
-   "last": 20808
+   "last": 20815
   },
   {
    "s": "AFB",
@@ -1025,7 +1025,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "AMUN",
@@ -1040,7 +1040,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20381,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1067,7 +1067,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19478,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1090,18 +1090,18 @@
    "term": "",
    "currency": "USD",
    "first": 20745,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0042,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 1870266112,
    "family": "Allspring Global Investments",
    "yahooCategory": "Muni National Short",
-   "igPct": 79.6,
-   "hyPct": 9.1,
-   "unratedPct": 11.3,
+   "igPct": 79.4,
+   "hyPct": 9.5,
+   "unratedPct": 11.1,
    "duration": 4.51,
-   "maturity": 9.966,
+   "maturity": 9.96,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1117,7 +1117,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20276,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0019,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1140,7 +1140,7 @@
    "term": "",
    "currency": "USD",
    "first": 18603,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0015,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1167,7 +1167,7 @@
    "term": "",
    "currency": "USD",
    "first": 20682,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0032,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1188,7 +1188,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20465,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1215,7 +1215,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20465,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1242,7 +1242,7 @@
    "term": "",
    "currency": "USD",
    "first": 19289,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "BSMA",
@@ -1257,7 +1257,7 @@
    "term": "",
    "currency": "USD",
    "first": 20724,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1280,7 +1280,7 @@
    "term": "",
    "currency": "USD",
    "first": 18162,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1289,9 +1289,9 @@
    "yahooCategory": "Muni Target Maturity",
    "igPct": 99.5,
    "hyPct": 0.3,
-   "unratedPct": 0.2,
+   "unratedPct": 0.3,
    "duration": 4.87,
-   "maturity": 10.048,
+   "maturity": 10.044,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1307,7 +1307,7 @@
    "term": "",
    "currency": "USD",
    "first": 18162,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1316,9 +1316,9 @@
    "yahooCategory": "Muni Target Maturity",
    "igPct": 99.9,
    "hyPct": 0,
-   "unratedPct": 0.1,
+   "unratedPct": 0.2,
    "duration": 4.9,
-   "maturity": 10.159,
+   "maturity": 10.153,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1334,18 +1334,18 @@
    "term": "",
    "currency": "USD",
    "first": 18162,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 326515360,
    "family": "Invesco",
    "yahooCategory": "Muni Target Maturity",
-   "igPct": 100,
-   "hyPct": 0,
+   "igPct": 99.9,
+   "hyPct": 0.1,
    "unratedPct": 0,
    "duration": 4.88,
-   "maturity": 10.284,
+   "maturity": 10.277,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1361,18 +1361,18 @@
    "term": "",
    "currency": "USD",
    "first": 18547,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 297630592,
    "family": "Invesco",
    "yahooCategory": "Muni Target Maturity",
-   "igPct": 99.8,
-   "hyPct": 0.1,
-   "unratedPct": 0.1,
+   "igPct": 99.7,
+   "hyPct": 0.2,
+   "unratedPct": 0,
    "duration": 4.83,
-   "maturity": 10.368,
+   "maturity": 10.359,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1388,18 +1388,18 @@
    "term": "",
    "currency": "USD",
    "first": 18890,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 216787856,
    "family": "Invesco",
    "yahooCategory": "Muni Target Maturity",
-   "igPct": 99.9,
+   "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0.1,
    "duration": 4.83,
-   "maturity": 10.475,
+   "maturity": 10.465,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1415,7 +1415,7 @@
    "term": "",
    "currency": "USD",
    "first": 19415,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1426,7 +1426,7 @@
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.96,
-   "maturity": 10.491,
+   "maturity": 10.479,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1442,18 +1442,18 @@
    "term": "",
    "currency": "USD",
    "first": 19975,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 165656832,
    "family": "Invesco",
    "yahooCategory": "Muni Target Maturity",
-   "igPct": 99.8,
+   "igPct": 100,
    "hyPct": 0,
-   "unratedPct": 0.2,
+   "unratedPct": 0,
    "duration": 4.99,
-   "maturity": 10.542,
+   "maturity": 10.525,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1469,7 +1469,7 @@
    "term": "",
    "currency": "USD",
    "first": 20346,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1492,7 +1492,7 @@
    "term": "",
    "currency": "USD",
    "first": 19618,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1503,7 +1503,7 @@
    "hyPct": 0,
    "unratedPct": 0.2,
    "duration": 4.93,
-   "maturity": 10.501,
+   "maturity": 10.488,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -1519,7 +1519,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "CGMU",
@@ -1534,7 +1534,7 @@
    "term": "",
    "currency": "USD",
    "first": 19289,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0027,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1561,7 +1561,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19625,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1591,17 +1591,17 @@
    "aum": 2366554112,
    "family": "Dimensional Fund Advisors",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 18946,
-   "last": 20815,
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.73,
    "maturity": 10.339,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 18946,
+   "last": 20816
   },
   {
    "s": "DMB",
@@ -1616,7 +1616,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "DSM",
@@ -1631,7 +1631,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "DTF",
@@ -1646,7 +1646,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "EIM",
@@ -1662,7 +1662,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "ETX",
@@ -1677,7 +1677,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "EVIM",
@@ -1692,7 +1692,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19982,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0011,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1719,7 +1719,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "EVSM",
@@ -1734,7 +1734,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19807,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0019,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1761,7 +1761,7 @@
    "term": "",
    "currency": "USD",
    "first": 20633,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1787,11 +1787,6 @@
    "aum": 4917273600,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni National Long",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 93.9,
    "hyPct": 2.3,
    "unratedPct": 3.8,
@@ -1799,7 +1794,12 @@
    "maturity": 9.757,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FIMU",
@@ -1814,7 +1814,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20619,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1841,7 +1841,7 @@
    "term": "",
    "currency": "USD",
    "first": 17413,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1868,7 +1868,7 @@
    "term": "",
    "currency": "USD",
    "first": 17420,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -1898,11 +1898,6 @@
    "aum": 12441032704,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 96.3,
    "hyPct": 1.5,
    "unratedPct": 2.3,
@@ -1910,7 +1905,12 @@
    "maturity": 10.175,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FMB",
@@ -1928,17 +1928,17 @@
    "aum": 1914681600,
    "family": "First Trust",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 87.9,
    "hyPct": 2.7,
    "unratedPct": 9.4,
    "duration": 4.79,
    "maturity": 10.09,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "FMN",
@@ -1953,7 +1953,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "FMUN",
@@ -1971,17 +1971,17 @@
    "aum": 176778336,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 20185,
-   "last": 20815,
    "igPct": 99.7,
    "hyPct": 0,
    "unratedPct": 0.3,
    "duration": 4.69,
    "maturity": 9.888,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 20185,
+   "last": 20816
   },
   {
    "s": "FSAJX",
@@ -2025,7 +2025,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 17861,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2055,11 +2055,6 @@
    "aum": 3100922880,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 97.2,
    "hyPct": 1,
    "unratedPct": 1.9,
@@ -2067,7 +2062,12 @@
    "maturity": 10.248,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FTABX",
@@ -2085,11 +2085,6 @@
    "aum": 3511629312,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni National Long",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 94.2,
    "hyPct": 2.6,
    "unratedPct": 3.2,
@@ -2097,7 +2092,12 @@
    "maturity": 9.684,
    "minInit": 25000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FTMS",
@@ -2112,7 +2112,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0021,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2139,7 +2139,7 @@
    "term": "",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2166,7 +2166,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 17840,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0029,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2193,7 +2193,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19863,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0039,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2216,7 +2216,7 @@
    "term": "",
    "currency": "USD",
    "first": 19933,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2243,7 +2243,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19926,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0016,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2270,7 +2270,7 @@
    "term": "",
    "currency": "USD",
    "first": 17994,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2297,7 +2297,7 @@
    "term": "",
    "currency": "USD",
    "first": 18001,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2324,7 +2324,7 @@
    "term": "",
    "currency": "USD",
    "first": 19485,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2351,7 +2351,7 @@
    "term": "",
    "currency": "USD",
    "first": 19863,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2378,7 +2378,7 @@
    "term": "",
    "currency": "USD",
    "first": 20171,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2405,7 +2405,7 @@
    "term": "",
    "currency": "USD",
    "first": 20535,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2432,7 +2432,7 @@
    "term": "",
    "currency": "USD",
    "first": 20535,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2459,7 +2459,7 @@
    "term": "",
    "currency": "USD",
    "first": 20549,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2486,7 +2486,7 @@
    "term": "",
    "currency": "USD",
    "first": 20556,
-   "last": 20815,
+   "last": 20816,
    "er": 0.001,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2513,7 +2513,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "INMU",
@@ -2528,7 +2528,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 18701,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2555,7 +2555,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20290,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2578,7 +2578,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "ITM",
@@ -2596,17 +2596,17 @@
    "aum": 2310758912,
    "family": "VanEck",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 90.4,
    "hyPct": 0.1,
    "unratedPct": 9.5,
    "duration": 4.72,
    "maturity": 10.353,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "JHMU",
@@ -2621,7 +2621,7 @@
    "term": "",
    "currency": "USD",
    "first": 19660,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0039,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2648,16 +2648,16 @@
    "term": "",
    "currency": "USD",
    "first": 19555,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 404414784,
    "family": "JPMorgan",
    "yahooCategory": "Muni National Interm",
-   "igPct": 93,
-   "hyPct": 3.3,
-   "unratedPct": 3.7,
+   "igPct": 93.8,
+   "hyPct": 2.7,
+   "unratedPct": 3.5,
    "duration": 4.9,
    "maturity": 10.135,
    "ratingsDate": "2026-12-29"
@@ -2675,16 +2675,16 @@
    "term": "Short",
    "currency": "USD",
    "first": 17826,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 8564954112,
    "family": "JPMorgan",
    "yahooCategory": "Muni National Short",
-   "igPct": 84,
+   "igPct": 85.1,
    "hyPct": 0.2,
-   "unratedPct": 15.9,
+   "unratedPct": 14.7,
    "duration": 4.15,
    "maturity": 10.137,
    "ratingsDate": "2026-12-29"
@@ -2705,17 +2705,17 @@
    "aum": 9209549824,
    "family": "JPMorgan",
    "yahooCategory": "Muni National Interm",
+   "igPct": 91.4,
+   "hyPct": 2.1,
+   "unratedPct": 6.5,
+   "duration": 4.86,
+   "maturity": 10.12,
+   "ratingsDate": "2026-12-29",
    "cat": "National muni",
    "term": "",
    "currency": "USD",
    "first": 17840,
-   "last": 20815,
-   "igPct": 90.8,
-   "hyPct": 2.6,
-   "unratedPct": 6.5,
-   "duration": 4.86,
-   "maturity": 10.102,
-   "ratingsDate": "2026-12-29"
+   "last": 20816
   },
   {
    "s": "LMUB",
@@ -2730,7 +2730,7 @@
    "term": "Long",
    "currency": "USD",
    "first": 20164,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0009,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2757,7 +2757,7 @@
    "term": "",
    "currency": "USD",
    "first": 20465,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0039,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2780,7 +2780,7 @@
    "term": "",
    "currency": "USD",
    "first": 18659,
-   "last": 20815,
+   "last": 20816,
    "er": 0.004,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2803,7 +2803,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0026,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2830,7 +2830,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MFSM",
@@ -2845,7 +2845,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20059,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2872,7 +2872,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20703,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2899,7 +2899,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MLN",
@@ -2917,17 +2917,17 @@
    "aum": 756015616,
    "family": "VanEck",
    "yahooCategory": "Muni National Long",
-   "cat": "National muni",
-   "term": "Long",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 85.2,
    "hyPct": 0,
    "unratedPct": 14.7,
    "duration": 4.81,
    "maturity": 9.644,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Long",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "MMIN",
@@ -2942,7 +2942,7 @@
    "term": "",
    "currency": "USD",
    "first": 17455,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2969,7 +2969,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17455,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -2996,7 +2996,7 @@
    "term": "",
    "currency": "USD",
    "first": 20437,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3023,7 +3023,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20213,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3050,7 +3050,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MNBD",
@@ -3065,7 +3065,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19128,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0044,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3093,7 +3093,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MUA",
@@ -3108,7 +3108,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MUB",
@@ -3126,17 +3126,17 @@
    "aum": 53739356160,
    "family": "iShares",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0.1,
    "duration": 4.77,
    "maturity": 10.151,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "MUNA",
@@ -3151,7 +3151,7 @@
    "term": "",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3178,7 +3178,7 @@
    "term": "",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3205,7 +3205,7 @@
    "term": "",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3232,7 +3232,7 @@
    "term": "",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3259,7 +3259,7 @@
    "term": "",
    "currency": "USD",
    "first": 20745,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3286,7 +3286,7 @@
    "term": "",
    "currency": "USD",
    "first": 20745,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3313,7 +3313,7 @@
    "term": "",
    "currency": "USD",
    "first": 20745,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3343,17 +3343,17 @@
    "aum": 3799890432,
    "family": "PIMCO",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 100.6,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.67,
    "maturity": 10.209,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "MUNJ",
@@ -3368,7 +3368,7 @@
    "term": "",
    "currency": "USD",
    "first": 20724,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3395,7 +3395,7 @@
    "term": "",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0029,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3421,7 +3421,7 @@
    "term": "",
    "currency": "USD",
    "first": 17812,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0023,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3449,7 +3449,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MYMG",
@@ -3487,7 +3487,7 @@
    "term": "",
    "currency": "USD",
    "first": 19989,
-   "last": 20815,
+   "last": 20816,
    "er": 0.002,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3510,7 +3510,7 @@
    "term": "",
    "currency": "USD",
    "first": 19989,
-   "last": 20815,
+   "last": 20816,
    "er": 0.002,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3556,7 +3556,7 @@
    "term": "",
    "currency": "USD",
    "first": 20346,
-   "last": 20815,
+   "last": 20816,
    "er": 0.002,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3603,7 +3603,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NBH",
@@ -3618,7 +3618,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NEA",
@@ -3634,7 +3634,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NIM",
@@ -3649,7 +3649,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NMB",
@@ -3664,7 +3664,7 @@
    "term": "",
    "currency": "USD",
    "first": 19975,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0053,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3687,7 +3687,7 @@
    "term": "",
    "currency": "USD",
    "first": 20108,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3710,7 +3710,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NUW",
@@ -3725,7 +3725,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NXP",
@@ -3740,7 +3740,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "OVM",
@@ -3755,7 +3755,7 @@
    "term": "",
    "currency": "USD",
    "first": 18169,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0081,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3783,7 +3783,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "PMM",
@@ -3798,7 +3798,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "PUSH",
@@ -3813,7 +3813,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19898,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0015,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3840,7 +3840,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3850,7 +3850,7 @@
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0,
-   "duration": 2.16,
+   "duration": 2.41,
    "maturity": 10,
    "ratingsDate": "2026-12-29"
   },
@@ -3870,17 +3870,17 @@
    "aum": 4070620928,
    "family": "Invesco",
    "yahooCategory": "Muni National Long",
+   "igPct": 99.8,
+   "hyPct": 0.2,
+   "unratedPct": 0,
+   "duration": 4.67,
+   "maturity": 9.54,
+   "ratingsDate": "2026-12-29",
    "cat": "National muni",
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
-   "igPct": 99.9,
-   "hyPct": 0.1,
-   "unratedPct": 0,
-   "duration": 4.67,
-   "maturity": 9.564,
-   "ratingsDate": "2026-12-29"
+   "last": 20816
   },
   {
    "s": "RFM",
@@ -3895,7 +3895,7 @@
    "term": "",
    "currency": "USD",
    "first": 18344,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RFMZ",
@@ -3910,7 +3910,7 @@
    "term": "",
    "currency": "USD",
    "first": 18680,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RJMI",
@@ -3925,7 +3925,7 @@
    "term": "",
    "currency": "USD",
    "first": 20360,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0041,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3952,7 +3952,7 @@
    "term": "",
    "currency": "USD",
    "first": 18099,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RMMZ",
@@ -3967,7 +3967,7 @@
    "term": "",
    "currency": "USD",
    "first": 19030,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "RVNU",
@@ -3982,7 +3982,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0015,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -3993,7 +3993,7 @@
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.95,
-   "maturity": 10.223,
+   "maturity": 10.211,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -4009,7 +4009,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "SCMB",
@@ -4027,17 +4027,17 @@
    "aum": 4143350016,
    "family": "Schwab ETFs",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 19275,
-   "last": 20815,
    "igPct": 99.7,
    "hyPct": 0,
    "unratedPct": 0.3,
    "duration": 4.79,
    "maturity": 10.101,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 19275,
+   "last": 20816
   },
   {
    "s": "SCNM",
@@ -4052,7 +4052,7 @@
    "term": "",
    "currency": "USD",
    "first": 20430,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4082,17 +4082,17 @@
    "aum": 3485008896,
    "family": "State Street Investment Management",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.85,
    "maturity": 10.408,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "SMB",
@@ -4110,17 +4110,17 @@
    "aum": 402096416,
    "family": "VanEck",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 93.3,
    "hyPct": 0,
    "unratedPct": 6.7,
    "duration": 4.77,
    "maturity": 10.3,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "SMMU",
@@ -4135,7 +4135,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4162,7 +4162,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19688,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0029,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4188,17 +4188,17 @@
    "aum": 13178124288,
    "family": "iShares",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.78,
    "maturity": 10.363,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "SWNTX",
@@ -4216,11 +4216,6 @@
    "aum": 569175808,
    "family": "Schwab Funds",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 88.7,
    "hyPct": 0.2,
    "unratedPct": 11.1,
@@ -4228,7 +4223,12 @@
    "maturity": 9.935,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "TAFI",
@@ -4243,7 +4243,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19247,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0027,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4270,7 +4270,7 @@
    "term": "Long",
    "currency": "USD",
    "first": 19702,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0028,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4297,7 +4297,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19912,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0028,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4324,7 +4324,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19912,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0024,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4351,7 +4351,7 @@
    "term": "",
    "currency": "USD",
    "first": 17784,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4378,7 +4378,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4405,7 +4405,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4432,7 +4432,7 @@
    "term": "",
    "currency": "USD",
    "first": 20318,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4462,17 +4462,17 @@
    "aum": 2954464768,
    "family": "State Street Investment Management",
    "yahooCategory": "Muni National Long",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 99.9,
    "hyPct": 0.1,
    "unratedPct": 0,
    "duration": 4.76,
    "maturity": 10.117,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "TMNL",
@@ -4514,7 +4514,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20409,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0018,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4529,30 +4529,6 @@
    "ratingsDate": "2026-12-29"
   },
   {
-   "s": "TMSD",
-   "type": "ETF",
-   "name": "Thornburg Short Municipal Income ETF",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 2,
-   "state": null,
-   "cat": "National muni",
-   "term": "Short"
-  },
-  {
-   "s": "TMUN",
-   "type": "ETF",
-   "name": "Thornburg Municipal Income ETF",
-   "source": "nasdaqtrader",
-   "added": "2026-12-29",
-   "lastSeen": "2026-12-29",
-   "fails": 2,
-   "state": null,
-   "cat": "National muni",
-   "term": ""
-  },
-  {
    "s": "VCRM",
    "type": "ETF",
    "name": "Vanguard Core Tax-Exempt Bond E",
@@ -4565,7 +4541,7 @@
    "term": "",
    "currency": "USD",
    "first": 20045,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0012,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4591,7 +4567,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VKI",
@@ -4606,7 +4582,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VKQ",
@@ -4622,7 +4598,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VMLUX",
@@ -4640,18 +4616,18 @@
    "aum": 35051077632,
    "family": "Vanguard",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 90,
    "hyPct": 2.3,
    "unratedPct": 7.7,
    "maturity": 10.231,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VMSD",
@@ -4693,7 +4669,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20045,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0012,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4750,16 +4726,16 @@
    "aum": 56807874560,
    "family": "Vanguard",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 99.2,
    "hyPct": 0.1,
    "unratedPct": 0.7,
    "maturity": 10.064,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "VTEI",
@@ -4774,7 +4750,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 19751,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0008,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4800,7 +4776,7 @@
    "term": "Long",
    "currency": "USD",
    "first": 20227,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0009,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4826,7 +4802,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19422,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0005,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4855,18 +4831,18 @@
    "aum": 81210957824,
    "family": "Vanguard",
    "yahooCategory": "Muni National Interm",
-   "cat": "National muni",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 92,
    "hyPct": 1.3,
    "unratedPct": 6.7,
    "maturity": 10.118,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VWLUX",
@@ -4884,18 +4860,18 @@
    "aum": 17376696320,
    "family": "Vanguard",
    "yahooCategory": "Muni National Long",
-   "cat": "National muni",
-   "term": "Long",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 90.5,
    "hyPct": 1.6,
    "unratedPct": 7.9,
    "maturity": 9.769,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Long",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VWSUX",
@@ -4913,18 +4889,18 @@
    "aum": 19415365632,
    "family": "Vanguard",
    "yahooCategory": "Muni National Short",
-   "cat": "National muni",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 74.7,
    "hyPct": 1.5,
    "unratedPct": 23.8,
    "maturity": 10.071,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "National muni",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "WTMU",
@@ -4939,7 +4915,7 @@
    "term": "",
    "currency": "USD",
    "first": 20178,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4966,7 +4942,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -4991,7 +4967,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 20360,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5018,7 +4994,7 @@
    "term": "",
    "currency": "USD",
    "first": 19492,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0092,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5041,7 +5017,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "CALI",
@@ -5056,7 +5032,7 @@
    "term": "Short",
    "currency": "USD",
    "first": 19548,
-   "last": 20815,
+   "last": 20816,
    "er": 0.002,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5083,7 +5059,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20367,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0027,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5110,7 +5086,7 @@
    "term": "",
    "currency": "USD",
    "first": 19919,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5137,7 +5113,7 @@
    "term": "",
    "currency": "USD",
    "first": 20794,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0015,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5157,7 +5133,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "CMF",
@@ -5175,17 +5151,17 @@
    "aum": 5465294336,
    "family": "iShares",
    "yahooCategory": "Muni California Long",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 99.9,
    "hyPct": 0,
    "unratedPct": 0.1,
    "duration": 4.66,
    "maturity": 10.147,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "DFCA",
@@ -5200,7 +5176,7 @@
    "term": "",
    "currency": "USD",
    "first": 19534,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0019,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5230,11 +5206,6 @@
    "aum": 1625699072,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni California Long",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 98,
    "hyPct": 0,
    "unratedPct": 2,
@@ -5242,7 +5213,12 @@
    "maturity": 9.51,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FDMMX",
@@ -5260,11 +5236,6 @@
    "aum": 1636408064,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni Massachusetts",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 95.4,
    "hyPct": 3,
    "unratedPct": 1.5,
@@ -5272,7 +5243,12 @@
    "maturity": 9.716,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FTCA",
@@ -5287,7 +5263,7 @@
    "term": "",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5317,11 +5293,6 @@
    "aum": 1133300864,
    "family": "Fidelity Investments",
    "yahooCategory": "Muni New York Long",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 95,
    "hyPct": 2.1,
    "unratedPct": 2.9,
@@ -5329,7 +5300,12 @@
    "maturity": 9.292,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "FTMA",
@@ -5344,7 +5320,7 @@
    "term": "",
    "currency": "USD",
    "first": 20402,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5371,7 +5347,7 @@
    "term": "",
    "currency": "USD",
    "first": 20402,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5398,7 +5374,7 @@
    "term": "",
    "currency": "USD",
    "first": 20402,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5425,7 +5401,7 @@
    "term": "",
    "currency": "USD",
    "first": 20388,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0036,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5452,7 +5428,7 @@
    "term": "",
    "currency": "USD",
    "first": 20402,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0035,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5479,7 +5455,7 @@
    "term": "",
    "currency": "USD",
    "first": 20402,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "GCAL",
@@ -5494,7 +5470,7 @@
    "term": "",
    "currency": "USD",
    "first": 19933,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5521,7 +5497,7 @@
    "term": "",
    "currency": "USD",
    "first": 19975,
-   "last": 20815,
+   "last": 20816,
    "er": 0.003,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5548,18 +5524,18 @@
    "term": "",
    "currency": "USD",
    "first": 20619,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 542424448,
    "family": "JPMorgan",
    "yahooCategory": "Muni California Intermediate",
-   "igPct": 93.8,
-   "hyPct": 1.2,
-   "unratedPct": 5,
+   "igPct": 94.6,
+   "hyPct": 0.7,
+   "unratedPct": 4.7,
    "duration": 4.72,
-   "maturity": 10.045,
+   "maturity": 10.082,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -5575,16 +5551,16 @@
    "term": "",
    "currency": "USD",
    "first": 20619,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0034,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 456745024,
    "family": "JPMorgan",
    "yahooCategory": "Muni New York Intermediate",
-   "igPct": 85.1,
-   "hyPct": 1.4,
-   "unratedPct": 13.4,
+   "igPct": 86.6,
+   "hyPct": 1.6,
+   "unratedPct": 11.8,
    "duration": 4.62,
    "maturity": 9.8,
    "ratingsDate": "2026-12-29"
@@ -5602,7 +5578,7 @@
    "term": "",
    "currency": "USD",
    "first": 18694,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0025,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5625,7 +5601,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MMCA",
@@ -5640,7 +5616,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 18981,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0036,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5667,7 +5643,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MUC",
@@ -5682,7 +5658,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MUJ",
@@ -5697,7 +5673,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "MUNY",
@@ -5712,7 +5688,7 @@
    "term": "",
    "currency": "USD",
    "first": 20227,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0009,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5738,7 +5714,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NAC",
@@ -5753,7 +5729,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NAN",
@@ -5768,7 +5744,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NAZ",
@@ -5783,7 +5759,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NCA",
@@ -5798,7 +5774,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NKX",
@@ -5813,7 +5789,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NMS",
@@ -5828,7 +5804,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NMT",
@@ -5843,7 +5819,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NNY",
@@ -5858,7 +5834,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NPV",
@@ -5873,7 +5849,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NRK",
@@ -5888,7 +5864,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "NYF",
@@ -5906,17 +5882,17 @@
    "aum": 1761224576,
    "family": "iShares",
    "yahooCategory": "Muni New York Long",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 100,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.73,
    "maturity": 10.133,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "NYM",
@@ -5931,7 +5907,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20402,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0027,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5958,7 +5934,7 @@
    "term": "",
    "currency": "USD",
    "first": 20794,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0015,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -5978,7 +5954,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "PNI",
@@ -5993,7 +5969,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "PWZ",
@@ -6011,17 +5987,17 @@
    "aum": 1191695872,
    "family": "Invesco",
    "yahooCategory": "Muni California Long",
+   "igPct": 99.2,
+   "hyPct": 0.6,
+   "unratedPct": 0.2,
+   "duration": 4.67,
+   "maturity": 9.685,
+   "ratingsDate": "2026-12-29",
    "cat": "State muni",
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
-   "igPct": 99.3,
-   "hyPct": 0.6,
-   "unratedPct": 0.1,
-   "duration": 4.67,
-   "maturity": 9.706,
-   "ratingsDate": "2026-12-29"
+   "last": 20816
   },
   {
    "s": "PZT",
@@ -6036,18 +6012,18 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0028,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
    "aum": 127808496,
    "family": "Invesco",
    "yahooCategory": "Muni New York Long",
-   "igPct": 100,
+   "igPct": 99.9,
    "hyPct": 0,
-   "unratedPct": 0,
+   "unratedPct": 0.1,
    "duration": 4.59,
-   "maturity": 9.451,
+   "maturity": 9.423,
    "ratingsDate": "2026-12-29"
   },
   {
@@ -6063,7 +6039,7 @@
    "term": "",
    "currency": "USD",
    "first": 19947,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0055,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -6090,7 +6066,7 @@
    "term": "",
    "currency": "USD",
    "first": 19947,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0055,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -6117,7 +6093,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20794,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "SCVA",
@@ -6126,10 +6102,25 @@
    "source": "nasdaqtrader",
    "added": "2026-12-29",
    "lastSeen": "2026-12-29",
-   "fails": 2,
+   "fails": 0,
    "state": "VA",
    "cat": "State muni",
-   "term": "Intermediate"
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 20801,
+   "last": 20816,
+   "er": 0.0045,
+   "erSource": "Yahoo annual report",
+   "erDate": "2026-12-29",
+   "aum": 24321170,
+   "igPct": 100,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "duration": 4.95,
+   "maturity": 10.597,
+   "ratingsDate": "2026-12-29",
+   "family": "Sterling Capital Funds",
+   "yahooCategory": "Muni Single State Interm"
   },
   {
    "s": "SWCAX",
@@ -6147,11 +6138,6 @@
    "aum": 574801024,
    "family": "Schwab Funds",
    "yahooCategory": "Muni California Intermediate",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 91.6,
    "hyPct": 1.2,
    "unratedPct": 7.2,
@@ -6159,7 +6145,12 @@
    "maturity": 9.98,
    "minInit": 0,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "TXCA",
@@ -6174,7 +6165,7 @@
    "term": "Intermediate",
    "currency": "USD",
    "first": 20717,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0006,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -6231,18 +6222,18 @@
    "aum": 18238214144,
    "family": "Vanguard",
    "yahooCategory": "Muni California Intermediate",
-   "cat": "State muni",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 92.8,
    "hyPct": 1.2,
    "unratedPct": 6,
    "maturity": 10.061,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VCV",
@@ -6257,7 +6248,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VMATX",
@@ -6275,18 +6266,18 @@
    "aum": 3539796736,
    "family": "Vanguard",
    "yahooCategory": "Muni Massachusetts",
-   "cat": "State muni",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 92.7,
    "hyPct": 3.2,
    "unratedPct": 4.1,
    "maturity": 9.77,
    "minInit": 3000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VNYUX",
@@ -6304,18 +6295,18 @@
    "aum": 5870799872,
    "family": "Vanguard",
    "yahooCategory": "Muni New York Long",
-   "cat": "State muni",
-   "term": "Long",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 96.1,
    "hyPct": 1.4,
    "unratedPct": 2.5,
    "maturity": 9.656,
    "minInit": 50000,
    "minSub": 0,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "State muni",
+   "term": "Long",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20815
   },
   {
    "s": "VPV",
@@ -6330,7 +6321,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "VTEC",
@@ -6345,7 +6336,7 @@
    "term": "",
    "currency": "USD",
    "first": 19751,
-   "last": 20815,
+   "last": 20816,
    "er": 0.0006,
    "erSource": "Yahoo annual report",
    "erDate": "2026-12-29",
@@ -6371,7 +6362,7 @@
    "term": "",
    "currency": "USD",
    "first": 17168,
-   "last": 20815
+   "last": 20816
   },
   {
    "s": "IEF",
@@ -6389,17 +6380,17 @@
    "aum": 45579825152,
    "family": "iShares",
    "yahooCategory": "Long Government",
-   "cat": "Treasury (state-tax-exempt)",
-   "term": "",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 199.6,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 4.28,
    "maturity": 9.585,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "Treasury (state-tax-exempt)",
+   "term": "",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "SCHO",
@@ -6417,17 +6408,17 @@
    "aum": 15136021504,
    "family": "Schwab ETFs",
    "yahooCategory": "Short Government",
-   "cat": "Treasury (state-tax-exempt)",
-   "term": "Short",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 199.8,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 3.34,
    "maturity": 9.774,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "Treasury (state-tax-exempt)",
+   "term": "Short",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "SGOV",
@@ -6445,15 +6436,15 @@
    "aum": 121451388928,
    "family": "iShares",
    "yahooCategory": "Ultrashort Bond",
+   "igPct": 190.8,
+   "hyPct": 0,
+   "unratedPct": 0,
+   "ratingsDate": "2026-12-29",
    "cat": "Treasury (state-tax-exempt)",
    "term": "Short",
    "currency": "USD",
    "first": 18414,
-   "last": 20815,
-   "igPct": 190.8,
-   "hyPct": 0,
-   "unratedPct": 0,
-   "ratingsDate": "2026-12-29"
+   "last": 20816
   },
   {
    "s": "TLT",
@@ -6471,17 +6462,17 @@
    "aum": 49064390656,
    "family": "iShares",
    "yahooCategory": "Long Government",
-   "cat": "Treasury (state-tax-exempt)",
-   "term": "Long",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 199.6,
    "hyPct": 0,
    "unratedPct": 0,
    "duration": 3.67,
    "maturity": 7.714,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "Treasury (state-tax-exempt)",
+   "term": "Long",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "VGIT",
@@ -6499,16 +6490,16 @@
    "aum": 50877566976,
    "family": "Vanguard",
    "yahooCategory": "Intermediate Government",
-   "cat": "Treasury (state-tax-exempt)",
-   "term": "Intermediate",
-   "currency": "USD",
-   "first": 17168,
-   "last": 20815,
    "igPct": 199.1,
    "hyPct": 0,
    "unratedPct": 0,
    "maturity": 9.526,
-   "ratingsDate": "2026-12-29"
+   "ratingsDate": "2026-12-29",
+   "cat": "Treasury (state-tax-exempt)",
+   "term": "Intermediate",
+   "currency": "USD",
+   "first": 17168,
+   "last": 20816
   },
   {
    "s": "^FVX",
@@ -6576,25 +6567,16 @@
   }
  ],
  "log": [
-  "removed non-exempt BAB (Invesco Taxable Municipal Bond ETF)",
-  "removed non-exempt BBN (BlackRock Taxable Municipal Bond Trust)",
-  "removed non-exempt ETG (Eaton Vance Tax-Advantaged Global Dividend Income Fund)",
-  "removed non-exempt EVT (Eaton Vance Tax-Advantaged Dividend Income Fund)",
-  "removed non-exempt GBAB (Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust)",
-  "removed non-exempt HTD (John Hancock Tax-Advantaged Dividend Income Fund)",
   "removed non-exempt IBMS (iShares iBonds Dec 2030 Term Mu)",
   "removed non-exempt IBMU (iShares iBonds Dec 2032 Term Mu)",
   "removed non-exempt IBMV (iShares iBonds Dec 2033 Term Mu)",
-  "removed non-exempt NBB (Nuveen Taxable Municipal Income Fund)",
   "removed non-exempt VSDM (Vanguard Short Duration Tax-Exe)",
   "removed non-exempt SCNC (Sterling Capital North Carolina)",
   "nasdaqListed: 252 matches, 5 added",
-  "yahooSearch: 32 matches, 0 added",
-  "FMBIX: no data",
+  "yahooSearch: 31 matches, 0 added",
   "TMSD: no data",
   "TMUN: no data",
-  "SCVA: no data",
-  "dropped after 3 failed runs: FMBIX"
+  "dropped after 3 failed runs: TMSD, TMUN"
  ],
  "newThisRun": []
 }
