@@ -61,15 +61,30 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <b>Growth of $100 vs. volatility</b>
+        <b>CAGR vs. volatility</b>
         <div class="row">
           <div class="seg" id="gMode"><button data-m="te" class="on">Tax-equivalent</button><button data-m="pre">Pre-tax</button></div>
-          <div class="seg scale" data-chart="scatter"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
           <label class="row muted"><input type="checkbox" id="scAll"> show all funds</label>
         </div>
       </div>
-      <div class="muted" id="scNote">Each dot is one fund over the selected range. Up = more growth; right = <b>less</b> volatile (axis is flipped), so the best trade-offs sit top-right. The dashed line links the funds no other fund beats on both. Click a dot to add or remove it.</div>
-      <div class="chartbox" style="height:min(56vh,480px)"><canvas id="cScatter"></canvas></div>
+      <div class="muted" id="scNote">Each dot is one fund over the selected range. Up = higher CAGR; right = <b>less</b> volatile (axis is flipped), so the best trade-offs sit top-right. The line is the frontier for the selected range: it connects the best trade-offs (funds no other fund beats on both CAGR and volatility) and is closed onto the axes, so every fund below and left of it is beaten on both counts. Click a dot to add or remove it. CAGR (compound annual growth rate) is the yearly rate that turns a starting investment into its ending value, with every distribution reinvested. It already counts <b>price changes</b>, <b>distributions (the yield)</b> and <b>expense ratios</b>, since fees come out of the fund before prices and payouts.</div>
+      <div class="chartbox" style="height:min(58vh,500px)"><canvas id="cScatter"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>CAGR over time</b>
+        <div class="row"><span class="muted">window</span><div class="seg" id="cWin"><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button></div></div>
+      </div>
+      <div class="muted">Rolling CAGR: at each week, the annual growth rate over the window ending that week (follows the Tax-equivalent / Pre-tax switch above). Includes price, distributions and fees.</div>
+      <div class="chartbox"><canvas id="cCagr"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>Price</b>
+        <div class="seg scale" data-chart="price"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+      </div>
+      <div class="muted">Market price only (per share), without distributions — compare with CAGR to see how much of the return came from income.</div>
+      <div class="chartbox"><canvas id="cPrice"></canvas></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -80,19 +95,8 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
           <div class="seg scale" data-chart="yield"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
         </div>
       </div>
-      <div class="muted">TTM = last 12 months of distributions ÷ price. Funds pay distributions after taking out their expenses, so <b>Net of fees</b> is what you actually received; <b>Before fees</b> adds the expense ratio back to show what the portfolio earned. Benchmarks (^TNX…) are plotted as-is. Click an axis to toggle log/linear.</div>
+      <div class="muted">TTM = last 12 months of regular distributions ÷ price (one-off specials excluded). Funds pay after taking out their expenses, so <b>Net of fees</b> is what you received; <b>Before fees</b> adds the expense ratio back. Benchmarks (^TNX…) are plotted as-is.</div>
       <div class="chartbox"><canvas id="cYield"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <b>Price</b>
-        <div class="row">
-          <div class="seg" id="pMode"><button data-m="tr" class="on">Growth of $100 (total return)</button><button data-m="px">Price</button></div>
-          <div class="seg scale" data-chart="price"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
-        </div>
-      </div>
-      <div class="muted" id="growthNote">Growth of $100: each fund starts at $100 on the first week of the selected range; every distribution is reinvested on its ex-date (rebuilt from prices + payouts, with bad Yahoo records removed by the pipeline). Fees are already reflected (they come out of the fund before prices and payouts); taxes are not — the top chart's Tax-equivalent view adds that.</div>
-      <div class="chartbox"><canvas id="cPrice"></canvas></div>
     </div>
   </section>
 
@@ -135,14 +139,14 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
     <div class="card">
       <b>★ Most attractive rules</b>
       <div class="row" style="margin-top:6px">
-        <label class="f">Rank by<select id="aMethod"><option value="frontier">Best trade-off (top-right edge)</option><option value="ratio">Growth per unit of volatility</option><option value="growth">Highest growth</option></select></label>
+        <label class="f">Rank by<select id="aMethod"><option value="frontier">Best trade-off (top-right edge)</option><option value="ratio">CAGR per unit of volatility</option><option value="growth">Highest CAGR</option></select></label>
         <label class="f">Max volatility % (0 = none)<input id="aMaxVol" type="number" min="0" step="0.5" style="width:90px"></label>
         <label class="f">How many<input id="aTop" type="number" min="1" max="30" step="1" style="width:70px"></label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aMmf"> include money market</label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aCef"> include closed-end funds</label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aIg"> investment grade only</label>
       </div>
-      <div class="muted" style="margin-top:6px">Uses the range buttons (1Y–10Y) and the top chart's Pre-tax / Tax-equivalent setting; funds need history covering the whole range. <b>Best trade-off</b> takes the funds on the top-right edge (no other fund has both more growth and less volatility), favoring the balanced middle of that edge over its extremes, then the next edge in, until it has enough. <b>Growth per unit of volatility</b> divides annual growth by volatility (volatility floored at 0.5% so money funds don't dominate). Selected benchmarks stay on the chart. This is a sorting rule, not a recommendation.</div>
+      <div class="muted" style="margin-top:6px">Uses the range buttons (1Y–10Y) and the top chart's Pre-tax / Tax-equivalent setting; funds need history covering the whole range. <b>Best trade-off</b> takes the funds on the top-right edge (no other fund has both higher CAGR and less volatility), favoring the balanced middle of that edge over its extremes, then the next edge in, until it has enough. <b>CAGR per unit of volatility</b> divides CAGR by volatility (volatility floored at 0.5% so money funds don't dominate). Selected benchmarks stay on the chart. This is a sorting rule, not a recommendation.</div>
     </div>
     <div class="card">
       <b>Table columns</b>
@@ -159,10 +163,10 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
 const LS = 'taxexempt.v1';
 const DEF = {
   url: 'https://raw.githubusercontent.com/jeffreytsaoprivate/stocks/main/taxexempt/data.json',
-  fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', pMode: 'tr',
+  fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', cWin: 1,
   sel: ['MUB', 'VTEB', 'SUB', 'HYD', 'VWIUX', '^TNX'], erOv: {}, yBasis: 'net',
   att: { method: 'frontier', maxVol: 0, topN: 8, mmf: true, cefs: true, igOnly: false }, gMode: 'te', scAll: true, logY: {}, sort: { k: 'ttm', d: -1 },
-  cols: { type: 1, cat: 1, state: 1, px: 1, g100: 1, vol: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
+  cols: { type: 1, cat: 1, state: 1, px: 1, cagr: 1, vol: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
 };
 let S = (() => { try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); return { ...DEF, ...o, att: { ...DEF.att, ...(o.att || {}) }, cols: { ...DEF.cols, ...(o.cols || {}) } }; } catch { return { ...DEF }; } })();
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { dbg('save failed ' + e.message); } };
@@ -231,13 +235,14 @@ function retAnn(sr, years) {
 }
 // growth of $100 and volatility over the selected range (cached per render)
 let RV = {}, RVkey = '';
-function rv(it) {
-  const key = [S.range, S.gMode, S.fed, S.state, S.home, S.niit].join('|');
+function rv(it, range = S.range) {
+  const key = [S.gMode, S.fed, S.state, S.home, S.niit].join('|');
   if (key !== RVkey) { RV = {}; RVkey = key; }
-  if (it.s in RV) return RV[it.s];
+  const ck = range + '|' + it.s;
+  if (ck in RV) return RV[ck];
   const sr = D.series[it.s]; let out = null;
   if (sr && it.type !== 'BENCH' && sr.t.length > 8) {
-    const n = sr.t.length, tStart = sr.t[n - 1] - S.range * 365.25;
+    const n = sr.t.length, tStart = sr.t[n - 1] - range * 365.25;
     if (sr.t[0] <= tStart + 21) {
       const i0 = sr.t.findIndex((t) => t >= tStart);
       const yrs = (sr.t[n - 1] - sr.t[i0]) / 365.25;
@@ -250,21 +255,27 @@ function rv(it) {
       const f = teyFactor(it);
       // tax-equivalent: add back the tax a fully taxable bond would have paid on the income part
       const teCagr = f ? cagr + avgY * (f - 1) : cagr;
-      const g100 = S.gMode === 'te' ? 100 * Math.pow(1 + teCagr / 100, yrs) : 100 * growth;
       // money funds sit at $1.00; if Yahoo has no payouts for them, growth would wrongly read 0%
       const noIncome = !avgY && vol < 0.05 && Math.abs(growth - 1) < 0.001;
-      out = noIncome ? null : { g100, ann: S.gMode === 'te' ? teCagr : cagr, cagr, teCagr, vol, yrs, avgY };
+      out = noIncome ? null : { ann: S.gMode === 'te' ? teCagr : cagr, cagr, teCagr, vol, yrs, avgY };
       if (noIncome) it.noIncomeData = true;
     }
   }
-  return (RV[it.s] = out);
+  return (RV[ck] = out);
+}
+// volatility: standard deviation of weekly log changes in the total-return index, × √52, in %
+function annVol(a, i0, i1) {
+  const r = []; for (let i = i0 + 1; i <= i1; i++) if (a[i] > 0 && a[i - 1] > 0) r.push(Math.log(a[i] / a[i - 1]));
+  if (r.length < 3) return null;
+  const m = r.reduce((x, y) => x + y, 0) / r.length;
+  return Math.sqrt(r.reduce((x, y) => x + (y - m) ** 2, 0) / (r.length - 1)) * Math.sqrt(52) * 100;
 }
 function stats(it) {
   const sr = D.series[it.s]; if (!sr) return {};
   const ttmNet = lastVal(sr.y), ttm = yv(it, ttmNet), f = teyFactor(it), e = er(it);
   const px0 = lastVal(sr.c), g = grade(it), m = minInv(it, px0);
   const R = rv(it);
-  return { g100: R?.g100 ?? null, vol: R?.vol ?? null, grade: g.sort, gradeObj: g, dur: it.duration ?? null, min: m.sort, minObj: m, px: px0, chg: pxChg(sr, S.range), ttmNet, teyNet: ttmNet != null && f ? ttmNet * f : null, ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
+  return { cagr: R?.ann ?? null, vol: R?.vol ?? null, grade: g.sort, gradeObj: g, dur: it.duration ?? null, min: m.sort, minObj: m, px: px0, chg: pxChg(sr, S.range), ttmNet, teyNet: ttmNet != null && f ? ttmNet * f : null, ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
     r1: retAnn(sr, 1), r5: retAnn(sr, 5), r10: retAnn(sr, 10), aum: it.aum, since: new Date(sr.t[0] * DAY).getFullYear() };
 }
 
@@ -304,6 +315,7 @@ function axisToggleHandler(key) {
     const { x, y } = evt; const ca = chart.chartArea;
     if (x < ca.left || y > ca.bottom) {
       const ax = x < ca.left ? 'y' : 'x'; if (ax === 'x') return;   // time axis stays linear
+      if (key === 'cagr') return;
       S.logY[key] = !S.logY[key]; save(); renderCharts();
     }
   };
@@ -335,7 +347,6 @@ function syncScaleButtons() {
       b.onclick = () => { S.logY[key] = b.dataset.s === 'log'; save(); renderCharts(); };
     });
   });
-  $('growthNote').classList.toggle('hide', S.pMode !== 'tr');
 }
 const labelPlugin = {
   id: 'pointLabels',
@@ -347,48 +358,83 @@ const labelPlugin = {
     ctx.restore();
   },
 };
+const FRONT_COL = { 1: '#e8590c', 3: '#7048e8', 5: '#0c8599', 10: '#495057' };
 function renderScatter() {
   if (charts.scatter) charts.scatter.destroy();
   const pool = (S.scAll ? filtered() : S.sel.map((s) => IDX[s]).filter(Boolean)).filter((it) => it.type !== 'BENCH');
   const pts = pool.map((it) => ({ it, r: rv(it) })).filter((p) => p.r);
   const missing = pool.length - pts.length, noInc = pool.filter((it) => it.noIncomeData).map((it) => it.s);
-  const mk = (p) => ({ x: p.r.vol, y: p.r.g100, s: p.it.s, name: p.it.name, cat: p.it.cat, ann: p.r.ann, col: colorOf(p.it.s) });
+  const mk = (p, rg = S.range) => ({ x: p.r.vol, y: p.r.ann, s: p.it.s, name: p.it.name, cat: p.it.cat, rg, col: colorOf(p.it.s) });
   const sel = pts.filter((p) => S.sel.includes(p.it.s)), other = pts.filter((p) => !S.sel.includes(p.it.s));
-  const edge = (frontierLayers(pts)[0] || []).slice().sort((a, b) => a.r.vol - b.r.vol).map(mk);
   const muted = getComputedStyle(document.body).getPropertyValue('--mute').trim() || '#999';
+  // frontier for every time scale, drawn from the same pool of funds
+  // fixed axes: span every fund in the pool at all four time scales, so switching 1Y–10Y doesn't rescale
+  const allR = []; for (const rg of [1, 3, 5, 10]) for (const it of pool) { const r = rv(it, rg); if (r) allR.push(r); }
+  // 1st–99th percentile so a single extreme fund doesn't squash everything else
+  const ext = (vals, padFrac, step) => { const v = vals.slice().sort((a, b) => a - b), q = (f) => v[Math.min(v.length - 1, Math.max(0, Math.round(f * (v.length - 1))))];
+    const lo = q(0.01), hi = q(0.99), pad = (hi - lo) * padFrac || 1;
+    return [Math.floor((lo - pad) / step) * step, Math.ceil((hi + pad) / step) * step]; };
+  const [vMin, vMax] = allR.length ? ext(allR.map((r) => r.vol), 0.03, 1) : [0, 10];
+  const [cMin, cMax] = allR.length ? ext(allR.map((r) => r.ann), 0.04, 1) : [-2, 8];
+  const fronts = [S.range].map((rg) => {
+    const fp = pool.map((it) => ({ it, r: rv(it, rg) })).filter((p) => p.r);
+    const edge = (frontierLayers(fp)[0] || []).slice().sort((a, b) => a.r.vol - b.r.vol).map((p) => mk(p, rg));
+    const cur = rg === S.range;
+    // close the line onto the axes: straight down from the least-volatile fund to the bottom axis,
+    // and straight across from the highest-CAGR fund to the high-volatility (left) edge
+    const data = edge.length ? [{ x: edge[0].x, y: cMin, pad: true }, ...edge, { x: vMax, y: edge[edge.length - 1].y, pad: true }] : [];
+    return { label: `${rg}Y frontier`, type: 'line', data, borderColor: FRONT_COL[10], backgroundColor: FRONT_COL[10],
+      borderDash: cur ? [] : [5, 4], borderWidth: cur ? 2.5 : 1.3, pointRadius: data.map((d) => (d.pad || cur ? 0 : 2.5)),
+      pointHoverRadius: data.map((d) => (d.pad ? 0 : 5)), pointHitRadius: data.map((d) => (d.pad ? 0 : 4)), fill: false, order: cur ? 2 : 4, isFront: true };
+  });
   charts.scatter = new Chart($('cScatter'), {
     type: 'scatter',
     data: { datasets: [
-      { label: 'edge', type: 'line', data: edge, borderColor: muted, borderDash: [4, 4], borderWidth: 1, pointRadius: 0, pointHitRadius: 0, fill: false, order: 3 },
-      { label: 'other', data: other.map(mk), pointRadius: 3, pointHoverRadius: 5, backgroundColor: muted + '66', borderColor: 'transparent', order: 2 },
-      { label: 'selected', data: sel.map(mk), pointRadius: 6, pointHoverRadius: 8, backgroundColor: sel.map((p) => colorOf(p.it.s)), borderColor: '#fff', borderWidth: 1, order: 1 },
+      ...fronts,
+      { label: 'funds', data: other.map((p) => mk(p)), pointRadius: 3, pointHoverRadius: 5, backgroundColor: muted + '66', borderColor: 'transparent', order: 3 },
+      { label: 'selected', data: sel.map((p) => mk(p)), pointRadius: 6, pointHoverRadius: 8, backgroundColor: sel.map((p) => colorOf(p.it.s)), borderColor: '#fff', borderWidth: 1, order: 1 },
     ] },
     plugins: [labelPlugin],
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: { legend: { display: false }, tooltip: {
-        filter: (c) => c.dataset.label !== 'edge',
-        callbacks: { label: (c) => { const p = c.raw; return [`${p.s} — ${(p.name || '').slice(0, 40)}`, `$100 → $${p.y.toFixed(0)} (${p.ann >= 0 ? '+' : ''}${p.ann.toFixed(2)}%/yr${S.gMode === 'te' ? ' tax-eq' : ''})`, `volatility ${p.x.toFixed(1)}%/yr · ${p.cat}`]; } } } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { filter: (c) => !c.raw.pad, callbacks: { label: (c) => { const p = c.raw; return [`${p.s} — ${(p.name || '').slice(0, 40)}`, `CAGR ${p.y >= 0 ? '+' : ''}${p.y.toFixed(2)}%/yr${S.gMode === 'te' ? ' tax-eq' : ''} over ${p.rg}Y`, `volatility ${p.x.toFixed(1)}%/yr · ${p.cat}`]; } } } },
       scales: {
-        x: { type: 'linear', reverse: true, title: { display: true, text: `Volatility, %/yr (${S.range}Y)  ← more · less →` } },
-        y: { type: S.logY.scatter ? 'logarithmic' : 'linear', title: { display: true, text: `Growth of $100 over ${S.range}Y${S.gMode === 'te' ? ' (tax-equivalent)' : ''}${S.logY.scatter ? ' (log)' : ''}` } },
+        x: { type: 'linear', reverse: true, min: Math.max(0, vMin), max: vMax, title: { display: true, text: `Volatility, %/yr  ← more · less →` } },
+        y: { type: 'linear', min: cMin, max: cMax, title: { display: true, text: `CAGR, %/yr${S.gMode === 'te' ? ' (tax-equivalent)' : ''}` }, ticks: { callback: (v) => v + '%' } },
       },
       onClick: (evt, els, chart) => {
-        const hit = els.find((e) => chart.data.datasets[e.datasetIndex].label !== 'edge');
-        if (hit) { const p = chart.data.datasets[hit.datasetIndex].data[hit.index]; toggleSel(p.s, !S.sel.includes(p.s)); return; }
-        const ca = chart.chartArea; if (evt.x < ca.left) { S.logY.scatter = !S.logY.scatter; save(); renderCharts(); }
+        const hit = els.find((e) => !chart.data.datasets[e.datasetIndex].isFront) || els[0];
+        if (hit) { const p = chart.data.datasets[hit.datasetIndex].data[hit.index]; if (!p.pad) toggleSel(p.s, !S.sel.includes(p.s)); }
       },
     },
   });
+  const off = pts.filter((p) => p.r.vol > vMax || p.r.ann < cMin || p.r.ann > cMax).map((p) => `${p.it.s} (${p.r.ann.toFixed(1)}%, vol ${p.r.vol.toFixed(1)})`);
   $('scNote').querySelector('.cnt')?.remove();
-  $('scNote').insertAdjacentHTML('beforeend', `<span class="cnt"> Showing ${pts.length} funds${missing ? ` (${missing} hidden: less than ${S.range}Y of history${noInc.length ? `, or no payout data from Yahoo: ${noInc.join(', ')}` : ''})` : ''}${S.scAll ? ' — uses the Funds tab filters' : ''}.</span>`);
+  $('scNote').insertAdjacentHTML('beforeend', `<span class="cnt"> Dots: ${S.range}Y, ${pts.length} funds${off.length ? `; off the scale: ${off.join(', ')}` : ''}${missing ? ` (${missing} hidden: less than ${S.range}Y of history${noInc.length ? `, or no payout data from Yahoo: ${noInc.join(', ')}` : ''})` : ''}${S.scAll ? ' — uses the Funds tab filters' : ''}.</span>`);
+}
+function rollingCagr(it, sr, tMin) {
+  const W = S.cWin * 365.25, out = [], fte = S.gMode === 'te' ? teyFactor(it) : null;
+  let j = 0;
+  for (let i = 0; i < sr.t.length; i++) {
+    if (sr.t[i] - W < sr.t[0] - 21) continue;            // not enough history for a full window
+    while (sr.t[j] < sr.t[i] - W) j++;
+    const yrs = (sr.t[i] - sr.t[j]) / 365.25; if (yrs <= 0 || sr.t[i] * DAY < tMin) continue;
+    let c = (Math.pow(sr.a[i] / sr.a[j], 1 / yrs) - 1) * 100;
+    if (fte) { let sum = 0, n = 0; for (let k = j; k <= i; k++) if (sr.y[k] != null) { sum += sr.y[k]; n++; } if (n) c += (sum / n) * (fte - 1); }
+    out.push({ x: sr.t[i] * DAY, y: c });
+  }
+  return out;
 }
 function renderCharts() {
   syncScaleButtons();
   renderScatter();
   const tMin = Date.now() - S.range * 365.25 * DAY;
   const yc = mkChart('cYield', 'yield', S.yMode === 'tey' ? 'Tax-equivalent yield %' : 'Yield %');
-  const pc = mkChart('cPrice', 'price', S.pMode === 'tr' ? 'Growth of $100' : 'Price $');
+  const pc = mkChart('cPrice', 'price', 'Price $');
+  const cc = mkChart('cCagr', 'cagr', `Rolling ${S.cWin}Y CAGR %${S.gMode === 'te' ? ' (tax-eq)' : ''}`);
+  cc.options.scales.y.type = 'linear';
   for (const s of S.sel) {
     const it = IDX[s], sr = D.series[s]; if (!it || !sr) continue;
     const col = colorOf(s), bench = it.type === 'BENCH';
@@ -397,13 +443,13 @@ function renderCharts() {
     sr.t.forEach((t, i) => { const ms = t * DAY; if (ms >= tMin && sr.y[i] != null && f) yd.push({ x: ms, y: yv(it, sr.y[i]) * f }); });
     yc.data.datasets.push({ label: s, data: yd, borderColor: col, backgroundColor: col, borderDash: bench ? [5, 4] : [] });
     if (!bench) {
-      let base = null; const pd = [];
-      sr.t.forEach((t, i) => { const ms = t * DAY; if (ms < tMin) return;
-        if (S.pMode === 'tr') { if (base == null) base = sr.a[i]; pd.push({ x: ms, y: 100 * sr.a[i] / base }); } else pd.push({ x: ms, y: sr.c[i] }); });
+      const pd = [];
+      sr.t.forEach((t, i) => { const ms = t * DAY; if (ms >= tMin) pd.push({ x: ms, y: sr.c[i] }); });
       pc.data.datasets.push({ label: s, data: pd, borderColor: col, backgroundColor: col });
+      cc.data.datasets.push({ label: s, data: rollingCagr(it, sr, tMin), borderColor: col, backgroundColor: col });
     }
   }
-  yc.update(); pc.update();
+  yc.update(); pc.update(); cc.update();
   $('chips').innerHTML = S.sel.map((s) => { const it = IDX[s]; const st = it ? stats(it) : {};
     return `<span class="chip" title="${it?.name || ''}"><i style="background:${colorOf(s)}"></i>${s}${st.er != null ? ` · ${st.er.toFixed(2)}% ER` : ''}<b data-rm="${s}">×</b></span>`; }).join('');
   $('chips').querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => toggleSel(b.dataset.rm, false));
@@ -422,7 +468,7 @@ function seg(id, key, attr, cb) {
 // ---------- table
 const COLS = [
   ['sel', '', 0], ['s', 'Ticker', 0], ['name', 'Name', 0], ['type', 'Type', 0], ['cat', 'Category', 0], ['state', 'St', 0],
-  ['px', 'Price', 1], ['g100', '$100 →', 1], ['vol', 'Vol %', 1], ['chg', 'Px chg %', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1], ['grade', 'Credit', 0], ['dur', 'Duration yrs', 1], ['min', 'Min invest', 1],
+  ['px', 'Price', 1], ['cagr', 'CAGR %', 1], ['vol', 'Vol %', 1], ['chg', 'Px chg %', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1], ['grade', 'Credit', 0], ['dur', 'Duration yrs', 1], ['min', 'Min invest', 1],
   ['r1', '1Y TR %', 1], ['r5', '5Y ann %', 1], ['r10', '10Y ann %', 1], ['aum', 'AUM $B', 1], ['since', 'Since', 1],
 ];
 const fmt = (v, d = 2) => v == null || !isFinite(v) ? '–' : v.toFixed(d);
@@ -462,7 +508,7 @@ function pickAttractive() {
   picks = picks.slice(0, A.topN).map((p) => p.it.s);
   const bench = S.sel.filter((s) => IDX[s]?.type === 'BENCH');
   S.sel = [...picks, ...(bench.length ? bench : IDX['^TNX'] ? ['^TNX'] : [])];
-  const how = { frontier: 'best growth-vs-volatility trade-off', ratio: 'growth per unit of volatility', growth: 'highest growth' }[A.method];
+  const how = { frontier: 'best CAGR-vs-volatility trade-off', ratio: 'CAGR per unit of volatility', growth: 'highest CAGR' }[A.method];
   $('attNote').textContent = `★ ${picks.length} of ${cand.length} funds with ${S.range}Y history, by ${how} (${S.gMode === 'te' ? 'tax-equivalent' : 'pre-tax'}${A.igOnly ? ', investment grade' : ''}${A.maxVol ? `, vol ≤ ${A.maxVol}%` : ''})`;
   dbg(`most attractive: ${picks.join(', ')} (from ${cand.length} candidates)`);
 }
@@ -481,7 +527,7 @@ function renderTable() {
   const { k, d } = S.sort;
   rows.sort((A, B) => { const a = A.st[k] ?? A.it[k], b = B.st[k] ?? B.it[k];
     if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * d; });
-  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${k2 === 'chg' ? `Px chg ${S.range}Y %` : k2 === 'g100' ? `$100 → (${S.range}Y${S.gMode === 'te' ? ', tax-eq' : ''})` : k2 === 'vol' ? `Vol % (${S.range}Y)` : k2 === 'ttm' && S.yBasis === 'gross' ? 'TTM yld % (before fees)' : h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${k2 === 'chg' ? `Px chg ${S.range}Y %` : k2 === 'cagr' ? `CAGR % (${S.range}Y${S.gMode === 'te' ? ', tax-eq' : ''})` : k2 === 'vol' ? `Vol % (${S.range}Y)` : k2 === 'ttm' && S.yBasis === 'gross' ? 'TTM yld % (before fees)' : h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
   $('tbl').querySelector('tbody').innerHTML = rows.map(({ it, st }) => '<tr>' + shown.map(([k2]) => {
     switch (k2) {
       case 'sel': return `<td><input type="checkbox" data-sel="${it.s}" ${S.sel.includes(it.s) ? 'checked' : ''}></td>`;
@@ -496,7 +542,7 @@ function renderTable() {
       case 'aum': return `<td class="n">${st.aum ? (st.aum / 1e9).toFixed(1) : '–'}</td>`;
       case 'since': return `<td class="n">${st.since || ''}</td>`;
       case 'px': return `<td class="n">${fmt(st.px)}</td>`;
-      case 'g100': return `<td class="n ${st.g100 != null ? (st.g100 >= 100 ? 'pos' : 'neg') : ''}">${st.g100 != null ? '$' + st.g100.toFixed(0) : '–'}</td>`;
+      case 'cagr': return `<td class="n ${st.cagr != null ? (st.cagr >= 0 ? 'pos' : 'neg') : ''}" title="Includes price change, distributions and expenses">${fmt(st.cagr)}</td>`;
       case 'vol': return `<td class="n">${fmt(st.vol, 1)}</td>`;
       default: { const v = st[k2]; const c = /^(r\d|chg)/.test(k2) && v != null ? (v >= 0 ? 'pos' : 'neg') : ''; return `<td class="n ${c}">${fmt(v)}</td>`; }
     }
@@ -528,7 +574,7 @@ function initSettings() {
   $('colToggles').querySelectorAll('[data-col]').forEach((c) => c.onchange = () => { S.cols[c.dataset.col] = c.checked ? 1 : 0; save(); renderTable(); });
 }
 function renderAll() {
-  seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('pMode', 'pMode', 'm', renderCharts);
+  seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('cWin', 'cWin', 'y', renderCharts);
   seg('gMode', 'gMode', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   seg('yBasis', 'yBasis', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable();
