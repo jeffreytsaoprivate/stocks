@@ -61,6 +61,18 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
+        <b>Growth of $100 vs. volatility</b>
+        <div class="row">
+          <div class="seg" id="gMode"><button data-m="te" class="on">Tax-equivalent</button><button data-m="pre">Pre-tax</button></div>
+          <div class="seg scale" data-chart="scatter"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+          <label class="row muted"><input type="checkbox" id="scAll"> show all funds</label>
+        </div>
+      </div>
+      <div class="muted" id="scNote">Each dot is one fund over the selected range. Up = more growth; right = <b>less</b> volatile (axis is flipped), so the best trade-offs sit top-right. The dashed line links the funds no other fund beats on both. Click a dot to add or remove it.</div>
+      <div class="chartbox" style="height:min(56vh,480px)"><canvas id="cScatter"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
         <b>Yield</b>
         <div class="row">
           <div class="seg" id="yMode"><button data-m="ttm" class="on">TTM distribution</button><button data-m="tey">Tax-equivalent</button></div>
@@ -79,7 +91,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
           <div class="seg scale" data-chart="price"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
         </div>
       </div>
-      <div class="muted" id="growthNote">Growth of $100: each fund starts at $100 on the first week of the selected range and follows Yahoo's adjusted close, which assumes every distribution is reinvested on its ex-date. Fees are already reflected (they come out of the fund before prices and payouts); taxes are not.</div>
+      <div class="muted" id="growthNote">Growth of $100: each fund starts at $100 on the first week of the selected range; every distribution is reinvested on its ex-date (rebuilt from prices + payouts, with bad Yahoo records removed by the pipeline). Fees are already reflected (they come out of the fund before prices and payouts); taxes are not — the top chart's Tax-equivalent view adds that.</div>
       <div class="chartbox"><canvas id="cPrice"></canvas></div>
     </div>
   </section>
@@ -123,14 +135,14 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
     <div class="card">
       <b>★ Most attractive rules</b>
       <div class="row" style="margin-top:6px">
-        <label class="f">Price lookback (years)<input id="aYears" type="number" min="1" max="10" step="1" style="width:80px"></label>
-        <label class="f">Max price drop %<input id="aDrop" type="number" min="0" step="0.5" style="width:80px"></label>
+        <label class="f">Rank by<select id="aMethod"><option value="frontier">Best trade-off (top-right edge)</option><option value="ratio">Growth per unit of volatility</option><option value="growth">Highest growth</option></select></label>
+        <label class="f">Max volatility % (0 = none)<input id="aMaxVol" type="number" min="0" step="0.5" style="width:90px"></label>
         <label class="f">How many<input id="aTop" type="number" min="1" max="30" step="1" style="width:70px"></label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aMmf"> include money market</label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aCef"> include closed-end funds</label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aIg"> investment grade only</label>
       </div>
-      <div class="muted" style="margin-top:6px">Keeps funds whose price (not total return) fell no more than the max drop over the lookback, with at least that much history, then picks the highest tax-equivalent yields (net of fees). Selected benchmarks stay on the chart. This is a sorting rule, not a recommendation.</div>
+      <div class="muted" style="margin-top:6px">Uses the range buttons (1Y–10Y) and the top chart's Pre-tax / Tax-equivalent setting; funds need history covering the whole range. <b>Best trade-off</b> takes the funds on the top-right edge (no other fund has both more growth and less volatility), favoring the balanced middle of that edge over its extremes, then the next edge in, until it has enough. <b>Growth per unit of volatility</b> divides annual growth by volatility (volatility floored at 0.5% so money funds don't dominate). Selected benchmarks stay on the chart. This is a sorting rule, not a recommendation.</div>
     </div>
     <div class="card">
       <b>Table columns</b>
@@ -149,8 +161,8 @@ const DEF = {
   url: 'https://raw.githubusercontent.com/jeffreytsaoprivate/stocks/main/taxexempt/data.json',
   fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', pMode: 'tr',
   sel: ['MUB', 'VTEB', 'SUB', 'HYD', 'VWIUX', '^TNX'], erOv: {}, yBasis: 'net',
-  att: { years: 3, maxDrop: 2, topN: 8, mmf: true, cefs: true, igOnly: false }, logY: {}, sort: { k: 'ttm', d: -1 },
-  cols: { type: 1, cat: 1, state: 1, px: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
+  att: { method: 'frontier', maxVol: 0, topN: 8, mmf: true, cefs: true, igOnly: false }, gMode: 'te', scAll: true, logY: {}, sort: { k: 'ttm', d: -1 },
+  cols: { type: 1, cat: 1, state: 1, px: 1, g100: 1, vol: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
 };
 let S = (() => { try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); return { ...DEF, ...o, att: { ...DEF.att, ...(o.att || {}) }, cols: { ...DEF.cols, ...(o.cols || {}) } }; } catch { return { ...DEF }; } })();
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { dbg('save failed ' + e.message); } };
@@ -217,11 +229,42 @@ function retAnn(sr, years) {
   const r = sr.a[n - 1] / sr.a[i];
   return years <= 1 ? (r - 1) * 100 : (Math.pow(r, 1 / years) - 1) * 100;
 }
+// growth of $100 and volatility over the selected range (cached per render)
+let RV = {}, RVkey = '';
+function rv(it) {
+  const key = [S.range, S.gMode, S.fed, S.state, S.home, S.niit].join('|');
+  if (key !== RVkey) { RV = {}; RVkey = key; }
+  if (it.s in RV) return RV[it.s];
+  const sr = D.series[it.s]; let out = null;
+  if (sr && it.type !== 'BENCH' && sr.t.length > 8) {
+    const n = sr.t.length, tStart = sr.t[n - 1] - S.range * 365.25;
+    if (sr.t[0] <= tStart + 21) {
+      const i0 = sr.t.findIndex((t) => t >= tStart);
+      const yrs = (sr.t[n - 1] - sr.t[i0]) / 365.25;
+      const growth = sr.a[n - 1] / sr.a[i0];
+      const rets = []; for (let i = i0 + 1; i < n; i++) if (sr.a[i] > 0 && sr.a[i - 1] > 0) rets.push(Math.log(sr.a[i] / sr.a[i - 1]));
+      const m = rets.reduce((x, y) => x + y, 0) / rets.length;
+      const vol = Math.sqrt(rets.reduce((x, y) => x + (y - m) ** 2, 0) / (rets.length - 1)) * Math.sqrt(52) * 100;
+      const ys = sr.y.slice(i0).filter((v) => v != null), avgY = ys.length ? ys.reduce((x, y) => x + y, 0) / ys.length : 0;
+      const cagr = (Math.pow(growth, 1 / yrs) - 1) * 100;
+      const f = teyFactor(it);
+      // tax-equivalent: add back the tax a fully taxable bond would have paid on the income part
+      const teCagr = f ? cagr + avgY * (f - 1) : cagr;
+      const g100 = S.gMode === 'te' ? 100 * Math.pow(1 + teCagr / 100, yrs) : 100 * growth;
+      // money funds sit at $1.00; if Yahoo has no payouts for them, growth would wrongly read 0%
+      const noIncome = !avgY && vol < 0.05 && Math.abs(growth - 1) < 0.001;
+      out = noIncome ? null : { g100, ann: S.gMode === 'te' ? teCagr : cagr, cagr, teCagr, vol, yrs, avgY };
+      if (noIncome) it.noIncomeData = true;
+    }
+  }
+  return (RV[it.s] = out);
+}
 function stats(it) {
   const sr = D.series[it.s]; if (!sr) return {};
   const ttmNet = lastVal(sr.y), ttm = yv(it, ttmNet), f = teyFactor(it), e = er(it);
   const px0 = lastVal(sr.c), g = grade(it), m = minInv(it, px0);
-  return { grade: g.sort, gradeObj: g, dur: it.duration ?? null, min: m.sort, minObj: m, px: px0, chg: pxChg(sr, S.att.years), ttmNet, teyNet: ttmNet != null && f ? ttmNet * f : null, ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
+  const R = rv(it);
+  return { g100: R?.g100 ?? null, vol: R?.vol ?? null, grade: g.sort, gradeObj: g, dur: it.duration ?? null, min: m.sort, minObj: m, px: px0, chg: pxChg(sr, S.range), ttmNet, teyNet: ttmNet != null && f ? ttmNet * f : null, ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
     r1: retAnn(sr, 1), r5: retAnn(sr, 5), r10: retAnn(sr, 10), aum: it.aum, since: new Date(sr.t[0] * DAY).getFullYear() };
 }
 
@@ -294,8 +337,55 @@ function syncScaleButtons() {
   });
   $('growthNote').classList.toggle('hide', S.pMode !== 'tr');
 }
+const labelPlugin = {
+  id: 'pointLabels',
+  afterDatasetsDraw(chart) {
+    const ds = chart.data.datasets.find((d) => d.label === 'selected'); if (!ds) return;
+    const meta = chart.getDatasetMeta(chart.data.datasets.indexOf(ds)), ctx = chart.ctx;
+    ctx.save(); ctx.font = '600 11px -apple-system,Segoe UI,Roboto,sans-serif'; ctx.textBaseline = 'bottom';
+    meta.data.forEach((el, i) => { const p = ds.data[i]; ctx.fillStyle = p.col; ctx.fillText(p.s, el.x + 5, el.y - 3); });
+    ctx.restore();
+  },
+};
+function renderScatter() {
+  if (charts.scatter) charts.scatter.destroy();
+  const pool = (S.scAll ? filtered() : S.sel.map((s) => IDX[s]).filter(Boolean)).filter((it) => it.type !== 'BENCH');
+  const pts = pool.map((it) => ({ it, r: rv(it) })).filter((p) => p.r);
+  const missing = pool.length - pts.length, noInc = pool.filter((it) => it.noIncomeData).map((it) => it.s);
+  const mk = (p) => ({ x: p.r.vol, y: p.r.g100, s: p.it.s, name: p.it.name, cat: p.it.cat, ann: p.r.ann, col: colorOf(p.it.s) });
+  const sel = pts.filter((p) => S.sel.includes(p.it.s)), other = pts.filter((p) => !S.sel.includes(p.it.s));
+  const edge = (frontierLayers(pts)[0] || []).slice().sort((a, b) => a.r.vol - b.r.vol).map(mk);
+  const muted = getComputedStyle(document.body).getPropertyValue('--mute').trim() || '#999';
+  charts.scatter = new Chart($('cScatter'), {
+    type: 'scatter',
+    data: { datasets: [
+      { label: 'edge', type: 'line', data: edge, borderColor: muted, borderDash: [4, 4], borderWidth: 1, pointRadius: 0, pointHitRadius: 0, fill: false, order: 3 },
+      { label: 'other', data: other.map(mk), pointRadius: 3, pointHoverRadius: 5, backgroundColor: muted + '66', borderColor: 'transparent', order: 2 },
+      { label: 'selected', data: sel.map(mk), pointRadius: 6, pointHoverRadius: 8, backgroundColor: sel.map((p) => colorOf(p.it.s)), borderColor: '#fff', borderWidth: 1, order: 1 },
+    ] },
+    plugins: [labelPlugin],
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: {
+        filter: (c) => c.dataset.label !== 'edge',
+        callbacks: { label: (c) => { const p = c.raw; return [`${p.s} — ${(p.name || '').slice(0, 40)}`, `$100 → $${p.y.toFixed(0)} (${p.ann >= 0 ? '+' : ''}${p.ann.toFixed(2)}%/yr${S.gMode === 'te' ? ' tax-eq' : ''})`, `volatility ${p.x.toFixed(1)}%/yr · ${p.cat}`]; } } } },
+      scales: {
+        x: { type: 'linear', reverse: true, title: { display: true, text: `Volatility, %/yr (${S.range}Y)  ← more · less →` } },
+        y: { type: S.logY.scatter ? 'logarithmic' : 'linear', title: { display: true, text: `Growth of $100 over ${S.range}Y${S.gMode === 'te' ? ' (tax-equivalent)' : ''}${S.logY.scatter ? ' (log)' : ''}` } },
+      },
+      onClick: (evt, els, chart) => {
+        const hit = els.find((e) => chart.data.datasets[e.datasetIndex].label !== 'edge');
+        if (hit) { const p = chart.data.datasets[hit.datasetIndex].data[hit.index]; toggleSel(p.s, !S.sel.includes(p.s)); return; }
+        const ca = chart.chartArea; if (evt.x < ca.left) { S.logY.scatter = !S.logY.scatter; save(); renderCharts(); }
+      },
+    },
+  });
+  $('scNote').querySelector('.cnt')?.remove();
+  $('scNote').insertAdjacentHTML('beforeend', `<span class="cnt"> Showing ${pts.length} funds${missing ? ` (${missing} hidden: less than ${S.range}Y of history${noInc.length ? `, or no payout data from Yahoo: ${noInc.join(', ')}` : ''})` : ''}${S.scAll ? ' — uses the Funds tab filters' : ''}.</span>`);
+}
 function renderCharts() {
   syncScaleButtons();
+  renderScatter();
   const tMin = Date.now() - S.range * 365.25 * DAY;
   const yc = mkChart('cYield', 'yield', S.yMode === 'tey' ? 'Tax-equivalent yield %' : 'Yield %');
   const pc = mkChart('cPrice', 'price', S.pMode === 'tr' ? 'Growth of $100' : 'Price $');
@@ -332,7 +422,7 @@ function seg(id, key, attr, cb) {
 // ---------- table
 const COLS = [
   ['sel', '', 0], ['s', 'Ticker', 0], ['name', 'Name', 0], ['type', 'Type', 0], ['cat', 'Category', 0], ['state', 'St', 0],
-  ['px', 'Price', 1], ['chg', 'Px chg %', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1], ['grade', 'Credit', 0], ['dur', 'Duration yrs', 1], ['min', 'Min invest', 1],
+  ['px', 'Price', 1], ['g100', '$100 →', 1], ['vol', 'Vol %', 1], ['chg', 'Px chg %', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1], ['grade', 'Credit', 0], ['dur', 'Duration yrs', 1], ['min', 'Min invest', 1],
   ['r1', '1Y TR %', 1], ['r5', '5Y ann %', 1], ['r10', '10Y ann %', 1], ['aum', 'AUM $B', 1], ['since', 'Since', 1],
 ];
 const fmt = (v, d = 2) => v == null || !isFinite(v) ? '–' : v.toFixed(d);
@@ -341,16 +431,39 @@ function filtered() {
   return D.items.filter((it) => D.series[it.s] && (!ft || it.type === ft) && (!fc || it.cat === fc) && (!fs || it.state === fs) && (!so || S.sel.includes(it.s)) &&
     (!q || it.s.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q)));
 }
-function pickAttractive() {
+function frontierLayers(pts) {
+  // peel successive top-right edges: a point is on the edge if no remaining point has lower vol AND higher growth
+  const layers = []; let rest = pts.slice();
+  while (rest.length) {
+    const byVol = rest.slice().sort((a, b) => a.r.vol - b.r.vol || b.r.ann - a.r.ann);
+    const edge = []; let best = -Infinity;
+    for (const p of byVol) if (p.r.ann > best) { edge.push(p); best = p.r.ann; }
+    layers.push(edge); rest = rest.filter((p) => !edge.includes(p));
+  }
+  return layers;
+}
+function candidates() {
   const A = S.att;
-  const cand = D.items.filter((it) => it.type !== 'BENCH' && D.series[it.s] && (A.mmf || it.type !== 'MMF') && (A.cefs || it.type !== 'CEF'))
-    .map((it) => ({ it, st: stats(it) }))
-    .filter(({ st }) => st.teyNet != null && st.chg != null && st.chg >= -Math.abs(A.maxDrop) && (!A.igOnly || st.gradeObj.ig === true));
-  cand.sort((a, b) => b.st.teyNet - a.st.teyNet);
-  const picks = cand.slice(0, A.topN).map((x) => x.it.s);
+  return D.items.filter((it) => it.type !== 'BENCH' && D.series[it.s] && (A.mmf || it.type !== 'MMF') && (A.cefs || it.type !== 'CEF') && (!A.igOnly || grade(it).ig === true))
+    .map((it) => ({ it, r: rv(it) }))
+    .filter((p) => p.r && (!A.maxVol || p.r.vol <= A.maxVol));
+}
+function pickAttractive() {
+  const A = S.att, cand = candidates();
+  let picks = [];
+  if (A.method === 'frontier') {
+      // within each edge, prefer balanced funds: growth and (low) volatility each scaled 0–1 across all candidates
+    const gs = cand.map((p) => p.r.ann), vs = cand.map((p) => p.r.vol);
+    const gMin = Math.min(...gs), gR = Math.max(...gs) - gMin || 1, vMin = Math.min(...vs), vR = Math.max(...vs) - vMin || 1;
+    const bal = (p) => (p.r.ann - gMin) / gR - (p.r.vol - vMin) / vR;
+    for (const layer of frontierLayers(cand)) { picks.push(...layer.sort((a, b) => bal(b) - bal(a))); if (picks.length >= A.topN) break; }
+  } else if (A.method === 'ratio') picks = cand.slice().sort((a, b) => b.r.ann / Math.max(b.r.vol, 0.5) - a.r.ann / Math.max(a.r.vol, 0.5));
+  else picks = cand.slice().sort((a, b) => b.r.ann - a.r.ann);
+  picks = picks.slice(0, A.topN).map((p) => p.it.s);
   const bench = S.sel.filter((s) => IDX[s]?.type === 'BENCH');
   S.sel = [...picks, ...(bench.length ? bench : IDX['^TNX'] ? ['^TNX'] : [])];
-  $('attNote').textContent = `★ ${picks.length} of ${cand.length} funds that passed the price rule (≤${A.maxDrop}% drop over ${A.years}Y${A.igOnly ? ', investment grade' : ''}), ranked by tax-equivalent yield`;
+  const how = { frontier: 'best growth-vs-volatility trade-off', ratio: 'growth per unit of volatility', growth: 'highest growth' }[A.method];
+  $('attNote').textContent = `★ ${picks.length} of ${cand.length} funds with ${S.range}Y history, by ${how} (${S.gMode === 'te' ? 'tax-equivalent' : 'pre-tax'}${A.igOnly ? ', investment grade' : ''}${A.maxVol ? `, vol ≤ ${A.maxVol}%` : ''})`;
   dbg(`most attractive: ${picks.join(', ')} (from ${cand.length} candidates)`);
 }
 function selAction(act) {
@@ -368,7 +481,7 @@ function renderTable() {
   const { k, d } = S.sort;
   rows.sort((A, B) => { const a = A.st[k] ?? A.it[k], b = B.st[k] ?? B.it[k];
     if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * d; });
-  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${k2 === 'chg' ? `Px chg ${S.att.years}Y %` : k2 === 'ttm' && S.yBasis === 'gross' ? 'TTM yld % (before fees)' : h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${k2 === 'chg' ? `Px chg ${S.range}Y %` : k2 === 'g100' ? `$100 → (${S.range}Y${S.gMode === 'te' ? ', tax-eq' : ''})` : k2 === 'vol' ? `Vol % (${S.range}Y)` : k2 === 'ttm' && S.yBasis === 'gross' ? 'TTM yld % (before fees)' : h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
   $('tbl').querySelector('tbody').innerHTML = rows.map(({ it, st }) => '<tr>' + shown.map(([k2]) => {
     switch (k2) {
       case 'sel': return `<td><input type="checkbox" data-sel="${it.s}" ${S.sel.includes(it.s) ? 'checked' : ''}></td>`;
@@ -383,6 +496,8 @@ function renderTable() {
       case 'aum': return `<td class="n">${st.aum ? (st.aum / 1e9).toFixed(1) : '–'}</td>`;
       case 'since': return `<td class="n">${st.since || ''}</td>`;
       case 'px': return `<td class="n">${fmt(st.px)}</td>`;
+      case 'g100': return `<td class="n ${st.g100 != null ? (st.g100 >= 100 ? 'pos' : 'neg') : ''}">${st.g100 != null ? '$' + st.g100.toFixed(0) : '–'}</td>`;
+      case 'vol': return `<td class="n">${fmt(st.vol, 1)}</td>`;
       default: { const v = st[k2]; const c = /^(r\d|chg)/.test(k2) && v != null ? (v >= 0 ? 'pos' : 'neg') : ''; return `<td class="n ${c}">${fmt(v)}</td>`; }
     }
   }).join('') + '</tr>').join('') || `<tr><td colspan="${shown.length}" class="muted">No matches</td></tr>`;
@@ -403,9 +518,10 @@ function initSettings() {
   ['sFed', 'sState', 'sHome', 'sNiit'].forEach((id) => $(id).onchange = upd);
   $('sUrl').onchange = () => { upd(); load(); };
   $('reload').onclick = load;
-  $('aYears').value = S.att.years; $('aDrop').value = S.att.maxDrop; $('aTop').value = S.att.topN; $('aMmf').checked = S.att.mmf; $('aCef').checked = S.att.cefs; $('aIg').checked = S.att.igOnly;
-  ['aYears', 'aDrop', 'aTop', 'aMmf', 'aCef', 'aIg'].forEach((id) => $(id).onchange = () => {
-    S.att = { years: Math.max(1, +$('aYears').value || 3), maxDrop: Math.abs(+$('aDrop').value || 0), topN: Math.max(1, +$('aTop').value || 8), mmf: $('aMmf').checked, cefs: $('aCef').checked, igOnly: $('aIg').checked };
+  $('scAll').checked = S.scAll; $('scAll').onchange = () => { S.scAll = $('scAll').checked; save(); renderCharts(); };
+  $('aMethod').value = S.att.method; $('aMaxVol').value = S.att.maxVol; $('aTop').value = S.att.topN; $('aMmf').checked = S.att.mmf; $('aCef').checked = S.att.cefs; $('aIg').checked = S.att.igOnly;
+  ['aMethod', 'aMaxVol', 'aTop', 'aMmf', 'aCef', 'aIg'].forEach((id) => $(id).onchange = () => {
+    S.att = { method: $('aMethod').value, maxVol: Math.max(0, +$('aMaxVol').value || 0), topN: Math.max(1, +$('aTop').value || 8), mmf: $('aMmf').checked, cefs: $('aCef').checked, igOnly: $('aIg').checked };
     save(); renderAll(); });
   $('clearOv').onclick = () => { S.erOv = {}; save(); renderAll(); dbg('expense overrides cleared'); };
   $('colToggles').innerHTML = COLS.filter(([k]) => k in DEF.cols).map(([k, h]) => `<label class="chip"><input type="checkbox" data-col="${k}" ${S.cols[k] ? 'checked' : ''}>${h}</label>`).join('');
@@ -413,6 +529,7 @@ function initSettings() {
 }
 function renderAll() {
   seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('pMode', 'pMode', 'm', renderCharts);
+  seg('gMode', 'gMode', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   seg('yBasis', 'yBasis', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable();
 }
