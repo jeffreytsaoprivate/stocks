@@ -56,21 +56,30 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
         <div class="seg" id="range"><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10" class="on">10Y</button></div>
         <div class="row"><input id="addSym" placeholder="Add ticker…" list="symList" style="width:130px"><datalist id="symList"></datalist></div>
       </div>
+      <div class="row" style="margin-top:6px"><div class="seg selbtns"><button data-act="all">Select all</button><button data-act="none">Unselect all</button><button data-act="best" title="Rules under ⚙️ Settings">★ Most attractive</button></div><span class="muted" id="attNote"></span></div>
       <div id="chips" style="margin-top:6px"></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <b>Yield</b>
-        <div class="seg" id="yMode"><button data-m="ttm" class="on">TTM distribution</button><button data-m="tey">Tax-equivalent</button></div>
+        <div class="row">
+          <div class="seg" id="yMode"><button data-m="ttm" class="on">TTM distribution</button><button data-m="tey">Tax-equivalent</button></div>
+          <div class="seg" id="yBasis"><button data-m="net" class="on">Net of fees</button><button data-m="gross">Before fees</button></div>
+          <div class="seg scale" data-chart="yield"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+        </div>
       </div>
-      <div class="muted">TTM = last 12 months of distributions ÷ price, already net of fund expenses. Benchmarks (^TNX…) are plotted as-is. Click an axis to toggle log/linear.</div>
+      <div class="muted">TTM = last 12 months of distributions ÷ price. Funds pay distributions after taking out their expenses, so <b>Net of fees</b> is what you actually received; <b>Before fees</b> adds the expense ratio back to show what the portfolio earned. Benchmarks (^TNX…) are plotted as-is. Click an axis to toggle log/linear.</div>
       <div class="chartbox"><canvas id="cYield"></canvas></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <b>Price</b>
-        <div class="seg" id="pMode"><button data-m="tr" class="on">Growth of $100 (total return)</button><button data-m="px">Price</button></div>
+        <div class="row">
+          <div class="seg" id="pMode"><button data-m="tr" class="on">Growth of $100 (total return)</button><button data-m="px">Price</button></div>
+          <div class="seg scale" data-chart="price"><button data-s="lin">Linear</button><button data-s="log">Log</button></div>
+        </div>
       </div>
+      <div class="muted" id="growthNote">Growth of $100: each fund starts at $100 on the first week of the selected range and follows Yahoo's adjusted close, which assumes every distribution is reinvested on its ex-date. Fees are already reflected (they come out of the fund before prices and payouts); taxes are not.</div>
       <div class="chartbox"><canvas id="cPrice"></canvas></div>
     </div>
   </section>
@@ -85,7 +94,8 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
         <select id="fState"><option value="">All states</option></select>
         <label class="row muted"><input type="checkbox" id="fSel"> selected only</label>
       </div>
-      <div class="muted" style="margin-top:6px">Expense ratio comes from Yahoo; type in the box to override it (saved on this device). Closed-end funds' expenses usually include leverage costs. <span id="newNote"></span></div>
+      <div class="row" style="margin-top:6px"><div class="seg selbtns"><button data-act="all">Select all</button><button data-act="none">Unselect all</button><button data-act="best" title="Rules under ⚙️ Settings">★ Most attractive</button></div><span class="muted">Select all / Unselect all apply to the funds the filters show.</span></div>
+      <div class="muted" style="margin-top:6px">Expense ratio comes from Yahoo; type in the box to override it (saved on this device). Closed-end funds' expenses usually include leverage costs. Yield = income only; the TR columns add price changes. Credit and minimums fill in after the next pipeline run. <span id="newNote"></span></div>
     </div>
     <div class="card tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
   </section>
@@ -105,10 +115,22 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu
       <div class="row" style="margin-top:6px">
         <label class="f">Federal marginal %<input id="sFed" type="number" step="0.1" style="width:90px"></label>
         <label class="f">State marginal %<input id="sState" type="number" step="0.1" style="width:90px"></label>
-        <label class="f">Home state<select id="sHome"></select></label>
+        <label class="f">Home state (its munis are double tax-free)<select id="sHome"></select></label>
         <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="sNiit"> add 3.8% NIIT to taxable</label>
       </div>
       <div class="muted" style="margin-top:6px">Simplified: home-state munis = exempt from both; other munis = state-taxed; Treasuries = federally taxed, state-exempt. Ignores AMT, SALT deduction and capital gains.</div>
+    </div>
+    <div class="card">
+      <b>★ Most attractive rules</b>
+      <div class="row" style="margin-top:6px">
+        <label class="f">Price lookback (years)<input id="aYears" type="number" min="1" max="10" step="1" style="width:80px"></label>
+        <label class="f">Max price drop %<input id="aDrop" type="number" min="0" step="0.5" style="width:80px"></label>
+        <label class="f">How many<input id="aTop" type="number" min="1" max="30" step="1" style="width:70px"></label>
+        <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aMmf"> include money market</label>
+        <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aCef"> include closed-end funds</label>
+        <label class="row muted" style="align-self:flex-end"><input type="checkbox" id="aIg"> investment grade only</label>
+      </div>
+      <div class="muted" style="margin-top:6px">Keeps funds whose price (not total return) fell no more than the max drop over the lookback, with at least that much history, then picks the highest tax-equivalent yields (net of fees). Selected benchmarks stay on the chart. This is a sorting rule, not a recommendation.</div>
     </div>
     <div class="card">
       <b>Table columns</b>
@@ -126,10 +148,11 @@ const LS = 'taxexempt.v1';
 const DEF = {
   url: 'https://raw.githubusercontent.com/jeffreytsaoprivate/stocks/main/taxexempt/data.json',
   fed: 35, state: 5, home: 'MA', niit: true, range: 10, yMode: 'ttm', pMode: 'tr',
-  sel: ['MUB', 'VTEB', 'SUB', 'HYD', 'VWIUX', '^TNX'], erOv: {}, logY: {}, sort: { k: 'ttm', d: -1 },
-  cols: { type: 1, cat: 1, state: 1, px: 1, ttm: 1, tey: 1, er: 1, cost: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
+  sel: ['MUB', 'VTEB', 'SUB', 'HYD', 'VWIUX', '^TNX'], erOv: {}, yBasis: 'net',
+  att: { years: 3, maxDrop: 2, topN: 8, mmf: true, cefs: true, igOnly: false }, logY: {}, sort: { k: 'ttm', d: -1 },
+  cols: { type: 1, cat: 1, state: 1, px: 1, chg: 1, ttm: 1, tey: 1, er: 1, cost: 1, grade: 1, dur: 1, min: 1, r1: 1, r5: 1, r10: 1, aum: 0, since: 0 },
 };
-let S = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(LS) || '{}') }; } catch { return { ...DEF }; } })();
+let S = (() => { try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); return { ...DEF, ...o, att: { ...DEF.att, ...(o.att || {}) }, cols: { ...DEF.cols, ...(o.cols || {}) } }; } catch { return { ...DEF }; } })();
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { dbg('save failed ' + e.message); } };
 const $ = (id) => document.getElementById(id);
 const DBG = [];
@@ -158,6 +181,33 @@ function teyFactor(it) {
   if (it.state && it.state === S.home) return 1 / denom;
   return (1 - st) / denom;
 }
+const yv = (it, y) => (y == null ? null : (S.yBasis === 'gross' && it.type !== 'BENCH' && er(it) != null ? y + er(it) : y));
+function pxChg(sr, years) {
+  const n = sr.t.length; if (n < 2) return null;
+  const tStart = sr.t[n - 1] - years * 365.25;
+  if (sr.t[0] > tStart + 21) return null;
+  const i = sr.t.findIndex((t) => t >= tStart);
+  return (sr.c[n - 1] / sr.c[i] - 1) * 100;
+}
+function grade(it) {
+  if (it.type === 'BENCH') return { label: '', sort: null };
+  if (it.cat.startsWith('Treasury')) return { label: 'Treasury', sort: 100, tip: 'US government' };
+  if (it.hyPct != null) {
+    const tip = `${it.igPct}% investment grade (BBB or better), ${it.hyPct}% below, ${it.unratedPct ?? 0}% unrated/other — Yahoo/Morningstar, ${it.ratingsDate || ''}`;
+    if (it.hyPct < 5) return { label: `IG ${Math.round(it.igPct)}%`, sort: it.igPct, ig: true, tip };
+    if (it.hyPct < 20) return { label: `Mostly IG ${Math.round(it.igPct)}%`, sort: it.igPct, ig: true, tip };
+    return { label: `High yield (${Math.round(it.hyPct)}% below IG)`, sort: it.igPct, ig: false, tip };
+  }
+  if (it.cat === 'High-yield muni') return { label: 'High yield (by name)', sort: 0, ig: false, tip: 'no rating breakdown from Yahoo; judged from the fund name' };
+  if (it.type === 'MMF') return { label: 'Money market', sort: 99, ig: true, tip: 'short-term high-quality paper by rule' };
+  return { label: '?', sort: null, ig: null, tip: 'no rating breakdown from Yahoo' };
+}
+function minInv(it, px) {
+  if (it.type === 'BENCH') return { label: '', sort: null };
+  if (it.type === 'ETF' || it.type === 'CEF') return { label: px != null ? `1 share ≈ $${Math.ceil(px)}` : '1 share', sort: px, tip: 'Exchange-traded: minimum is one share (Fidelity also allows fractional ETF shares)' };
+  if (it.minInit != null) return { label: it.minInit === 0 ? '$0' : '$' + it.minInit.toLocaleString(), sort: it.minInit, tip: `Fund minimum from Yahoo${it.minSub != null ? `; additional $${it.minSub}` : ''}. A broker can set its own minimum for other companies' funds.` };
+  return { label: 'check', sort: null, tip: 'Yahoo has no minimum for this fund; check at Schwab/Fidelity' };
+}
 function lastVal(arr) { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return arr[i]; return null; }
 function retAnn(sr, years) {
   const n = sr.t.length; if (n < 2) return null;
@@ -169,8 +219,9 @@ function retAnn(sr, years) {
 }
 function stats(it) {
   const sr = D.series[it.s]; if (!sr) return {};
-  const ttm = lastVal(sr.y), f = teyFactor(it), e = er(it);
-  return { px: lastVal(sr.c), ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
+  const ttmNet = lastVal(sr.y), ttm = yv(it, ttmNet), f = teyFactor(it), e = er(it);
+  const px0 = lastVal(sr.c), g = grade(it), m = minInv(it, px0);
+  return { grade: g.sort, gradeObj: g, dur: it.duration ?? null, min: m.sort, minObj: m, px: px0, chg: pxChg(sr, S.att.years), ttmNet, teyNet: ttmNet != null && f ? ttmNet * f : null, ttm, tey: ttm != null && f ? ttm * f : null, er: e, cost: e != null ? e * 100 : null,
     r1: retAnn(sr, 1), r5: retAnn(sr, 5), r10: retAnn(sr, 10), aum: it.aum, since: new Date(sr.t[0] * DAY).getFullYear() };
 }
 
@@ -188,13 +239,17 @@ async function load() {
     $('banner').innerHTML = `<div class="banner">Couldn't load data.json (${e.message}). Showing <b>made-up demo data</b> until you run getTaxExempt.mjs and the file is on GitHub. Check the URL under ⚙️ Settings.</div>`;
     D = demoData();
   }
+  // hide any "Tax-Advantaged" dividend/equity funds an older pipeline run picked up (not tax-exempt)
+  const notExempt = (it) => it.type !== 'BENCH' && !it.cat.startsWith('Treasury') && (/taxable|build america/i.test(it.name || '') || (/tax[\s-]?advantaged|dividend|equity|global/i.test(it.name || '') && !/muni|municipal/i.test(it.name || '')));
+  const dropped = D.items.filter(notExempt).map((x) => x.s);
+  if (dropped.length) { D.items = D.items.filter((x) => !notExempt(x)); dbg('hid non-exempt funds: ' + dropped.join(', ')); }
   IDX = Object.fromEntries(D.items.map((x) => [x.s, x]));
   $('updated').textContent = 'Data updated: ' + new Date(D.updated).toLocaleString();
   $('symList').innerHTML = D.items.map((x) => `<option value="${x.s}">${x.name || ''}</option>`).join('');
   fillSelect('fCat', [...new Set(D.items.map((x) => x.cat))].sort(), 'All categories');
   fillSelect('fState', [...new Set(D.items.map((x) => x.state).filter(Boolean))].sort(), 'All states');
   const nn = D.newThisRun || D.items.filter((x) => x.added === D.updated.slice(0, 10) && x.source !== 'seed').map((x) => x.s);
-  $('newNote').textContent = nn?.length ? `New this update: ${nn.join(', ')}` : '';
+  $('newNote').textContent = nn?.length ? `New this update (${nn.length}): ${nn.slice(0, 12).join(', ')}${nn.length > 12 ? '…' : ''}` : '';
   S.sel = S.sel.filter((s) => IDX[s]);
   renderAll();
 }
@@ -229,7 +284,18 @@ function mkChart(id, key, yTitle) {
   });
   return charts[key];
 }
+function syncScaleButtons() {
+  document.querySelectorAll('.seg.scale').forEach((g) => {
+    const key = g.dataset.chart;
+    g.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('on', (b.dataset.s === 'log') === !!S.logY[key]);
+      b.onclick = () => { S.logY[key] = b.dataset.s === 'log'; save(); renderCharts(); };
+    });
+  });
+  $('growthNote').classList.toggle('hide', S.pMode !== 'tr');
+}
 function renderCharts() {
+  syncScaleButtons();
   const tMin = Date.now() - S.range * 365.25 * DAY;
   const yc = mkChart('cYield', 'yield', S.yMode === 'tey' ? 'Tax-equivalent yield %' : 'Yield %');
   const pc = mkChart('cPrice', 'price', S.pMode === 'tr' ? 'Growth of $100' : 'Price $');
@@ -238,7 +304,7 @@ function renderCharts() {
     const col = colorOf(s), bench = it.type === 'BENCH';
     const f = S.yMode === 'tey' && !bench ? teyFactor(it) : 1;
     const yd = [];
-    sr.t.forEach((t, i) => { const ms = t * DAY; if (ms >= tMin && sr.y[i] != null && f) yd.push({ x: ms, y: sr.y[i] * f }); });
+    sr.t.forEach((t, i) => { const ms = t * DAY; if (ms >= tMin && sr.y[i] != null && f) yd.push({ x: ms, y: yv(it, sr.y[i]) * f }); });
     yc.data.datasets.push({ label: s, data: yd, borderColor: col, backgroundColor: col, borderDash: bench ? [5, 4] : [] });
     if (!bench) {
       let base = null; const pd = [];
@@ -266,19 +332,43 @@ function seg(id, key, attr, cb) {
 // ---------- table
 const COLS = [
   ['sel', '', 0], ['s', 'Ticker', 0], ['name', 'Name', 0], ['type', 'Type', 0], ['cat', 'Category', 0], ['state', 'St', 0],
-  ['px', 'Price', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1],
+  ['px', 'Price', 1], ['chg', 'Px chg %', 1], ['ttm', 'TTM yld %', 1], ['tey', 'Tax-eq yld %', 1], ['er', 'Expense %', 1], ['cost', '$/yr per $10k', 1], ['grade', 'Credit', 0], ['dur', 'Duration yrs', 1], ['min', 'Min invest', 1],
   ['r1', '1Y TR %', 1], ['r5', '5Y ann %', 1], ['r10', '10Y ann %', 1], ['aum', 'AUM $B', 1], ['since', 'Since', 1],
 ];
 const fmt = (v, d = 2) => v == null || !isFinite(v) ? '–' : v.toFixed(d);
-function renderTable() {
+function filtered() {
   const q = $('q').value.toLowerCase(), ft = $('fType').value, fc = $('fCat').value, fs = $('fState').value, so = $('fSel').checked;
+  return D.items.filter((it) => D.series[it.s] && (!ft || it.type === ft) && (!fc || it.cat === fc) && (!fs || it.state === fs) && (!so || S.sel.includes(it.s)) &&
+    (!q || it.s.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q)));
+}
+function pickAttractive() {
+  const A = S.att;
+  const cand = D.items.filter((it) => it.type !== 'BENCH' && D.series[it.s] && (A.mmf || it.type !== 'MMF') && (A.cefs || it.type !== 'CEF'))
+    .map((it) => ({ it, st: stats(it) }))
+    .filter(({ st }) => st.teyNet != null && st.chg != null && st.chg >= -Math.abs(A.maxDrop) && (!A.igOnly || st.gradeObj.ig === true));
+  cand.sort((a, b) => b.st.teyNet - a.st.teyNet);
+  const picks = cand.slice(0, A.topN).map((x) => x.it.s);
+  const bench = S.sel.filter((s) => IDX[s]?.type === 'BENCH');
+  S.sel = [...picks, ...(bench.length ? bench : IDX['^TNX'] ? ['^TNX'] : [])];
+  $('attNote').textContent = `★ ${picks.length} of ${cand.length} funds that passed the price rule (≤${A.maxDrop}% drop over ${A.years}Y${A.igOnly ? ', investment grade' : ''}), ranked by tax-equivalent yield`;
+  dbg(`most attractive: ${picks.join(', ')} (from ${cand.length} candidates)`);
+}
+function selAction(act) {
+  if (act === 'all') S.sel = [...new Set([...S.sel, ...filtered().map((x) => x.s)])];
+  if (act === 'none') S.sel = $('tab-funds').classList.contains('hide') ? [] : S.sel.filter((s) => !filtered().some((x) => x.s === s));
+  if (act === 'best') pickAttractive();
+  if (act !== 'best') $('attNote').textContent = '';
+  if (S.sel.length > 40) dbg(`${S.sel.length} lines selected — charts may be slow`);
+  save(); renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable();
+}
+document.querySelectorAll('.selbtns button').forEach((b) => b.onclick = () => selAction(b.dataset.act));
+function renderTable() {
   const shown = COLS.filter(([k]) => ['sel', 's', 'name'].includes(k) || S.cols[k]);
-  let rows = D.items.filter((it) => (!ft || it.type === ft) && (!fc || it.cat === fc) && (!fs || it.state === fs) && (!so || S.sel.includes(it.s)) &&
-    (!q || it.s.toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q))).map((it) => ({ it, st: stats(it) }));
+  let rows = filtered().map((it) => ({ it, st: stats(it) }));
   const { k, d } = S.sort;
   rows.sort((A, B) => { const a = A.st[k] ?? A.it[k], b = B.st[k] ?? B.it[k];
     if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * d; });
-  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  $('tbl').querySelector('thead').innerHTML = '<tr>' + shown.map(([k2, h, n]) => `<th data-k="${k2}" class="${n ? 'n' : ''} ${k2 === 'name' ? 'hide-sm' : ''}">${k2 === 'chg' ? `Px chg ${S.att.years}Y %` : k2 === 'ttm' && S.yBasis === 'gross' ? 'TTM yld % (before fees)' : h}${S.sort.k === k2 ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
   $('tbl').querySelector('tbody').innerHTML = rows.map(({ it, st }) => '<tr>' + shown.map(([k2]) => {
     switch (k2) {
       case 'sel': return `<td><input type="checkbox" data-sel="${it.s}" ${S.sel.includes(it.s) ? 'checked' : ''}></td>`;
@@ -286,11 +376,14 @@ function renderTable() {
       case 'name': return `<td class="hide-sm" title="${it.family || ''} ${it.yahooCategory || ''}">${(it.name || '').slice(0, 48)}</td>`;
       case 'type': case 'cat': case 'state': return `<td>${it[k2] || ''}</td>`;
       case 'er': return it.type === 'BENCH' ? '<td></td>' : `<td class="n"><input class="er ${S.erOv[it.s] != null ? 'ov' : ''}" data-er="${it.s}" value="${st.er != null ? st.er.toFixed(3) : ''}" title="${S.erOv[it.s] != null ? 'your override' : (it.erSource || 'not available') + (it.erDate ? ' ' + it.erDate : '')}"></td>`;
+      case 'grade': return `<td title="${st.gradeObj.tip || ''}" class="${st.gradeObj.ig === false ? 'neg' : ''}">${st.gradeObj.label}</td>`;
+      case 'dur': return `<td class="n">${st.dur != null ? st.dur.toFixed(1) : '–'}</td>`;
+      case 'min': return `<td class="n" title="${st.minObj.tip || ''}">${st.minObj.label}</td>`;
       case 'cost': return `<td class="n">${st.cost != null ? '$' + st.cost.toFixed(0) : '–'}</td>`;
       case 'aum': return `<td class="n">${st.aum ? (st.aum / 1e9).toFixed(1) : '–'}</td>`;
       case 'since': return `<td class="n">${st.since || ''}</td>`;
       case 'px': return `<td class="n">${fmt(st.px)}</td>`;
-      default: { const v = st[k2]; const c = /^r/.test(k2) && v != null ? (v >= 0 ? 'pos' : 'neg') : ''; return `<td class="n ${c}">${fmt(v)}</td>`; }
+      default: { const v = st[k2]; const c = /^(r\d|chg)/.test(k2) && v != null ? (v >= 0 ? 'pos' : 'neg') : ''; return `<td class="n ${c}">${fmt(v)}</td>`; }
     }
   }).join('') + '</tr>').join('') || `<tr><td colspan="${shown.length}" class="muted">No matches</td></tr>`;
   $('tbl').querySelectorAll('th[data-k]').forEach((th) => th.onclick = () => { const k3 = th.dataset.k; if (k3 === 'sel') return;
@@ -310,12 +403,17 @@ function initSettings() {
   ['sFed', 'sState', 'sHome', 'sNiit'].forEach((id) => $(id).onchange = upd);
   $('sUrl').onchange = () => { upd(); load(); };
   $('reload').onclick = load;
+  $('aYears').value = S.att.years; $('aDrop').value = S.att.maxDrop; $('aTop').value = S.att.topN; $('aMmf').checked = S.att.mmf; $('aCef').checked = S.att.cefs; $('aIg').checked = S.att.igOnly;
+  ['aYears', 'aDrop', 'aTop', 'aMmf', 'aCef', 'aIg'].forEach((id) => $(id).onchange = () => {
+    S.att = { years: Math.max(1, +$('aYears').value || 3), maxDrop: Math.abs(+$('aDrop').value || 0), topN: Math.max(1, +$('aTop').value || 8), mmf: $('aMmf').checked, cefs: $('aCef').checked, igOnly: $('aIg').checked };
+    save(); renderAll(); });
   $('clearOv').onclick = () => { S.erOv = {}; save(); renderAll(); dbg('expense overrides cleared'); };
   $('colToggles').innerHTML = COLS.filter(([k]) => k in DEF.cols).map(([k, h]) => `<label class="chip"><input type="checkbox" data-col="${k}" ${S.cols[k] ? 'checked' : ''}>${h}</label>`).join('');
   $('colToggles').querySelectorAll('[data-col]').forEach((c) => c.onchange = () => { S.cols[c.dataset.col] = c.checked ? 1 : 0; save(); renderTable(); });
 }
 function renderAll() {
   seg('range', 'range', 'y', renderCharts); seg('yMode', 'yMode', 'm', renderCharts); seg('pMode', 'pMode', 'm', renderCharts);
+  seg('yBasis', 'yBasis', 'm', () => { renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable(); });
   renderCharts(); if (!$('tab-funds').classList.contains('hide')) renderTable();
 }
 
