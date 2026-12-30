@@ -710,6 +710,7 @@ function rStocks() {
 const OPEN = new Set(); // stocks whose transactions are expanded
 const units = q => Math.abs(q) < 1e-4 ? "0 shares" : q.toLocaleString("en-US", { maximumFractionDigits: 4 }) + (q === 1 ? " share" : " shares");
 const net = r => r.div + r.fee, realized = r => r.gain - net(r) - r.unr;
+const impact = v => { const t = Math.round(v * 1000) / 1000; return `<td class="${cls(t)}">${t > 0 ? "+" : ""}${pct(t || 0)}</td>`; };
 function stockTable() {
   const P = cur(), money = v => `<td class="${cls(Math.round(v))}">${sgn(v)}</td>`, held = (v, q) => `<td>${usd(v)}<div class="soft">${units(q)}</div></td>`;
   const list = s => {
@@ -718,8 +719,8 @@ function stockTable() {
   };
   const since = `since ${new Date((P.a + 1) * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })},<br>or purchase if later`;
   $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain on shares sold<div class="soft">${since}</div></th><th>Gain on shares still held<div class="soft">${since}</div></th><th>Dividends, net</th><th>Total gain</th><th>Return (%)</th><th>Impact on portfolio<br>return (%)</th></tr></thead><tbody>`
-    + P.rows.map(r => { const o = OPEN.has(r.s); return `<tr><td><button class="exp" data-stock="${esc(r.s)}" aria-expanded="${o}">${o ? "▾" : "▸"} ${esc(r.s)}${r.est ? "*" : ""}</button></td>${held(r.v0, r.q0)}${held(r.v1, r.q1)}${money(realized(r))}${money(r.unr)}${money(net(r))}${money(r.gain)}<td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>${o ? list(r.s) : ""}`; }).join("")
-    + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td>${money(sum(P.rows, realized))}${money(sum(P.rows, r => r.unr))}${money(sum(P.rows, net))}${money(P.stockGain)}<td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
+    + P.rows.map(r => { const o = OPEN.has(r.s); return `<tr><td><button class="exp" data-stock="${esc(r.s)}" aria-expanded="${o}">${o ? "▾" : "▸"} ${esc(r.s)}${r.est ? "*" : ""}</button></td>${held(r.v0, r.q0)}${held(r.v1, r.q1)}${money(realized(r))}${money(r.unr)}${money(net(r))}${money(r.gain)}<td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td>${impact(r.pts)}</tr>${o ? list(r.s) : ""}`; }).join("")
+    + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td>${money(sum(P.rows, realized))}${money(sum(P.rows, r => r.unr))}${money(sum(P.rows, net))}${money(P.stockGain)}<td>${pct(P.ret)}</td>${impact(sum(P.rows, r => r.pts))}</tr></tbody></table>`;
 }
 $("stTable").onclick = e => { // expand or collapse one stock, keeping the page where it is
   const b = e.target.closest("[data-stock]"); if (!b) return;
