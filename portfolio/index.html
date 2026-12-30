@@ -1,1 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schwab Returns</title>
+<!--
+  Schwab Returns: single-file app.
+  Load Schwab CSV exports (Transactions + Positions). Data is saved to Firestore under users/{your uid}/...
+  No personal data is stored in this file, so it is safe to host on GitHub Pages.
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202b;--soft:#5b6875;--line:#dbe1e7;--accent:#1f5f99;--gain:#157a6e;--loss:#b4482a;--neutral:#74818e;--warn:#fff4d6;--warnink:#6b4e00}
+@media (prefers-color-scheme:dark){:root{--bg:#11171d;--card:#1a222b;--ink:#e8edf2;--soft:#9aa8b5;--line:#2c3742;--accent:#6fb0ea;--gain:#4fc3b0;--loss:#ee8a68;--neutral:#8b98a5;--warn:#3a2f10;--warnink:#f3d98b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:19px;margin:0 auto 0 0}
+h2{font-size:16px;margin:0 0 4px}
+main{max-width:1200px;margin:auto;padding:16px}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 11px;min-height:36px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.on,button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+.tabs{max-width:1200px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto}
+.tabs button{white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .card{margin:0}
+.grid{margin-bottom:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:12px}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.soft,.kpi span{color:var(--soft);font-size:13px}
+.cv{position:relative;height:320px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--soft);font-weight:600;font-size:13px}
+th:first-child,td:first-child,.l{text-align:left}
+td.wrap{white-space:normal;min-width:180px}
+tr.tot td{font-weight:700}
+.g{color:var(--gain)}.r{color:var(--loss)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;margin-bottom:14px;background:var(--card)}
+.drop.over{border-color:var(--accent)}
+.note{background:var(--warn);color:var(--warnink);border-radius:8px;padding:10px 13px;margin-bottom:12px}
+.note:empty,.hide{display:none!important}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
+#chip{font-size:13px;color:var(--soft)}
+td input{width:105px;text-align:right;padding:4px 7px;min-height:32px}
+td input.est{border-color:var(--loss)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Schwab Returns</h1>
+    <span id="chip" role="status">Connecting…</span>
+    <select id="acct" aria-label="Account" class="hide"></select>
+    <button id="auth" disabled>Sign in with Google</button>
+    <button id="gear" data-tab="settings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview">Overview</button>
+    <button data-tab="stocks">By stock</button>
+    <button data-tab="cash">Cash &amp; interest</button>
+    <button data-tab="tx">Transactions</button>
+    <button data-tab="prices">Prices</button>
+  </nav>
+</header>
+<main>
+  <div class="drop" id="drop">
+    <button class="pri" id="pick">Load Schwab files</button>
+    <input type="file" id="file" accept=".csv,.json,.xml,text/csv,application/json,text/xml,application/xml" multiple class="hide">
+    <div class="soft" style="margin-top:6px">Transactions (CSV, JSON or XML) and Positions (CSV), one or many at once. You can also drop them here. Repeated rows are skipped, even across formats.</div>
+    <div id="result" role="status" style="margin-top:6px"></div>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="seg" id="years" aria-label="Period"></div>
 
+  <section id="t-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2 id="wfTitle">Change in balance</h2><div class="cv"><canvas id="cWf"></canvas></div></div>
+    <div class="grid">
+      <div class="card"><h2>Return by year</h2><div class="soft">Weighted by how much was invested and for how long</div><div class="cv"><canvas id="cRet"></canvas></div></div>
+      <div class="card"><h2>Balance over time</h2><div class="soft" id="balNote"></div><div class="cv"><canvas id="cBal"></canvas></div></div>
+    </div>
+    <div class="card"><h2>Year-by-year breakdown</h2><div class="scroll" id="yrTable"></div></div>
+  </section>
+
+  <section id="t-stocks" class="hide">
+    <div class="card">
+      <h2 id="stTitle">Return split by stock</h2>
+      <div class="seg" id="metric" style="margin:8px 0">
+        <button data-m="pts">Points of total return</button><button data-m="gain">Gain ($)</button><button data-m="ret">Own return (%)</button>
+      </div>
+      <div class="cv" id="stBox"><canvas id="cSt"></canvas></div>
+    </div>
+    <div class="card"><div class="scroll" id="stTable"></div>
+      <p class="soft">“Points” add up to the total return. † means the stock was held for only part of the period, so its return is the actual gain while held, not a yearly rate. * means a price was estimated.</p></div>
+  </section>
+
+  <section id="t-cash" class="hide">
+    <div class="card"><h2>Cash balance</h2><div class="cv"><canvas id="cCash"></canvas></div></div>
+    <div class="card"><h2>Interest rate earned on cash</h2><div class="soft">Annualized, for each interest payment, based on the average daily cash since the previous payment</div><div class="cv"><canvas id="cInt"></canvas></div></div>
+    <div class="card"><div class="scroll" id="intTable"></div></div>
+  </section>
+
+  <section id="t-tx" class="hide">
+    <div class="card">
+      <div class="seg" style="margin-bottom:8px"><input id="q" placeholder="Search action, symbol, description" aria-label="Search transactions" style="flex:1;min-width:200px">
+      <select id="qc" aria-label="Category"></select></div>
+      <div class="soft" id="txCount"></div>
+      <div class="scroll" id="txTable"></div>
+      <button id="more" class="hide" style="margin-top:10px">Show 200 more</button>
+      <p class="soft">If a row is in the wrong category, change it here. It saves automatically.</p>
+    </div>
+  </section>
+
+  <section id="t-prices" class="hide">
+    <div class="card">
+      <h2>Prices at period boundaries</h2>
+      <p class="soft">Schwab’s transaction file has no year-end or month-end prices. The page works out which ones it needs and saves the list to Firebase. Run <code>node getSchwabPrices.js</code> on your PC to look them up, and this page updates by itself. You can also type a price here, as it traded that day (not adjusted for later splits). Outlined cells are missing.</p>
+      <div id="pStat" role="status" style="margin-bottom:10px"></div>
+      <button id="retryP" class="hide" style="margin-bottom:10px">Ask again for prices that were not found</button>
+      <div class="scroll" id="pTable"></div>
+      <p class="soft">You can also load a CSV with the columns <code>symbol,date,price</code> using the button at the top.</p>
+    </div>
+  </section>
+
+  <section id="t-settings" class="hide">
+    <div class="card"><h2>Price lookup</h2>
+      <p class="soft">Results normally stop at the last date with real prices. Turn this on to run to the latest date anyway, using the nearest known price where one is missing.</p>
+      <label><input type="checkbox" id="useEst" style="min-height:0;vertical-align:middle"> Estimate missing prices</label></div>
+    <div class="card"><h2>Firestore rules</h2>
+      <p class="soft">Add this block inside your existing rules. Check that no broader rule also allows other users to read <code>users/…</code>, since any matching rule grants access.</p>
+      <pre id="rules">match /users/{uid}/{document=**} {
+  allow read, write: if request.auth != null
+    &amp;&amp; request.auth.token.firebase.sign_in_provider == 'google.com'
+    &amp;&amp; request.auth.uid == uid;
+}</pre><button id="copyRules">Copy rules</button></div>
+    <div class="card"><h2>Data</h2>
+      <div class="seg"><button id="exp">Download backup (JSON)</button><button id="wipe">Delete this account’s data</button></div></div>
+    <div class="card"><h2>Debug</h2><pre id="log"></pre></div>
+  </section>
+</main>
+
+<script type="module">
+/* ---------- config ---------- */
+const FB = {
+  apiKey: "AIzaSyA9k81iD2mzPuLKBl76d6sdcLWvguDBzcs",
+  authDomain: "kids-15b5a.firebaseapp.com",
+  projectId: "kids-15b5a",
+  storageBucket: "kids-15b5a.firebasestorage.app",
+  messagingSenderId: "350263998718",
+  appId: "1:350263998718:web:8c1d356caa2df0da99cdaf"
+};
+const FBV = "https://www.gstatic.com/firebasejs/10.12.2/";
+const COL = { tx: "schwab_tx", snap: "schwab_positions", price: "schwab_prices", set: "schwab_settings", req: "schwab_price_requests" };
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dn = iso => Math.round(Date.parse(iso + "T00:00:00Z") / 864e5);
+const iso = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const usd = (v, d = 0) => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sgn = (v, d = 0) => (v > 0 ? "+" : "") + usd(v, d);
+const pct = (v, d = 1) => v == null || !isFinite(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+const cls = v => v > 0 ? "g" : v < 0 ? "r" : "";
+const short = v => { const a = Math.abs(v), s = v < 0 ? "−$" : "$"; return a >= 1e6 ? s + (a / 1e6).toFixed(2) + "M" : a >= 1e3 ? s + (a / 1e3).toFixed(0) + "k" : s + a.toFixed(0); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function log(...a) {
+  const line = new Date().toLocaleTimeString() + "  " + a.map(x => x instanceof Error ? (x.code || x.name) + ": " + x.message : typeof x === "string" ? x : JSON.stringify(x)).join(" ");
+  $("log").textContent = (line + "\n" + $("log").textContent).slice(0, 20000);
+  console.log(...a);
+}
+addEventListener("error", e => log("Page error:", e.message));
+addEventListener("unhandledrejection", e => log("Page error:", String(e.reason?.message || e.reason)));
+
+/* ---------- state ---------- */
+const S = { tx: new Map(), snaps: new Map(), prices: new Map(), reqs: new Map(), set: { acct: "", year: "all", metric: "pts", est: false } };
+let tab = "overview", R = null, txShown = 200, qSync = 0;
+const pid = sym => encodeURIComponent(sym).replace(/\./g, "%2E"); // Firestore id for a symbol
+
+/* ---------- CSV ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f.trim()); f = ""; }
+    else if (c === "\n") { row.push(f.trim()); rows.push(row); row = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f.trim()); rows.push(row); }
+  return rows;
+}
+function num(s) {
+  if (s == null) return null;
+  s = String(s).replace(/[$,\s]/g, "").replace(/−/g, "-");
+  if (!s || /^(--|n\/a)$/i.test(s)) return null;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  const v = parseFloat(s);
+  return isNaN(v) ? null : neg ? -v : v;
+}
+const us2iso = s => { const i = /^\s*(\d{4}-\d{2}-\d{2})/.exec(s); if (i) return i[1]; const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null; };
+function hash(str) { // cyrb53
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function findAcct(title, name) {
+  for (const s of [title, name]) { const m = /(?:\.{3}|…|X{2,}-?)(\d{3,4})(?!\d)/i.exec(s || ""); if (m) return m[1].slice(-3); }
+  const known = [...new Set([...S.tx.values()].map(t => t.acct).concat([...S.snaps.keys()]))];
+  const a = prompt(`Which account is “${name}”? Enter the last 3 digits.`, known[0] || "");
+  return a && a.trim() ? a.trim().slice(-3) : null;
+}
+
+async function loadFiles(files) {
+  const msgs = [];
+  for (const file of files) {
+    try { msgs.push(`<b>${esc(file.name)}</b>: ` + await loadOne(file)); }
+    catch (e) { log("Could not load " + file.name, e); msgs.push(`<b>${esc(file.name)}</b>: ${esc(e.message)}`); }
+  }
+  $("result").innerHTML = msgs.join("<br>");
+  refresh();
+}
+/* JSON and XML exports are turned into the same rows as the CSV, so duplicates match across formats */
+const nk = k => k.toLowerCase().replace(/[^a-z]/g, "");
+const isRec = o => ("date" in o || "transactiondate" in o || "tradedate" in o) && "action" in o;
+function recRows(recs, title, name) {
+  if (!recs.length) throw new Error("no transactions were found. This reader looks for records with a Date and an Action field");
+  const pick = (o, re) => { const k = Object.keys(o).find(k => re.test(k)); return k ? String(o[k] ?? "") : ""; };
+  const F = [["date", /^date$|^transactiondate$|^tradedate$/], ["action", /^action$/], ["symbol", /^symbol$/], ["description", /^description$/], ["quantity", /^(quantity|qty)/], ["price", /^price/], ["fees", /^fee/], ["amount", /^amount/]];
+  log(name + " fields: " + Object.keys(recs[0]).join(", "));
+  return [[title], F.map(f => f[0]), ...recs.map(r => F.map(f => pick(r, f[1]).trim()))];
+}
+function jsonRows(text, name) {
+  const recs = [], title = [];
+  (function walk(v) {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== "object") return;
+    const o = {}; for (const k in v) o[nk(k)] = v[k];
+    if (isRec(o)) return recs.push(o);
+    for (const k in v) if (typeof v[k] === "string") title.push(v[k]); else walk(v[k]);
+  })(JSON.parse(text));
+  return recRows(recs, title.join(" "), name);
+}
+function xmlRows(text, name) {
+  const d = new DOMParser().parseFromString(text, "application/xml");
+  if (d.querySelector("parsererror")) throw new Error("this XML file could not be read");
+  const recs = [], title = [];
+  for (const el of d.querySelectorAll("*")) {
+    const o = {};
+    for (const a of el.attributes) o[nk(a.localName)] = a.value;
+    for (const c of el.children) if (!c.children.length) o[nk(c.localName)] = c.textContent;
+    if (isRec(o)) recs.push(o); else title.push(...Object.values(o));
+  }
+  return recRows(recs, title.join(" "), name);
+}
+async function loadOne(file) {
+  const text = (await file.text()).replace(/^\uFEFF/, ""), ch = text.trimStart()[0];
+  if (ch === "{" || ch === "[") return importTx(jsonRows(text, file.name), 1, file);
+  if (ch === "<") return importTx(xmlRows(text, file.name), 1, file);
+  const rows = parseCSV(text);
+  const low = r => r.map(c => c.toLowerCase());
+  let h = rows.findIndex(r => { const l = low(r); return l.includes("date") && l.includes("action") && l.includes("amount"); });
+  if (h >= 0) return importTx(rows, h, file);
+  h = rows.findIndex(r => { const l = low(r); return l.includes("symbol") && l.some(c => /^(mkt val|market value)/.test(c)); });
+  if (h >= 0) return importPos(rows, h, file);
+  h = rows.findIndex(r => { const l = low(r); return l.includes("symbol") && l.includes("date") && l.includes("price"); });
+  if (h >= 0) return importPrices(rows, h);
+  throw new Error("this is not a Schwab transactions, positions or price CSV. Its first line is: " + (rows[0] || []).join(", ").slice(0, 120));
+}
+async function importTx(rows, h, file) {
+  const head = rows[h].map(c => c.toLowerCase());
+  const ix = n => head.findIndex(c => c.startsWith(n));
+  const I = { date: ix("date"), action: ix("action"), sym: ix("symbol"), desc: ix("description"), qty: ix("quantity"), price: ix("price"), fees: ix("fees"), amt: ix("amount") };
+  const acct = findAcct(rows.slice(0, h).flat().join(" "), file.name);
+  if (!acct) throw new Error("no account was given, so nothing was loaded");
+  const seen = new Map(), add = []; let total = 0, dup = 0;
+  for (const r of rows.slice(h + 1)) {
+    // "12/16/2020 as of 12/15/2020": the second date is when it took effect
+    const raw = r[I.date] || "", parts = raw.split(/ as of /i), date = us2iso(parts[1] || parts[0]);
+    if (!date || !r[I.action]) continue;
+    total++;
+    const t = { acct, date, action: r[I.action], symbol: (r[I.sym] || "").toUpperCase(), desc: r[I.desc] || "", qty: num(r[I.qty]), price: num(r[I.price]), fees: num(r[I.fees]), amount: num(r[I.amt]) };
+    // Schwab gives no transaction ID. The key is the row's own content plus a counter, so two
+    // genuine identical rows on one day are both kept, while the same row in a later file is skipped.
+    const key = [acct, date, t.action.toLowerCase(), t.symbol, t.qty ?? "", t.price ?? "", t.amount ?? ""].join("|");
+    const n = seen.get(key) || 0; seen.set(key, n + 1);
+    t.id = "t" + hash(key) + "_" + n;
+    if (S.tx.has(t.id)) dup++; else { S.tx.set(t.id, t); add.push(t); }
+  }
+  if (!total) throw new Error("no transactions were found in this file");
+  S.set.acct = acct; saveSet();
+  await save("tx", add);
+  log(`Transactions ${file.name}: ${total} rows, ${add.length} new, ${dup} duplicates`);
+  return `${add.length} new transactions added, ${dup} already saved (account …${esc(acct)}).`;
+}
+async function importPos(rows, h, file) {
+  const title = rows.slice(0, h).flat().join(" ");
+  const head = rows[h].map(c => c.toLowerCase());
+  const ix = re => head.findIndex(c => re.test(c));
+  const I = { sym: ix(/^symbol/), qty: ix(/^(qty|quantity)/), price: ix(/^price$/), mv: ix(/^(mkt val|market value)/) };
+  const acct = findAcct(title, file.name);
+  if (!acct) throw new Error("no account was given, so nothing was loaded");
+  let m = /(\d{4})[\/-](\d{2})[\/-](\d{2})/.exec(title);
+  const lm = new Date(file.lastModified || Date.now());
+  const date = m ? `${m[1]}-${m[2]}-${m[3]}` : us2iso(title) || `${lm.getFullYear()}-${String(lm.getMonth() + 1).padStart(2, "0")}-${String(lm.getDate()).padStart(2, "0")}`;
+  const snap = { id: acct, acct, date, cash: 0, pos: [] };
+  for (const r of rows.slice(h + 1)) {
+    const s = r[I.sym] || "";
+    if (/^(account total|positions total|total)/i.test(s)) break;
+    if (/^cash/i.test(s)) { snap.cash += num(r[I.mv]) || 0; continue; }
+    const qty = num(r[I.qty]);
+    if (!s || !qty) continue;
+    snap.pos.push({ symbol: s.toUpperCase(), qty, price: num(r[I.price]) ?? (num(r[I.mv]) || 0) / qty });
+  }
+  if (!snap.pos.length && !snap.cash) throw new Error("no positions were found in this file");
+  const old = S.snaps.get(acct);
+  const touched = snap.pos.map(p => setPrice(p.symbol, date, p.price));
+  await save("price", touched);
+  if (old && old.date > date) return `prices saved, but newer positions (${old.date}) are already in use.`;
+  S.snaps.set(acct, snap); S.set.acct = acct; saveSet();
+  await save("snap", [snap]);
+  return `${snap.pos.length} positions and ${usd(snap.cash)} cash as of ${date} (account …${esc(acct)}).`;
+}
+async function importPrices(rows, h) {
+  const l = rows[h].map(c => c.toLowerCase()), a = l.indexOf("symbol"), b = l.indexOf("date"), c = l.indexOf("price");
+  const touched = new Set(); let n = 0;
+  for (const r of rows.slice(h + 1)) {
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(r[b] || "") ? r[b] : us2iso(r[b] || ""), p = num(r[c]);
+    if (r[a] && d && p > 0) { touched.add(setPrice(r[a].toUpperCase(), d, p)); n++; }
+  }
+  await save("price", [...touched]);
+  return `${n} prices loaded.`;
+}
+function setPrice(sym, date, p) {
+  let o = S.prices.get(sym);
+  if (!o) S.prices.set(sym, o = { id: pid(sym), symbol: sym, p: {} });
+  (o.p ||= {})[date] = p ?? null; // null means "removed", so a merged save clears it too
+  return o;
+}
+
+/* ---------- categories ---------- */
+const CATS = { buy: "Buy", sell: "Sell", div: "Dividend", fee: "Tax / fee", int: "Interest", xfer: "Transfer", split: "Split", shares: "Shares moved in/out", corp: "Merger / other share change", skip: "Internal (ignored)" };
+/* Rows from before the move from TD Ameritrade (descriptions starting "TDA TRAN") need care:
+   - MMDA10 is the cash sweep. "CASH ALTERNATIVES PURCHASE/REDEMPTION" rows only move cash between two
+     pockets of the same account, so they are ignored. Its interest is given as a quantity, not an amount.
+   - Dividends and foreign tax have no symbol; the ticker is in the description, e.g. "(ASML)".
+   - On the move date every holding goes out ("Journaled Shares") and comes back ("Internal Transfer"). */
+function view(t) {
+  let symbol = t.symbol, amt = t.amount || 0, qty = t.qty || 0;
+  if (/^MMDA\d*$/.test(symbol)) { symbol = ""; amt = amt || qty; qty = 0; }
+  else if (!symbol && /^TDA TRAN/i.test(t.desc)) { const m = /\(([A-Z]{1,5}(?:[.\/][A-Z])?)\)\s*$/.exec(t.desc); if (m) symbol = m[1]; }
+  return { symbol, amt, qty };
+}
+const SWEEP = /CASH ALTERNATIVES (PURCHASE|REDEMPTION)/i;
+const NET = new Set(); // ids of move-out / move-in rows that cancel each other
+function netPairs() {
+  NET.clear(); const g = new Map();
+  for (const t of S.tx.values()) {
+    if (!/^(journaled shares|internal transfer)$/i.test(t.action) || SWEEP.test(t.desc) || /^MMDA/.test(t.symbol)) continue;
+    const k = [t.acct, t.date, t.symbol].join("|"); if (!g.has(k)) g.set(k, []); g.get(k).push(t);
+  }
+  for (const L of g.values()) if (new Set(L.map(t => t.action.toLowerCase())).size === 2 && Math.abs(sum(L, t => t.qty || 0)) < 1e-6 && Math.abs(sum(L, t => t.amount || 0)) < 0.005) for (const t of L) NET.add(t.id);
+}
+// The move rows list every holding and the cash on that day, which is enough to rebuild the account without a Positions file
+function anchorFromMove(acct, T) {
+  const M = T.filter(t => NET.has(t.id) && /internal transfer/i.test(t.action)); if (!M.some(t => t.qty)) return null;
+  const D = M[0].n, q = new Map(); for (const t of M) if (t.symbol) q.set(t.symbol, (q.get(t.symbol) || 0) + t.qty);
+  for (const t of T) if (t.n > D && t.dq) q.set(t.symbol, (q.get(t.symbol) || 0) + t.dq);
+  return { acct, date: iso(T[T.length - 1].n), cash: sum(M, t => t.amount || 0) + sum(T.filter(t => t.n > D), t => t.amt), pos: [...q].filter(([, v]) => Math.abs(v) > 1e-4).map(([symbol, qty]) => ({ symbol, qty, price: null })), derived: iso(D) };
+}
+function cat(t) {
+  if (t.ovr) return t.ovr;
+  const a = t.action.toLowerCase(), v = view(t), s = !!v.symbol;
+  if (NET.has(t.id) || SWEEP.test(t.desc)) return "skip";
+  if (/^MMDA/.test(t.symbol)) return "int";
+  if (/split/.test(a)) return "split";
+  if (/bond interest/.test(a)) return s ? "div" : "int";
+  if (/interest/.test(a)) return "int";
+  if (/^(buy|bought)|reinvest shares/.test(a)) return "buy";
+  if (/^(sell|sold)/.test(a)) return "sell";
+  if (/div|cap gain|capital gain|cash in lieu|return of capital/.test(a)) return "div";
+  if (/merger|spin|name change|exchange|exercise|expired|assigned|reorg/.test(a)) return "corp";
+  if (/\btax|\bfee|\badr\b|\bnra\b|withh/.test(a)) return "fee";
+  if (s && v.qty && !v.amt) return "shares";
+  if (s) return "corp";
+  return "xfer";
+}
+function certain(t) { return t.ovr || cat(t) !== "xfer" || /moneylink|transfer|journal|wire|fund|deposit|withdraw|check|ach|visa|atm|bill/i.test(t.action); }
+function dq(t, c) { const q = t.qty || 0; return c === "buy" ? Math.abs(q) : c === "sell" ? -Math.abs(q) : c === "split" || c === "shares" || c === "corp" ? q : 0; }
+const mult = sym => /\d{2}\/\d{2}\/\d{4}.*[CP]$/.test(sym) ? 100 : 1; // option contracts
+
+/* ---------- maths ---------- */
+// Money-weighted return over [a,b]. Flows are seen from the investor: money put in is negative.
+function mwr(fl, a, b) {
+  const n = b - a, inn = -sum(fl.filter(f => f.c < 0), f => f.c), gain = sum(fl, f => f.c);
+  if (!inn) return null;
+  if (n <= 0) return gain / inn;
+  const F = x => sum(fl, f => f.c * Math.pow(x, (b - f.n) / n));
+  let best = null, px = Math.exp(-7), pv = F(px);
+  for (let i = 1; i <= 560; i++) {
+    const x = Math.exp(-7 + i * 0.025), v = F(x);
+    if ((pv <= 0) !== (v <= 0)) {
+      let lo = px, hi = x; const neg = pv <= 0;
+      for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if ((F(mid) <= 0) === neg) lo = mid; else hi = mid; }
+      if (best == null || Math.abs(Math.log(lo)) < Math.abs(Math.log(best))) best = lo;
+    }
+    px = x; pv = v;
+  }
+  if (best != null) return best - 1;
+  const av = avgCap(fl, a, b); return av > 0 ? gain / av : gain / inn;
+}
+const avgCap = (fl, a, b) => -sum(fl.filter(f => f.n < b), f => f.c * (b - f.n) / (b - a));
+
+function analyze(acct) {
+  let T = [...S.tx.values()].filter(t => t.acct === acct).map(t => { const v = view(t), c = cat(t), o = { ...t, n: dn(t.date), c, symbol: v.symbol, qty: v.qty, amt: c === "skip" ? 0 : v.amt }; o.dq = dq(o, c); return o; }).sort((x, y) => x.n - y.n);
+  if (!T.length) return null;
+  const snap = S.snaps.get(acct) || anchorFromMove(acct, T), last = snap ? dn(snap.date) : T[T.length - 1].n;
+  let first = T[0].n - 1; // a history that starts in the last week of a year begins at that year end instead
+  { const ye = dn(iso(first).slice(0, 4) + "-12-31"); if (ye - first <= 7 && ye < last) first = ye; }
+  const newer = T.filter(t => t.n > last).length; T = T.filter(t => t.n <= last);
+  if (last <= first) return { err: `The Positions file (${snap.date}) is older than your transactions. Load a newer one.` };
+  const syms = [...new Set([...T.filter(t => t.symbol && t.c !== "int").map(t => t.symbol), ...(snap ? snap.pos.map(p => p.symbol) : [])])];
+  const sp = new Map(snap ? snap.pos.map(p => [p.symbol, p]) : []);
+  const bySym = new Map(syms.map(s => [s, T.filter(t => t.symbol === s && t.c !== "int")]));
+  const qtyAt = (s, n) => { const L = bySym.get(s); const q = snap ? (sp.get(s)?.qty || 0) - sum(L.filter(t => t.n > n), t => t.dq) : sum(L.filter(t => t.n <= n), t => t.dq); return Math.abs(q) < 1e-4 ? 0 : q; };
+  // price for that exact date; otherwise the nearest known price, marked as estimated
+  const priceAt = (s, n) => {
+    if (snap && n === last && sp.get(s)?.price != null) return { p: sp.get(s).price };
+    const o = S.prices.get(s)?.p || {}, v = o[iso(n)];
+    if (v != null) return { p: v };
+    let best = null;
+    const tryIt = (m, p) => { if (p > 0 && (!best || Math.abs(m - n) < best.g)) best = { p, g: Math.abs(m - n), est: true }; };
+    for (const d in o) tryIt(dn(d), o[d]);
+    if (sp.has(s)) tryIt(last, sp.get(s).price);
+    for (const t of bySym.get(s)) if (t.c === "buy" || t.c === "sell") tryIt(t.n, t.price || 0);
+    return best || { p: 0, est: true, none: true };
+  };
+  // daily cash
+  const flow = new Map(); for (const t of T) flow.set(t.n, (flow.get(t.n) || 0) + t.amt);
+  const cash = new Map(); let c = snap ? snap.cash - sum(T.filter(t => t.n > first), t => t.amt) : sum(T.filter(t => t.n <= first), t => t.amt);
+  for (let n = first; n <= last; n++) { if (n > first) c += flow.get(n) || 0; cash.set(n, c); }
+  const avgCash = (a, b) => { let s = 0; for (let n = a; n < b; n++) s += cash.get(n); return s / (b - a); };
+  const val = (s, n) => { const q = qtyAt(s, n); if (!q) return { v: 0, q: 0 }; const p = priceAt(s, n); return { v: q * p.p * mult(s), q, est: p.est, none: p.none }; };
+  const kindVal = t => t.dq * (t.price || priceAt(t.symbol, t.n).p) * mult(t.symbol);
+  const flowsOf = (s, a, b) => bySym.get(s).filter(t => t.n > a && t.n <= b).map(t => ({ n: t.n, c: t.c === "shares" ? -kindVal(t) + t.amt : t.amt, k: t.c })).filter(f => f.c);
+
+  function period(a, b, label) {
+    const P = { a, b, label, days: b - a, est: [] }, inP = T.filter(t => t.n > a && t.n <= b);
+    P.rows = []; let all = [], v0 = 0, v1 = 0;
+    for (const s of syms) {
+      const x = val(s, a), y = val(s, b), fl = flowsOf(s, a, b);
+      if (!x.q && !y.q && !fl.length) continue;
+      if (x.est) P.est.push(s + " " + iso(a)); if (y.est) P.est.push(s + " " + iso(b));
+      const L = []; if (x.v) L.push({ n: a, c: -x.v }); L.push(...fl); if (y.v) L.push({ n: b, c: y.v });
+      const full = !!x.v && !!y.v, tr = L.filter(f => f.k !== "div" && f.k !== "fee");
+      const d0 = x.v ? a : tr.length ? tr[0].n : a, d1 = y.v ? b : tr.length ? tr[tr.length - 1].n : b;
+      P.rows.push({ s, v0: x.v, v1: y.v, gain: sum(L, f => f.c), div: sum(fl.filter(f => f.k === "div"), f => f.c), fee: sum(fl.filter(f => f.k === "fee"), f => f.c), full, est: !!(x.est || y.est), ret: mwr(L.map(f => ({ n: Math.min(Math.max(f.n, d0), d1), c: f.c })), d0, d1) });
+      all.push(...L); v0 += x.v; v1 += y.v;
+    }
+    const acctFee = inP.filter(t => t.c === "fee" && !t.symbol);
+    P.start = v0 + cash.get(a); P.end = v1 + cash.get(b);
+    const ext = inP.filter(t => t.c === "xfer").map(t => ({ n: t.n, c: t.amt })).concat(inP.filter(t => t.c === "shares").map(t => ({ n: t.n, c: kindVal(t) })));
+    P.tin = sum(ext.filter(f => f.c > 0), f => f.c); P.tout = sum(ext.filter(f => f.c < 0), f => f.c);
+    P.int = sum(inP.filter(t => t.c === "int"), t => t.amt);
+    P.stockGain = sum(P.rows, r => r.gain); P.div = sum(P.rows, r => r.div);
+    P.fee = sum(P.rows, r => r.fee) + sum(acctFee, t => t.amt);
+    P.price = P.stockGain - P.div - sum(P.rows, r => r.fee);
+    // non-symbol amounts that are neither transfer, interest nor fee would show up here
+    P.gap = P.end - P.start - P.tin - P.tout - P.int - P.price - P.div - P.fee;
+    P.inv = avgCap(all, a, b); P.ret = mwr(all, a, b);
+    P.aret = mwr([{ n: a, c: -P.start }, ...ext.map(f => ({ n: f.n, c: -f.c })), { n: b, c: P.end }], a, b);
+    P.cash = avgCash(a, b); P.rate = P.cash > 0 ? P.int / P.cash * 365 / P.days : null;
+    let k = P.ret / (P.stockGain / P.inv); if (!isFinite(k) || k <= 0) k = 1;
+    for (const r of P.rows) r.pts = P.inv > 0 ? r.gain / P.inv * k : 0;
+    P.rows.sort((p, q) => q.gain - p.gain);
+    return P;
+  }
+  // Dates where holdings must be valued: the first day, every month end, and the last day
+  const C = [first];
+  for (let d = new Date(first * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; ; m++) { const n = Math.round(Date.UTC(y, m, 0) / 864e5); if (n >= last) break; if (n > first) C.push(n); }
+  C.push(last);
+  const need = [], blocked = new Set();
+  for (const n of C) for (const s of syms) if (qtyAt(s, n)) { const p = priceAt(s, n); if (p.est) { need.push({ s, n }); if (!S.set.est || p.none) blocked.add(n); } }
+  // shares moved in or out are valued on the day they moved
+  let moveStop = Infinity;
+  for (const t of T) if (t.n > first && t.c === "shares" && t.dq && !t.price) { const p = priceAt(t.symbol, t.n); if (p.est) { need.push({ s: t.symbol, n: t.n }); if (!S.set.est || p.none) moveStop = Math.min(moveStop, t.n); } }
+  const good = C.filter(n => !blocked.has(n) && n < moveStop);
+  // Go year by year from the first priced date, and stop at the last date with every price
+  const per = []; let asOf = good[0] ?? null;
+  while (asOf != null && asOf < last) {
+    const y = iso(asOf + 1).slice(0, 4), target = Math.min(last, dn(`${y}-12-31`)), b = good.filter(n => n > asOf && n <= target).pop();
+    if (b == null) break;
+    per.push(Object.assign(period(asOf, b, y), { partial: b - asOf < 355 }));
+    asOf = b; if (b !== target) break;
+  }
+  const base = { acct, T, snap, first, last, newer, per, asOf, need, C, syms, qtyAt, priceAt };
+  // whole range: yearly returns are chained, then annualized
+  const A = per.length ? period(per[0].a, asOf, "All") : null, yrs = A ? A.days / 365 : 0;
+  if (A) {
+  const chain = k => per.every(p => p[k] != null) ? per.reduce((x, p) => x * (1 + p[k]), 1) : null;
+  const ann = x => x == null || x <= 0 ? null : yrs < 1 ? x - 1 : Math.pow(x, 1 / yrs) - 1;
+  A.ret = ann(chain("ret")); A.aret = ann(chain("aret"));
+  let k = A.ret / (A.stockGain / A.inv); if (!isFinite(k) || k <= 0) k = 1;
+  for (const r of A.rows) {
+    const h = per.map(p => p.rows.find(z => z.s === r.s));
+    r.full = h.every(z => z && z.full && z.ret != null);
+    if (r.full) r.ret = ann(h.reduce((x, z) => x * (1 + z.ret), 1));
+    r.pts = A.inv > 0 ? r.gain / A.inv * k : 0;
+  }
+  }
+  // interest payments
+  const ints = []; const g = new Map();
+  for (const t of T) if (t.c === "int") g.set(t.n, (g.get(t.n) || 0) + t.amt);
+  let prev = null;
+  for (const [n, v] of [...g].sort((x, y) => x[0] - y[0])) {
+    let from = prev != null && n - prev <= 45 ? prev : n - 30; prev = n;
+    from = Math.max(from, first); const d = n - from; if (d < 10) continue;
+    const av = avgCash(from, n); ints.push({ n, v, av, rate: av > 0 ? v / av * 365 / d : null });
+  }
+  // month-end balances where every held stock has a real price
+  const bal = [];
+  for (const n of C) { let v = 0, ok = true; for (const s of syms) { const x = val(s, n); if (x.est) { ok = false; break; } v += x.v; } if (ok) bal.push({ n, v: v + cash.get(n) }); }
+  const negQ = syms.filter(s => C.some(n => qtyAt(s, n) < -1e-3));
+  return { ...base, all: A, multi: !!A && A.days >= 365, ints, cash, bal, negQ, unsure: T.filter(t => !certain(t)).length, minCash: Math.min(...cash.values()) };
+}
+
+/* ---------- charts ---------- */
+const CH = {}, LOG = {};
+const labels = (fmt, horiz) => ({ id: "labels", afterDatasetsDraw(ch) {
+  const x = ch.ctx; x.save(); x.fillStyle = css("--ink"); x.font = "12px system-ui";
+  ch.data.datasets.forEach((ds, di) => { const M = ch.getDatasetMeta(di); if (M.hidden) return; M.data.forEach((el, i) => {
+    const t = fmt(i, di); if (!t) return;
+    if (horiz) { const right = el.x >= el.base; x.textAlign = right ? "left" : "right"; x.textBaseline = "middle"; x.fillText(t, el.x + (right ? 5 : -5), el.y); }
+    else { x.textAlign = "center"; x.textBaseline = "bottom"; x.fillText(t, el.x, Math.min(el.y, el.base) - 4); } }); });
+  x.restore(); } });
+function chart(id, cfg) {
+  if (CH[id]) { CH[id].destroy(); delete CH[id]; }
+  if (typeof Chart === "undefined") { log("Chart.js did not load"); return; }
+  Chart.defaults.color = css("--soft"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = "system-ui,sans-serif";
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false }, cfg.options);
+  const all = cfg.data.datasets.flatMap(d => d.data).flatMap(v => Array.isArray(v) ? v : typeof v === "object" && v ? [v.y] : [v]).filter(v => v != null);
+  for (const k in cfg.options.scales || {}) if (LOG[id + k]) { if (all.some(v => v < 0) || !all.some(v => v > 0)) LOG[id + k] = false; else cfg.options.scales[k].type = "logarithmic"; }
+  const c = CH[id] = new Chart($(id), cfg);
+  $(id).onclick = e => { // click a value axis to switch linear/log
+    const b = $(id).getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    for (const k in c.scales) { const s = c.scales[k];
+      if (!["linear", "logarithmic"].includes(s.type) || cfg.options.scales?.[k]?.noLog) continue;
+      if (x < s.left || x > s.right || y < s.top || y > s.bottom) continue;
+      const vals = c.data.datasets.flatMap(d => d.data).flatMap(v => Array.isArray(v) ? v : typeof v === "object" && v ? [v.y] : [v]).filter(v => v != null);
+      if (vals.some(v => v < 0) || !vals.some(v => v > 0)) { flash("Log scale needs values above zero."); return; }
+      LOG[id + k] = !LOG[id + k]; render(); return; } };
+}
+let ft; function flash(m) { $("chip").textContent = m; clearTimeout(ft); ft = setTimeout(chip, 3000); }
+
+/* ---------- rendering ---------- */
+const cur = () => S.set.year === "all" ? R.all : R.per.find(p => p.label === S.set.year) || R.all;
+function refresh() {
+  const accts = [...new Set([...S.tx.values()].map(t => t.acct))].sort();
+  if (!accts.includes(S.set.acct)) S.set.acct = accts[0] || "";
+  $("acct").innerHTML = accts.map(a => `<option value="${esc(a)}"${a === S.set.acct ? " selected" : ""}>Account …${esc(a)}</option>`).join("");
+  $("acct").classList.toggle("hide", accts.length < 2);
+  netPairs();
+  try { R = S.set.acct ? analyze(S.set.acct) : null; } catch (e) { log("Calculation failed", e); R = { err: "The calculation failed: " + e.message + ". See Debug in Settings." }; }
+  if (R && !R.err && S.set.year !== "all" && !R.per.some(p => p.label === S.set.year)) S.set.year = "all";
+  notes(); render();
+  clearTimeout(qSync); qSync = setTimeout(syncQueue, 1500);
+}
+const missed = (s, n) => S.prices.get(s)?.miss?.[iso(n)];
+function priceStatus() { // plain-language state of the missing prices
+  const L = [], names = a => { const u = [...new Set(a.map(x => x.s))]; return u.slice(0, 6).join(", ") + (u.length > 6 ? ` and ${u.length - 6} more` : ""); };
+  const hand = R.need.filter(x => mult(x.s) !== 1 || missed(x.s, x.n)), wait = R.need.filter(x => !hand.includes(x));
+  const count = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (wait.length) L.push(`Waiting for ${count(wait.length, "price")} (${names(wait)}). ` + (!user ? "Sign in to save the request." : S.reqs.size ? "The request is saved in Firebase. Run getSchwabPrices.js to fill it." : "Saving the request…"));
+  if (hand.length) L.push(`${count(hand.length, "price")} could not be looked up (${names(hand)}). Type them in on the Prices tab, or turn on estimates in Settings.`);
+  return L;
+}
+function notes() {
+  const N = [];
+  if (!R) N.push(user ? "Nothing saved yet. Load a Transactions file (CSV, JSON or XML) and a Positions CSV to start." : "Load your Schwab files to start. Sign in to save them to Firebase.");
+  else if (R.err) N.push(R.err);
+  else {
+    if (!R.snap) N.push("No Positions file is loaded, so the app assumes the account was empty before the first transaction. Load a Positions CSV to fix the starting balance.");
+    else if (R.snap.derived) N.push(`Share counts and cash were rebuilt from the TD Ameritrade move on ${R.snap.derived}. A Positions file is optional, but it confirms them and adds today’s prices.`);
+    if (R.newer) N.push(`${R.newer} transactions are newer than your Positions file (${R.snap.date}) and are left out. Load a new Positions CSV to include them.`);
+    if (R.need.length) {
+      if (!R.all) N.push("There are not enough prices yet to work out gains and losses. Transactions and cash are ready to view.");
+      else if (R.asOf < R.last) N.push(`Gains and losses are shown only up to ${iso(R.asOf)}, the latest date with every price. Your transactions run to ${iso(R.last)}.`);
+      if (R.all && R.per[0].a > R.first) N.push(`Results start on ${iso(R.per[0].a)}, because earlier prices are missing.`);
+      if (R.all && S.set.est) N.push("Missing prices are being estimated from the nearest known price (marked *).");
+      N.push(...priceStatus());
+    }
+    if (R.negQ.length) N.push(`Share counts go below zero for ${R.negQ.join(", ")}. Some history is probably missing.`);
+    if (R.snap && R.minCash < -100) N.push(`Rebuilt cash drops to ${usd(R.minCash)}. This can be margin, or a missing or misread transaction.`);
+    if (R.unsure) N.push(`${R.unsure} rows without a stock symbol were counted as transfers but have an unfamiliar action. Check them on the Transactions tab.`);
+    const gap = R.per.find(p => Math.abs(p.gap) > 1); if (gap) N.push(`${gap.label} does not add up by ${usd(gap.gap, 2)}. Check for unusual rows on the Transactions tab.`);
+  }
+  if (!user && S.tx.size) N.push("You are not signed in, so this data disappears when you close the tab.");
+  $("note").innerHTML = N.map(esc).join("<br>");
+}
+function render() {
+  document.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); });
+  for (const t of ["overview", "stocks", "cash", "tx", "prices", "settings"]) $("t-" + t).classList.toggle("hide", t !== tab);
+  const ok = R && !R.err;
+  $("drop").classList.toggle("hide", tab === "settings");
+  $("years").classList.toggle("hide", !ok || !["overview", "stocks"].includes(tab));
+  if (!ok || (!R.all && ["overview", "stocks"].includes(tab))) { if (tab !== "settings") $("t-" + tab).classList.add("hide"); $("years").classList.add("hide"); return; }
+  $("years").innerHTML = [["all", "All years"], ...R.per.map(p => [p.label, p.label + (p.partial ? " (part)" : "")])].map(([k, l]) => `<button data-y="${k}" class="${k === S.set.year ? "on" : ""}">${l}</button>`).join("");
+  ({ overview: rOverview, stocks: rStocks, cash: rCash, tx: rTx, prices: rPrices, settings: () => {} })[tab]();
+}
+function rOverview() {
+  const P = cur(), all = P === R.all, yr = v => new Date(v * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  $("kpis").innerHTML = [["Ending balance", usd(P.end), yr(P.b)], ["Gain incl. dividends", sgn(P.price + P.div + P.fee), "before transfers"], [all && R.multi ? "CAGR on invested money" : "Return on invested money", pct(P.ret), `average invested ${short(P.inv)}`], ["Return including cash", pct(P.aret), all && R.multi ? "per year" : "for the period"], ["Interest rate on cash", pct(P.rate, 2), `average cash ${short(P.cash)}`]]
+    .map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join("");
+  $("wfTitle").textContent = `Change in balance, ${yr(P.a)} to ${yr(P.b)}`;
+  const steps = [["Start", null, P.start], ["Transfers in", P.tin], ["Transfers out", P.tout], ["Interest", P.int], ["Price gain/loss", P.price], ["Dividends", P.div], ["Taxes, fees", P.fee], ["End", null, P.end]];
+  let run = 0; const data = [], col = [], txt = [];
+  for (const [n, d, tot] of steps) { if (d == null) { data.push([0, tot]); run = tot; col.push(css("--neutral")); txt.push(short(tot)); } else { data.push([run, run + d]); run += d; col.push(css(d < 0 ? "--loss" : "--gain")); txt.push((d > 0 ? "+" : "") + short(d)); } }
+  chart("cWf", { type: "bar", data: { labels: steps.map(s => s[0].split(" ")), datasets: [{ data, backgroundColor: col, borderRadius: 3 }] }, plugins: [labels(i => txt[i])],
+    options: { layout: { padding: { top: 18 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => steps[c.dataIndex][1] == null ? usd(steps[c.dataIndex][2], 2) : sgn(steps[c.dataIndex][1], 2) } } }, scales: { y: { noLog: true, ticks: { callback: v => short(v) } }, x: { grid: { display: false } } } } });
+  const L = R.per.map(p => p.label);
+  chart("cRet", { type: "bar", data: { labels: L, datasets: [{ label: "Invested money", data: R.per.map(p => p.ret * 100), backgroundColor: css("--accent"), borderRadius: 3 }, { label: "Including cash", data: R.per.map(p => p.aret * 100), backgroundColor: css("--neutral"), borderRadius: 3 }] },
+    plugins: [labels((i, d) => pct(d ? R.per[i].aret : R.per[i].ret))], options: { layout: { padding: { top: 18 } }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(1) + "%" } } }, scales: { y: { ticks: { callback: v => v + "%" } }, x: { grid: { display: false } } } } });
+  $("balNote").textContent = "Month ends where every price is known";
+  line("cBal", [{ label: "Balance", data: R.bal.map(b => ({ x: b.n, y: b.v })), borderColor: css("--accent"), backgroundColor: css("--accent"), pointRadius: 3, borderWidth: 2 }], short, v => usd(v));
+  const cols = [...R.per, R.all], row = (n, f, c) => `<tr class="${c || ""}"><td>${n}</td>${cols.map(p => `<td>${f(p)}</td>`).join("")}</tr>`, sg = k => p => `<span class="${cls(p[k])}">${sgn(p[k])}</span>`;
+  $("yrTable").innerHTML = `<table><thead><tr><th></th>${cols.map(p => `<th>${p.label}</th>`).join("")}</tr></thead><tbody>` + row("Starting balance", p => usd(p.start)) + row("Transfers in", sg("tin")) + row("Transfers out", sg("tout")) + row("Interest", sg("int")) + row("Price gain/loss", sg("price")) + row("Dividends", sg("div")) + row("Taxes and fees", sg("fee")) + row("Ending balance", p => usd(p.end), "tot")
+    + row("Average cash", p => usd(p.cash)) + row("Interest rate on cash", p => pct(p.rate, 2)) + row("Average invested", p => usd(p.inv)) + row("Return on invested money", p => pct(p.ret), "tot") + row("Return including cash", p => pct(p.aret)) + `</tbody></table><p class="soft">Yearly returns are for the days covered. The All column chains them${R.multi ? " into a yearly rate (CAGR)" : ""}.</p>`;
+}
+function line(id, ds, tick, tip, extra = {}) {
+  chart(id, { type: "line", data: { datasets: ds }, options: { parsing: false, interaction: { mode: "nearest", intersect: false }, plugins: { legend: { display: ds.length > 1 }, tooltip: { callbacks: { title: c => iso(c[0].parsed.x), label: c => c.dataset.label + ": " + tip(c.parsed.y) } } },
+    scales: { x: { type: "linear", noLog: true, min: R.first, max: R.last, ticks: { maxTicksLimit: 7, callback: v => iso(Math.round(v)).slice(0, 7) }, grid: { display: false } }, y: { ticks: { callback: v => tick(v) }, ...extra } } } });
+}
+function rStocks() {
+  const P = cur(), m = S.set.metric, all = P === R.all;
+  document.querySelectorAll("#metric button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("stTitle").textContent = `Split by stock, ${all ? "all years" : P.label}: total ${pct(P.ret)}${all && R.multi ? " a year" : ""}`;
+  const rows = P.rows.filter(r => r[m] != null).sort((a, b) => b[m] - a[m]);
+  $("stBox").style.height = Math.max(200, rows.length * 27 + 50) + "px";
+  const f = r => m === "gain" ? sgn(r.gain) : m === "ret" ? pct(r.ret) + (r.full ? "" : "†") : (r.pts > 0 ? "+" : r.pts < 0 ? "−" : "") + Math.abs(r.pts * 100).toFixed(1);
+  chart("cSt", { type: "bar", data: { labels: rows.map(r => r.s), datasets: [{ data: rows.map(r => m === "gain" ? r.gain : r[m] * 100), backgroundColor: rows.map(r => css(r[m] < 0 ? "--loss" : "--gain")), borderRadius: 3 }] }, plugins: [labels(i => f(rows[i]), true)],
+    options: { indexAxis: "y", layout: { padding: { right: 70, left: 40 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const r = rows[c.dataIndex]; return [`Gain ${sgn(r.gain)}`, `Return ${pct(r.ret)}${r.full ? "" : " while held"}`, `Points ${(r.pts * 100).toFixed(1)}`]; } } } }, scales: { x: { ticks: { callback: v => m === "gain" ? short(v) : m === "ret" ? v + "%" : v } }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
+  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain</th><th>of which dividends</th><th>Return</th><th>Points</th></tr></thead><tbody>` + P.rows.map(r => `<tr><td>${esc(r.s)}${r.est ? "*" : ""}</td><td>${usd(r.v0)}</td><td>${usd(r.v1)}</td><td class="${cls(r.gain)}">${sgn(r.gain)}</td><td>${usd(r.div)}</td><td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td><td>${sgn(P.stockGain)}</td><td>${usd(P.div)}</td><td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
+}
+function rCash() {
+  const c = css("--accent");
+  line("cCash", [{ label: "Cash", data: [...R.cash].map(([x, y]) => ({ x, y })), borderColor: c, backgroundColor: c, stepped: true, pointRadius: 0, borderWidth: 2 }], short, v => usd(v, 2));
+  const I = R.ints.filter(i => i.rate != null);
+  line("cInt", [{ label: "Rate", data: I.map(i => ({ x: i.n, y: i.rate * 100 })), borderColor: c, backgroundColor: c, pointRadius: 3, borderWidth: 1.5 }], v => +v.toFixed(3) + "%", v => v.toFixed(3) + "%");
+  $("intTable").innerHTML = `<table><thead><tr><th>Paid</th><th>Interest</th><th>Average cash</th><th>Annual rate</th></tr></thead><tbody>` + [...R.ints].reverse().map(i => `<tr><td>${iso(i.n)}</td><td>${usd(i.v, 2)}</td><td>${usd(i.av)}</td><td>${pct(i.rate, 3)}</td></tr>`).join("") + `</tbody></table>`;
+}
+function rTx() {
+  if (!$("qc").options.length) $("qc").innerHTML = `<option value="">All categories</option>` + Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  const q = $("q").value.toLowerCase(), qc = $("qc").value;
+  const L = [...S.tx.values()].filter(t => t.acct === S.set.acct && (!qc || cat(t) === qc) && (!q || `${t.action} ${t.symbol} ${t.desc} ${t.date}`.toLowerCase().includes(q))).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  $("txCount").textContent = `${L.length} transactions, total amount ${usd(sum(L, t => t.amount || 0), 2)}`;
+  $("txTable").innerHTML = `<table><thead><tr><th>Date</th><th class="l">Category</th><th class="l">Action</th><th class="l">Symbol</th><th class="l">Description</th><th>Quantity</th><th>Price</th><th>Amount</th></tr></thead><tbody>` + L.slice(0, txShown).map(t => `<tr><td>${t.date}</td><td class="l"><select data-id="${t.id}" aria-label="Category">${Object.entries(CATS).map(([k, v]) => `<option value="${k}"${k === cat(t) ? " selected" : ""}>${v}</option>`).join("")}</select></td><td class="l">${esc(t.action)}</td><td class="l">${esc(t.symbol)}</td><td class="l wrap">${esc(t.desc)}</td><td>${t.qty ?? ""}</td><td>${t.price ?? ""}</td><td class="${cls(t.amount)}">${t.amount == null ? "" : usd(t.amount, 2)}</td></tr>`).join("") + `</tbody></table>`;
+  $("more").classList.toggle("hide", L.length <= txShown);
+}
+function rPrices() {
+  if ($("pTable").contains(document.activeElement)) return; // do not disturb typing
+  const st = priceStatus(); $("pStat").textContent = st.length ? st.join(" ") : "All prices are in.";
+  $("retryP").classList.toggle("hide", !R.need.some(x => missed(x.s, x.n)));
+  // year ends always, plus any other date that still needs a price
+  const B = R.C.filter(n => (n === R.first || iso(n).endsWith("-12-31") || R.need.some(x => x.n === n)) && !(R.snap && !R.snap.derived && n === R.last)), rows = R.syms.filter(s => B.some(n => R.qtyAt(s, n))).sort();
+  $("pTable").innerHTML = `<table><thead><tr><th>Stock</th>${B.map(n => `<th>${iso(n)}</th>`).join("")}</tr></thead><tbody>` + rows.map(s => `<tr><td>${esc(s)}</td>${B.map(n => { if (!R.qtyAt(s, n)) return "<td class='soft'>not held</td>"; const p = R.priceAt(s, n); return `<td><input type="number" step="any" min="0" class="${p.est ? "est" : ""}" data-s="${esc(s)}" data-d="${iso(n)}" value="${p.est ? "" : p.p}" placeholder="${p.none ? "needed" : "~" + (+p.p.toFixed(2))}" aria-label="${esc(s)} price on ${iso(n)}"></td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+}
+
+/* ---------- price request queue ----------
+   One document per symbol in users/{uid}/schwab_price_requests: { symbol, dates: ["2025-12-31", ...] }.
+   getSchwabPrices.js reads it, writes schwab_prices, and removes what it has answered. */
+async function syncQueue() {
+  if (!user || !loaded) return;
+  const want = new Map();
+  try {
+    for (const a of new Set([...S.tx.values()].map(t => t.acct))) {
+      const r = a === R?.acct ? R : analyze(a); if (!r || r.err) continue;
+      for (const { s, n } of r.need) if (mult(s) === 1 && !missed(s, n)) { if (!want.has(s)) want.set(s, new Set()); want.get(s).add(iso(n)); }
+    }
+  } catch (e) { log("Could not work out the price requests", e); return; }
+  const up = [], keep = new Set();
+  for (const [s, d] of want) {
+    const o = { id: pid(s), symbol: s, dates: [...d].sort(), requestedAt: new Date().toISOString() }, c = S.reqs.get(o.id);
+    keep.add(o.id); if (!c || c.dates.join() !== o.dates.join()) up.push(o);
+  }
+  const gone = [...S.reqs.keys()].filter(id => !keep.has(id));
+  if (!up.length && !gone.length) return;
+  busy++; chip();
+  try {
+    const ops = [...up.map(o => b => b.set(ref("req", o.id), o)), ...gone.map(id => b => b.delete(ref("req", id)))];
+    for (let i = 0; i < ops.length; i += 400) { const b = fs.writeBatch(db); ops.slice(i, i + 400).forEach(f => f(b)); await b.commit(); }
+    for (const o of up) S.reqs.set(o.id, o); for (const id of gone) S.reqs.delete(id);
+    log(`Price requests: ${up.length} saved, ${gone.length} removed`);
+  } catch (e) { fbErr("Saving the price request failed", e); } finally { busy--; chip(); requestView(); }
+}
+function requestView() { notes(); if (tab === "prices" && R && !R.err) rPrices(); }
+
+/* ---------- Firebase ---------- */
+let fs = null, au = null, auth = null, db = null, user = null, busy = 0, failed = "", loaded = false, unsubs = [];
+// Live updates: when the price script writes to Firestore, the open page picks it up
+function listen() {
+  unsubs.forEach(f => f()); unsubs = []; let first = true, t;
+  unsubs.push(fs.onSnapshot(fs.collection(db, "users", user.uid, COL.price), sn => {
+    for (const c of sn.docChanges()) { if (c.doc.metadata.hasPendingWrites) continue; if (c.type === "removed") S.prices.delete(c.doc.data().symbol); else S.prices.set(c.doc.data().symbol, { ...c.doc.data(), id: c.doc.id }); }
+    if (first) { first = false; return; }
+    clearTimeout(t); t = setTimeout(refresh, 400);
+  }, e => fbErr("Listening for prices failed", e)));
+  unsubs.push(fs.onSnapshot(fs.collection(db, "users", user.uid, COL.req), sn => {
+    S.reqs = new Map(sn.docs.map(d => [d.id, { ...d.data(), id: d.id }])); requestView();
+  }, e => fbErr("Listening for price requests failed", e)));
+}
+function chip() { $("chip").textContent = failed || (busy ? "Saving…" : user ? "Saved to Firebase" : "Not signed in"); $("auth").textContent = user ? "Sign out" : "Sign in with Google"; $("auth").title = user?.email || ""; }
+const ref = (k, id) => fs.doc(db, "users", user.uid, COL[k], id);
+const clean = o => JSON.parse(JSON.stringify(o));
+function fbErr(what, e) { log(what, e); failed = e.code === "permission-denied" ? "Firebase refused access. See the rules in Settings." : what + ". See Debug in Settings."; chip(); }
+async function save(kind, list) {
+  if (!user || !list.length) return;
+  busy++; chip();
+  try { for (let i = 0; i < list.length; i += 400) { const b = fs.writeBatch(db); for (const o of list.slice(i, i + 400).map(o => { const c = { ...o }; for (const k of ["p", "miss"]) if (c[k] && !Object.keys(c[k]).length) delete c[k]; return c; })) kind === "price" ? b.set(ref(kind, o.id), clean(o), { merge: true }) : b.set(ref(kind, o.id), clean(o)); await b.commit(); } failed = ""; }
+  catch (e) { fbErr("Saving failed", e); } finally { busy--; chip(); }
+}
+let st; function saveSet() { clearTimeout(st); st = setTimeout(() => save("set", [{ id: "main", ...S.set }]), 700); }
+async function loadAll() {
+  busy++; loaded = false; $("chip").textContent = "Loading…";
+  try {
+    const get = async k => (await fs.getDocs(fs.collection(db, "users", user.uid, COL[k]))).docs.map(d => ({ ...d.data(), id: d.id }));
+    const [tx, sn, pr, se, rq] = await Promise.all(["tx", "snap", "price", "set", "req"].map(get));
+    S.reqs = new Map(rq.map(r => [r.id, r]));
+    // keep anything loaded before sign-in, and save only what the cloud does not have
+    const ids = new Set(tx.map(t => t.id)), newTx = [...S.tx.values()].filter(t => !ids.has(t.id)); for (const t of tx) S.tx.set(t.id, t);
+    const newSn = []; for (const s of S.snaps.values()) { const c = sn.find(x => x.id === s.id); if (!c || c.date < s.date) newSn.push(s); } for (const s of sn) if (!newSn.some(x => x.id === s.id)) S.snaps.set(s.id, s);
+    const local = [...S.prices.values()], newPr = []; S.prices = new Map(pr.map(p => [p.symbol, p]));
+    for (const l of local) { let o = null; for (const d in l.p) if (S.prices.get(l.symbol)?.p?.[d] !== l.p[d]) o = setPrice(l.symbol, d, l.p[d]); if (o) newPr.push(o); }
+    const m = se.find(x => x.id === "main"); if (m) { const { id, ...rest } = m; const a = S.set.acct; Object.assign(S.set, rest); if (newTx.length && a) S.set.acct = a; }
+    delete S.set.tdKey; $("useEst").checked = !!S.set.est; failed = "";
+    log(`Loaded ${tx.length} transactions, ${sn.length} position sets, ${pr.length} price lists`);
+    await save("tx", newTx); await save("snap", newSn); await save("price", newPr);
+    loaded = true; listen();
+  } catch (e) { fbErr("Loading failed", e); } finally { busy--; chip(); refresh(); }
+}
+(async () => {
+  try {
+    const [A, U, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(FBV + `firebase-${m}.js`)));
+    au = U; fs = F; const app = A.initializeApp(FB); auth = U.getAuth(app); db = F.getFirestore(app); $("auth").disabled = false;
+    U.onAuthStateChanged(auth, u => {
+      const was = user; user = u && !u.isAnonymous ? u : null; chip();
+      if (user) loadAll(); else { loaded = false; unsubs.forEach(f => f()); unsubs = []; if (was) { S.tx.clear(); S.snaps.clear(); S.prices.clear(); S.reqs.clear(); } refresh(); }
+    });
+  } catch (e) { fbErr("Firebase did not load", e); refresh(); }
+})();
+$("auth").onclick = async () => {
+  try { if (user) await au.signOut(auth); else await au.signInWithPopup(auth, new au.GoogleAuthProvider()); }
+  catch (e) { if (e.code !== "auth/popup-closed-by-user") { log("Sign-in", e); failed = e.code === "auth/unauthorized-domain" ? "Add this site to Firebase’s authorized domains." : e.code === "auth/operation-not-supported-in-this-environment" ? "Sign-in needs a web address, not a local file." : "Sign-in failed. See Debug in Settings."; chip(); } }
+};
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-y],[data-m]"); if (!t) return;
+  if (t.dataset.tab) tab = t.dataset.tab; else if (t.dataset.y) { S.set.year = t.dataset.y; saveSet(); } else { S.set.metric = t.dataset.m; saveSet(); }
+  render();
+});
+$("pick").onclick = () => $("file").click();
+$("file").onchange = e => { const f = [...e.target.files]; e.target.value = ""; loadFiles(f); };
+for (const ev of ["dragover", "dragleave", "drop"]) $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.toggle("over", ev === "dragover"); if (ev === "drop") loadFiles([...e.dataTransfer.files]); });
+$("acct").onchange = e => { S.set.acct = e.target.value; saveSet(); refresh(); };
+let qt; $("q").oninput = () => { clearTimeout(qt); qt = setTimeout(() => { txShown = 200; rTx(); }, 200); };
+$("qc").onchange = () => { txShown = 200; rTx(); };
+$("more").onclick = () => { txShown += 200; rTx(); };
+$("txTable").onchange = e => { const t = S.tx.get(e.target.dataset.id); if (!t) return; t.ovr = e.target.value; save("tx", [t]); const y = scrollY; refresh(); scrollTo(0, y); };
+$("pTable").onchange = e => { const i = e.target; if (!i.dataset.s) return; const v = parseFloat(i.value); save("price", [setPrice(i.dataset.s, i.dataset.d, v > 0 ? v : null)]); i.classList.toggle("est", !(v > 0)); R = analyze(S.set.acct); notes(); clearTimeout(qSync); qSync = setTimeout(syncQueue, 1500); };
+$("retryP").onclick = () => { // forget "not found" marks so the prices are requested again
+  const L = [...S.prices.values()].filter(o => o.miss && Object.values(o.miss).some(Boolean));
+  for (const o of L) for (const d in o.miss) o.miss[d] = null;
+  save("price", L); refresh();
+};
+$("useEst").onchange = e => { S.set.est = e.target.checked; saveSet(); refresh(); };
+$("copyRules").onclick = async () => { try { await navigator.clipboard.writeText($("rules").textContent); flash("Rules copied."); } catch { getSelection().selectAllChildren($("rules")); flash("Rules selected. Copy them with your keyboard."); } };
+$("exp").onclick = () => { const set = S.set; const u = URL.createObjectURL(new Blob([JSON.stringify({ transactions: [...S.tx.values()], positions: [...S.snaps.values()], prices: [...S.prices.values()], settings: set }, null, 1)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "schwab-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+$("wipe").onclick = async () => {
+  const a = S.set.acct; if (!a || !confirm(`Delete all saved transactions and positions for account …${a}? This cannot be undone.`)) return;
+  const L = [...S.tx.values()].filter(t => t.acct === a);
+  if (user) { try { for (let i = 0; i < L.length; i += 400) { const b = fs.writeBatch(db); for (const t of L.slice(i, i + 400)) b.delete(ref("tx", t.id)); await b.commit(); } await fs.deleteDoc(ref("snap", a)); } catch (e) { fbErr("Deleting failed", e); return; } }
+  for (const t of L) S.tx.delete(t.id); S.snaps.delete(a); refresh();
+};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
