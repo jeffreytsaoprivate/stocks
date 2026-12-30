@@ -53,6 +53,9 @@ tr.tot td{font-weight:700}
 pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
 #chip{font-size:13px;color:var(--soft)}
 td input{width:105px;text-align:right;padding:4px 7px;min-height:32px}
+td button.exp{border-color:transparent;background:none;padding:4px 6px;font-weight:600;white-space:nowrap}
+tr.sub>td{background:var(--bg);padding:6px 9px 12px 26px}
+tr.sub table{width:auto}
 td input.est{border-color:var(--loss)}
 </style>
 </head>
@@ -102,6 +105,7 @@ td input.est{border-color:var(--loss)}
       <div class="cv" id="stBox"><canvas id="cSt"></canvas></div>
     </div>
     <div class="card"><div class="scroll" id="stTable"></div>
+      <p class="soft">Click a stock to see its transactions in the selected period. Realized gain is on shares sold in the period, and unrealized gain is on shares still held at the end. Both are measured from the value at the start of the period, or from the purchase price if bought later, with the oldest shares sold first. They are not the gains on your tax forms, which start from the original purchase price. “Dividends, net” is after foreign tax and fees.</p>
       <p class="soft">“Points” add up to the total return. † means the stock was held for only part of the period, so its return is the actual gain while held, not a yearly rate. * means a price was estimated.</p></div>
   </section>
 
@@ -460,6 +464,20 @@ function analyze(acct) {
   const kindVal = t => t.dq * (t.price || priceAt(t.symbol, t.n).p) * mult(t.symbol);
   const flowsOf = (s, a, b) => bySym.get(s).filter(t => t.n > a && t.n <= b).map(t => ({ n: t.n, c: t.c === "shares" ? -kindVal(t) + t.amt : t.amt, k: t.c })).filter(f => f.c);
 
+  // Cost of the shares still held at b, oldest sold first. Shares already held at a cost what they were worth that day.
+  // Unrealized gain = end value minus this; realized gain is the rest of the price gain, so the parts always add up.
+  const costLeft = (s, a, b, x) => {
+    const lots = x.q > 0 ? [{ q: x.q, c: x.v }] : [];
+    const L = bySym.get(s).filter(t => t.n > a && t.n <= b && t.dq).sort((p, q) => p.n - q.n || (q.dq > 0) - (p.dq > 0));
+    for (const t of L) {
+      if (t.c === "split") { const Q = sum(lots, l => l.q); if (Q > 0) for (const l of lots) l.q *= (Q + t.dq) / Q; continue; }
+      if (t.dq > 0) { lots.push({ q: t.dq, c: t.c === "shares" ? kindVal(t) : -t.amt }); continue; }
+      let n = -t.dq;
+      while (n > 1e-9 && lots.length) { const l = lots[0], k = Math.min(n, l.q); l.c -= l.c * k / l.q; l.q -= k; n -= k; if (l.q < 1e-9) lots.shift(); }
+    }
+    return sum(lots, l => l.c);
+  };
+
   function period(a, b, label) {
     const P = { a, b, label, days: b - a, est: [] }, inP = T.filter(t => t.n > a && t.n <= b);
     P.rows = []; let all = [], v0 = 0, v1 = 0;
@@ -470,7 +488,7 @@ function analyze(acct) {
       const L = []; if (x.v) L.push({ n: a, c: -x.v }); L.push(...fl); if (y.v) L.push({ n: b, c: y.v });
       const full = !!x.v && !!y.v, tr = L.filter(f => f.k !== "div" && f.k !== "fee");
       const d0 = x.v ? a : tr.length ? tr[0].n : a, d1 = y.v ? b : tr.length ? tr[tr.length - 1].n : b;
-      P.rows.push({ s, v0: x.v, v1: y.v, gain: sum(L, f => f.c), div: sum(fl.filter(f => f.k === "div"), f => f.c), fee: sum(fl.filter(f => f.k === "fee"), f => f.c), full, est: !!(x.est || y.est), ret: mwr(L.map(f => ({ n: Math.min(Math.max(f.n, d0), d1), c: f.c })), d0, d1) });
+      P.rows.push({ s, v0: x.v, v1: y.v, q0: x.q, q1: y.q, unr: y.v - (y.q ? costLeft(s, a, b, x) : 0), gain: sum(L, f => f.c), div: sum(fl.filter(f => f.k === "div"), f => f.c), fee: sum(fl.filter(f => f.k === "fee"), f => f.c), full, est: !!(x.est || y.est), ret: mwr(L.map(f => ({ n: Math.min(Math.max(f.n, d0), d1), c: f.c })), d0, d1) });
       all.push(...L); v0 += x.v; v1 += y.v;
     }
     const acctFee = inP.filter(t => t.c === "fee" && !t.symbol);
@@ -655,8 +673,27 @@ function rStocks() {
   const f = r => m === "gain" ? sgn(r.gain) : m === "ret" ? pct(r.ret) + (r.full ? "" : "†") : (r.pts > 0 ? "+" : r.pts < 0 ? "−" : "") + Math.abs(r.pts * 100).toFixed(1);
   chart("cSt", { type: "bar", data: { labels: rows.map(r => r.s), datasets: [{ data: rows.map(r => m === "gain" ? r.gain : r[m] * 100), backgroundColor: rows.map(r => css(r[m] < 0 ? "--loss" : "--gain")), borderRadius: 3 }] }, plugins: [labels(i => f(rows[i]), true)],
     options: { indexAxis: "y", layout: { padding: { right: 70, left: 40 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const r = rows[c.dataIndex]; return [`Gain ${sgn(r.gain)}`, `Return ${pct(r.ret)}${r.full ? "" : " while held"}`, `Points ${(r.pts * 100).toFixed(1)}`]; } } } }, scales: { x: { ticks: { callback: v => m === "gain" ? short(v) : m === "ret" ? v + "%" : v } }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
-  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain</th><th>of which dividends</th><th>Return</th><th>Points</th></tr></thead><tbody>` + P.rows.map(r => `<tr><td>${esc(r.s)}${r.est ? "*" : ""}</td><td>${usd(r.v0)}</td><td>${usd(r.v1)}</td><td class="${cls(r.gain)}">${sgn(r.gain)}</td><td>${usd(r.div)}</td><td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td><td>${sgn(P.stockGain)}</td><td>${usd(P.div)}</td><td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
+  stockTable();
 }
+const OPEN = new Set(); // stocks whose transactions are expanded
+const units = q => Math.abs(q) < 1e-4 ? "0 shares" : q.toLocaleString("en-US", { maximumFractionDigits: 4 }) + (q === 1 ? " share" : " shares");
+const net = r => r.div + r.fee, realized = r => r.gain - net(r) - r.unr;
+function stockTable() {
+  const P = cur(), money = v => `<td class="${cls(Math.round(v))}">${sgn(v)}</td>`, held = (v, q) => `<td>${usd(v)}<div class="soft">${units(q)}</div></td>`;
+  const list = s => {
+    const L = R.T.filter(t => t.symbol === s && t.c !== "int" && t.c !== "skip" && t.n > P.a && t.n <= P.b).reverse();
+    return `<tr class="sub"><td colspan="9"><table><thead><tr><th>Date</th><th class="l">Action</th><th>Shares</th><th>Price</th><th>Amount</th></tr></thead><tbody>` + (L.map(t => `<tr><td>${t.date}</td><td class="l">${esc(t.action)}</td><td>${t.dq ? (t.dq > 0 ? "+" : "−") + Math.abs(t.dq).toLocaleString("en-US", { maximumFractionDigits: 4 }) : ""}</td><td>${t.price ? "$" + t.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : ""}</td><td class="${cls(t.amt)}">${t.amt ? usd(t.amt, 2) : ""}</td></tr>`).join("") || `<tr><td colspan="5">No transactions in this period</td></tr>`) + `</tbody></table></td></tr>`;
+  };
+  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Realized gain</th><th>Unrealized gain</th><th>Dividends, net</th><th>Total gain</th><th>Return</th><th>Points</th></tr></thead><tbody>`
+    + P.rows.map(r => { const o = OPEN.has(r.s); return `<tr><td><button class="exp" data-stock="${esc(r.s)}" aria-expanded="${o}">${o ? "▾" : "▸"} ${esc(r.s)}${r.est ? "*" : ""}</button></td>${held(r.v0, r.q0)}${held(r.v1, r.q1)}${money(realized(r))}${money(r.unr)}${money(net(r))}${money(r.gain)}<td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>${o ? list(r.s) : ""}`; }).join("")
+    + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td>${money(sum(P.rows, realized))}${money(sum(P.rows, r => r.unr))}${money(sum(P.rows, net))}${money(P.stockGain)}<td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
+}
+$("stTable").onclick = e => { // expand or collapse one stock, keeping the page where it is
+  const b = e.target.closest("[data-stock]"); if (!b) return;
+  const s = b.dataset.stock; if (!OPEN.delete(s)) OPEN.add(s);
+  const x = $("stTable").scrollLeft; stockTable(); $("stTable").scrollLeft = x;
+  [...document.querySelectorAll("[data-stock]")].find(n => n.dataset.stock === s)?.focus({ preventScroll: true });
+};
 function rCash() {
   const c = css("--accent");
   line("cCash", [{ label: "Cash", data: [...R.cash].map(([x, y]) => ({ x, y })), borderColor: c, backgroundColor: c, stepped: true, pointRadius: 0, borderWidth: 2 }], short, v => usd(v, 2));
