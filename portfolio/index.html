@@ -62,7 +62,7 @@ td input.est{border-color:var(--loss)}
 <body>
 <header>
   <div class="bar">
-    <h1>Schwab Returns</h1>
+    <h1>Schwab portfolio analysis</h1>
     <span id="chip" role="status">Connecting…</span>
     <select id="acct" aria-label="Account" class="hide"></select>
     <button id="auth" disabled>Sign in with Google</button>
@@ -88,7 +88,7 @@ td input.est{border-color:var(--loss)}
 
   <section id="t-overview">
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h2 id="wfTitle">Change in balance</h2><div class="cv"><canvas id="cWf"></canvas></div></div>
+    <div class="card"><h2 id="wfTitle">Change in balance</h2><div class="soft">Click a column marked ▸ to split it into its parts, and click again to combine them</div><div class="seg" id="wfBtns" style="margin:8px 0"></div><div class="cv"><canvas id="cWf"></canvas></div></div>
     <div class="grid">
       <div class="card"><h2>Return by year</h2><div class="soft">Weighted by how much was invested and for how long</div><div class="cv"><canvas id="cRet"></canvas></div></div>
       <div class="card"><h2>Balance over time</h2><div class="soft" id="balNote"></div><div class="cv"><canvas id="cBal"></canvas></div></div>
@@ -105,7 +105,7 @@ td input.est{border-color:var(--loss)}
       <div class="cv" id="stBox"><canvas id="cSt"></canvas></div>
     </div>
     <div class="card"><div class="scroll" id="stTable"></div>
-      <p class="soft">Click a stock to see its transactions in the selected period. Realized gain is on shares sold in the period, and unrealized gain is on shares still held at the end. Both are measured from the value at the start of the period, or from the purchase price if bought later, with the oldest shares sold first. They are not the gains on your tax forms, which start from the original purchase price. “Dividends, net” is after foreign tax and fees.</p>
+      <p class="soft">Click a stock to see its transactions in the selected period. “Gain on shares sold” and “Gain on shares still held” count only what happened in the selected period: from the price at its start, or from the purchase price if bought later, with the oldest shares sold first. They are not the realized and unrealized gains on your tax forms or at Schwab, which start from the original purchase price. “Dividends, net” is after foreign tax and fees.</p>
       <p class="soft">“Points” add up to the total return. † means the stock was held for only part of the period, so its return is the actual gain while held, not a yearly rate. * means a price was estimated.</p></div>
   </section>
 
@@ -641,16 +641,28 @@ function render() {
   $("years").innerHTML = [["all", "All years"], ...R.per.map(p => [p.label, p.label + (p.partial ? " (part)" : "")])].map(([k, l]) => `<button data-y="${k}" class="${k === S.set.year ? "on" : ""}">${l}</button>`).join("");
   ({ overview: rOverview, stocks: rStocks, cash: rCash, tx: rTx, prices: rPrices, settings: () => {} })[tab]();
 }
+const WF = new Set(); // expanded columns in the change-in-balance chart
+function toggleWf(k) { if (!WF.delete(k)) WF.add(k); rOverview(); }
+$("wfBtns").onclick = e => { const k = e.target.closest("[data-wf]")?.dataset.wf; if (!k) return; toggleWf(k); document.querySelector(`[data-wf="${k}"]`)?.focus({ preventScroll: true }); };
 function rOverview() {
   const P = cur(), all = P === R.all, yr = v => new Date(v * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   $("kpis").innerHTML = [["Ending balance", usd(P.end), yr(P.b)], ["Gain incl. dividends", sgn(P.price + P.div + P.fee), "before transfers"], [all && R.multi ? "CAGR on invested money" : "Return on invested money", pct(P.ret), `average invested ${short(P.inv)}`], ["Return including cash", pct(P.aret), all && R.multi ? "per year" : "for the period"], ["Interest rate on cash", pct(P.rate, 2), `average cash ${short(P.cash)}`]]
     .map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join("");
   $("wfTitle").textContent = `Change in balance, ${yr(P.a)} to ${yr(P.b)}`;
-  const steps = [["Start", null, P.start], ["Transfers in", P.tin], ["Transfers out", P.tout], ["Interest", P.int], ["Price gain/loss", P.price], ["Dividends", P.div], ["Taxes, fees", P.fee], ["End", null, P.end]];
+  // each step: [label, change, total (start and end only), group it belongs to]
+  const groups = {
+    xfer: { name: "Net transfers", parts: [["Transfers in", P.tin], ["Transfers out", P.tout]] },
+    etc: { name: "Dividends, etc.", parts: [["Dividends", P.div], ["Interest", P.int], ["Taxes, fees", P.fee]] }
+  };
+  const expand = k => { const g = groups[k]; return WF.has(k) ? g.parts.map(p => [p[0], p[1], null, k]) : [["▸ " + g.name, sum(g.parts, p => p[1]), null, k]]; };
+  const steps = [["Start", null, P.start], ...expand("xfer"), ["Price gain/loss", P.price], ...expand("etc"), ["End", null, P.end]];
+  $("wfBtns").innerHTML = Object.entries(groups).map(([k, g]) => `<button data-wf="${k}" aria-expanded="${WF.has(k)}">${WF.has(k) ? "▾" : "▸"} ${g.name}</button>`).join("");
+  const at = (e, ch) => { const a = ch.chartArea; return e.x < a.left || e.x > a.right ? null : steps[ch.scales.x.getValueForPixel(e.x)]?.[3]; };
   let run = 0; const data = [], col = [], txt = [];
   for (const [n, d, tot] of steps) { if (d == null) { data.push([0, tot]); run = tot; col.push(css("--neutral")); txt.push(short(tot)); } else { data.push([run, run + d]); run += d; col.push(css(d < 0 ? "--loss" : "--gain")); txt.push((d > 0 ? "+" : "") + short(d)); } }
-  chart("cWf", { type: "bar", data: { labels: steps.map(s => s[0].split(" ")), datasets: [{ data, backgroundColor: col, borderRadius: 3 }] }, plugins: [labels(i => txt[i])],
-    options: { layout: { padding: { top: 18 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => steps[c.dataIndex][1] == null ? usd(steps[c.dataIndex][2], 2) : sgn(steps[c.dataIndex][1], 2) } } }, scales: { y: { noLog: true, ticks: { callback: v => short(v) } }, x: { grid: { display: false } } } } });
+  chart("cWf", { type: "bar", data: { labels: steps.map(s => s[0].split(" ")), datasets: [{ data, backgroundColor: col, borderRadius: 3, minBarLength: 2 }] }, plugins: [labels(i => txt[i])],
+    options: { layout: { padding: { top: 18 } }, onClick: (e, els, ch) => { const k = at(e, ch); if (k) setTimeout(() => toggleWf(k)); }, onHover: (e, els, ch) => { ch.canvas.style.cursor = at(e, ch) ? "pointer" : "default"; },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const s = steps[c.dataIndex]; if (s[1] == null) return usd(s[2], 2); return s[3] && !WF.has(s[3]) ? [sgn(s[1], 2), ...groups[s[3]].parts.map(p => `${p[0]}: ${sgn(p[1], 2)}`)] : sgn(s[1], 2); } } } }, scales: { y: { noLog: true, ticks: { callback: v => short(v) } }, x: { grid: { display: false } } } } });
   const L = R.per.map(p => p.label);
   chart("cRet", { type: "bar", data: { labels: L, datasets: [{ label: "Invested money", data: R.per.map(p => p.ret * 100), backgroundColor: css("--accent"), borderRadius: 3 }, { label: "Including cash", data: R.per.map(p => p.aret * 100), backgroundColor: css("--neutral"), borderRadius: 3 }] },
     plugins: [labels((i, d) => pct(d ? R.per[i].aret : R.per[i].ret))], options: { layout: { padding: { top: 18 } }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(1) + "%" } } }, scales: { y: { ticks: { callback: v => v + "%" } }, x: { grid: { display: false } } } } });
@@ -684,7 +696,8 @@ function stockTable() {
     const L = R.T.filter(t => t.symbol === s && t.c !== "int" && t.c !== "skip" && t.n > P.a && t.n <= P.b).reverse();
     return `<tr class="sub"><td colspan="9"><table><thead><tr><th>Date</th><th class="l">Action</th><th>Shares</th><th>Price</th><th>Amount</th></tr></thead><tbody>` + (L.map(t => `<tr><td>${t.date}</td><td class="l">${esc(t.action)}</td><td>${t.dq ? (t.dq > 0 ? "+" : "−") + Math.abs(t.dq).toLocaleString("en-US", { maximumFractionDigits: 4 }) : ""}</td><td>${t.price ? "$" + t.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : ""}</td><td class="${cls(t.amt)}">${t.amt ? usd(t.amt, 2) : ""}</td></tr>`).join("") || `<tr><td colspan="5">No transactions in this period</td></tr>`) + `</tbody></table></td></tr>`;
   };
-  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Realized gain</th><th>Unrealized gain</th><th>Dividends, net</th><th>Total gain</th><th>Return</th><th>Points</th></tr></thead><tbody>`
+  const since = `since ${new Date((P.a + 1) * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })},<br>or purchase if later`;
+  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain on shares sold<div class="soft">${since}</div></th><th>Gain on shares still held<div class="soft">${since}</div></th><th>Dividends, net</th><th>Total gain</th><th>Return</th><th>Points</th></tr></thead><tbody>`
     + P.rows.map(r => { const o = OPEN.has(r.s); return `<tr><td><button class="exp" data-stock="${esc(r.s)}" aria-expanded="${o}">${o ? "▾" : "▸"} ${esc(r.s)}${r.est ? "*" : ""}</button></td>${held(r.v0, r.q0)}${held(r.v1, r.q1)}${money(realized(r))}${money(r.unr)}${money(net(r))}${money(r.gain)}<td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>${o ? list(r.s) : ""}`; }).join("")
     + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td>${money(sum(P.rows, realized))}${money(sum(P.rows, r => r.unr))}${money(sum(P.rows, net))}${money(P.stockGain)}<td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
 }
