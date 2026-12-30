@@ -11,8 +11,8 @@
 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#16202b;--soft:#5b6875;--line:#dbe1e7;--accent:#1f5f99;--gain:#157a6e;--loss:#b4482a;--neutral:#74818e;--warn:#fff4d6;--warnink:#6b4e00}
-@media (prefers-color-scheme:dark){:root{--bg:#11171d;--card:#1a222b;--ink:#e8edf2;--soft:#9aa8b5;--line:#2c3742;--accent:#6fb0ea;--gain:#4fc3b0;--loss:#ee8a68;--neutral:#8b98a5;--warn:#3a2f10;--warnink:#f3d98b}}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202b;--soft:#5b6875;--line:#dbe1e7;--accent:#1f5f99;--gain:#157a6e;--loss:#b4482a;--neutral:#74818e;--cash:#9bdc9f;--warn:#fff4d6;--warnink:#6b4e00}
+@media (prefers-color-scheme:dark){:root{--bg:#11171d;--card:#1a222b;--ink:#e8edf2;--soft:#9aa8b5;--line:#2c3742;--accent:#6fb0ea;--gain:#4fc3b0;--loss:#ee8a68;--neutral:#8b98a5;--cash:#cdf3b4;--warn:#3a2f10;--warnink:#f3d98b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
@@ -54,6 +54,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 #chip{font-size:13px;color:var(--soft)}
 td input{width:105px;text-align:right;padding:4px 7px;min-height:32px}
 td button.exp{border-color:transparent;background:none;padding:4px 6px;font-weight:600;white-space:nowrap}
+#yrTable button.exp{margin-left:-7px;font-weight:400}
+tr.part td{color:var(--soft);font-size:14px}
+tr.part td:first-child{padding-left:30px}
 #txTable{max-height:480px;overflow:auto}
 #txTable th{position:sticky;top:0;background:var(--card)}
 tr.sub>td{background:var(--bg);padding:6px 9px 12px 26px}
@@ -101,14 +104,14 @@ td input.est{border-color:var(--loss)}
     <div class="card">
       <h2 id="stTitle">Return split by stock</h2>
       <div class="seg" id="metric" style="margin:8px 0">
-        <button data-m="pts">Points of total return</button><button data-m="gain">Gain ($)</button><button data-m="ret">Own return (%)</button>
+        <button data-m="pts">Impact on portfolio return (%)</button><button data-m="gain">Gain ($)</button><button data-m="ret">Return (%)</button>
       </div>
       <div class="soft" id="mNote" style="margin-bottom:8px"></div>
       <div class="cv" id="stBox"><canvas id="cSt"></canvas></div>
     </div>
     <div class="card"><div class="scroll" id="stTable"></div>
       <p class="soft">Click a stock to see its transactions in the selected period. “Gain on shares sold” and “Gain on shares still held” count only what happened in the selected period: from the price at its start, or from the purchase price if bought later, with the oldest shares sold first. They are not the realized and unrealized gains on your tax forms or at Schwab, which start from the original purchase price. “Dividends, net” is after foreign tax and fees.</p>
-      <p class="soft">“Points” add up to the total return. † means the stock was held for only part of the period, so its return is the actual gain while held, not a yearly rate. * means a price was estimated.</p></div>
+      <p class="soft">“Impact on portfolio return” adds up to the total return. † means the stock was held for only part of the period, so its return is the actual gain while held, not a yearly rate. * means a price was estimated.</p></div>
   </section>
 
   <section id="t-cash" class="hide">
@@ -648,6 +651,13 @@ function render() {
 const WF = new Set(); // expanded columns in the change-in-balance chart
 function toggleWf(k) { if (!WF.delete(k)) WF.add(k); rOverview(); }
 $("wfBtns").onclick = e => { const k = e.target.closest("[data-wf]")?.dataset.wf; if (!k) return; toggleWf(k); document.querySelector(`[data-wf="${k}"]`)?.focus({ preventScroll: true }); };
+const TB = new Set(); // expanded rows in the year-by-year table
+$("yrTable").onclick = e => {
+  const k = e.target.closest("[data-grp]")?.dataset.grp; if (!k) return;
+  if (!TB.delete(k)) TB.add(k);
+  const x = $("yrTable").scrollLeft; rOverview(); $("yrTable").scrollLeft = x;
+  document.querySelector(`[data-grp="${k}"]`)?.focus({ preventScroll: true });
+};
 function rOverview() {
   const P = cur(), all = P === R.all, yr = v => new Date(v * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   $("kpis").innerHTML = [["Ending balance", usd(P.end), yr(P.b)], ["Gain incl. dividends", sgn(P.price + P.div + P.fee), "before transfers"], [all && R.multi ? "CAGR on invested money" : "Return on invested money", pct(P.ret), `average invested ${short(P.inv)}`], ["Return including cash", pct(P.aret), all && R.multi ? "per year" : "for the period"], ["Interest rate on cash", pct(P.rate, 2), `average cash ${short(P.cash)}`]]
@@ -672,11 +682,13 @@ function rOverview() {
     plugins: [labels((i, d) => pct(d ? R.per[i].aret : R.per[i].ret))], options: { layout: { padding: { top: 18 } }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(1) + "%" } } }, scales: { y: { ticks: { callback: v => v + "%" } }, x: { grid: { display: false } } } } });
   $("balNote").textContent = "Month ends where every price is known";
   const mon = n => new Date(n * 864e5).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-  chart("cBal", { type: "bar", data: { labels: R.bal.map(b => mon(b.n)), datasets: [{ label: "Invested", data: R.bal.map(b => b.inv), backgroundColor: css("--accent") }, { label: "Cash", data: R.bal.map(b => b.cash), backgroundColor: css("--gain") }].map(d => ({ ...d, categoryPercentage: 0.9, barPercentage: 0.95 })) },
+  chart("cBal", { type: "bar", data: { labels: R.bal.map(b => mon(b.n)), datasets: [{ label: "Invested", data: R.bal.map(b => b.inv), backgroundColor: css("--accent") }, { label: "Cash", data: R.bal.map(b => b.cash), backgroundColor: css("--cash") }].map(d => ({ ...d, categoryPercentage: 0.9, barPercentage: 0.95 })) },
     options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { title: c => yr(R.bal[c[0].dataIndex].n), label: c => c.dataset.label + ": " + usd(c.parsed.y), footer: c => "Total: " + usd(sum(c, x => x.parsed.y)) } } },
       scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { stacked: true, noLog: true, ticks: { callback: v => short(v) } } } } });
   const cols = [...R.per, R.all], row = (n, f, c) => `<tr class="${c || ""}"><td>${n}</td>${cols.map(p => `<td>${f(p)}</td>`).join("")}</tr>`, sg = k => p => `<span class="${cls(p[k])}">${sgn(p[k])}</span>`;
-  $("yrTable").innerHTML = `<table><thead><tr><th></th>${cols.map(p => `<th>${p.label}</th>`).join("")}</tr></thead><tbody>` + row("Starting balance", p => usd(p.start)) + row("Transfers in", sg("tin")) + row("Transfers out", sg("tout")) + row("Interest", sg("int")) + row("Price gain/loss", sg("price")) + row("Dividends", sg("div")) + row("Taxes and fees", sg("fee")) + row("Ending balance", p => usd(p.end), "tot")
+  // a combined row, with its parts listed underneath when expanded
+  const grp = (k, name, parts) => { const o = TB.has(k); return row(`<button class="exp" data-grp="${k}" aria-expanded="${o}">${o ? "▾" : "▸"} ${name}</button>`, p => { const v = sum(parts, x => p[x[1]]); return `<span class="${cls(v)}">${sgn(v)}</span>`; }) + (o ? parts.map(x => row(x[0], sg(x[1]), "part")).join("") : ""); };
+  $("yrTable").innerHTML = `<table><thead><tr><th></th>${cols.map(p => `<th>${p.label}</th>`).join("")}</tr></thead><tbody>` + row("Starting balance", p => usd(p.start)) + grp("xfer", "Net transfers", [["Transfers in", "tin"], ["Transfers out", "tout"]]) + row("Price gain/loss", sg("price")) + grp("etc", "Dividends, etc.", [["Dividends", "div"], ["Interest", "int"], ["Taxes and fees", "fee"]]) + row("Ending balance", p => usd(p.end), "tot")
     + row("Average cash", p => usd(p.cash)) + row("Interest rate on cash", p => pct(p.rate, 2)) + row("Average invested", p => usd(p.inv)) + row("Return on invested money", p => pct(p.ret), "tot") + row("Return including cash", p => pct(p.aret)) + `</tbody></table><p class="soft">Yearly returns are for the days covered. The All column chains them${R.multi ? " into a yearly rate (CAGR)" : ""}.</p>`;
 }
 function line(id, ds, tick, tip, extra = {}) {
@@ -686,13 +698,13 @@ function line(id, ds, tick, tip, extra = {}) {
 function rStocks() {
   const P = cur(), m = S.set.metric, all = P === R.all;
   document.querySelectorAll("#metric button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-  $("mNote").textContent = { pts: "How much each stock added to or took from the total return. The points add up to the total. A large holding with a modest return can count for more than a small one with a big return.", gain: "Dollars gained or lost on each stock in this period, including dividends.", ret: "How well each stock did on the money you had in it, whatever the size of the holding. These do not add up to the total." }[m];
+  $("mNote").textContent = { pts: "How much each stock added to or took from the portfolio’s total return. These add up to the total. A large holding with a modest return can count for more than a small one with a big return.", gain: "Dollars gained or lost on each stock in this period, including dividends.", ret: "How well each stock did on the money you had in it, whatever the size of the holding. These do not add up to the total." }[m];
   $("stTitle").textContent = `Split by stock, ${all ? "all years" : P.label}: total ${pct(P.ret)}${all && R.multi ? " a year" : ""}`;
   const rows = P.rows.filter(r => r[m] != null).sort((a, b) => b[m] - a[m]);
   $("stBox").style.height = Math.max(200, rows.length * 27 + 50) + "px";
-  const f = r => m === "gain" ? sgn(r.gain) : m === "ret" ? pct(r.ret) + (r.full ? "" : "†") : (r.pts > 0 ? "+" : r.pts < 0 ? "−" : "") + Math.abs(r.pts * 100).toFixed(1);
+  const f = r => m === "gain" ? sgn(r.gain) : m === "ret" ? pct(r.ret) + (r.full ? "" : "†") : (r.pts > 0 ? "+" : r.pts < 0 ? "−" : "") + Math.abs(r.pts * 100).toFixed(1) + "%";
   chart("cSt", { type: "bar", data: { labels: rows.map(r => r.s), datasets: [{ data: rows.map(r => m === "gain" ? r.gain : r[m] * 100), backgroundColor: rows.map(r => css(r[m] < 0 ? "--loss" : "--gain")), borderRadius: 3 }] }, plugins: [labels(i => f(rows[i]), true)],
-    options: { indexAxis: "y", layout: { padding: { right: 70, left: 40 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const r = rows[c.dataIndex]; return [`Gain ${sgn(r.gain)}`, `Return ${pct(r.ret)}${r.full ? "" : " while held"}`, `Points ${(r.pts * 100).toFixed(1)}`]; } } } }, scales: { x: { ticks: { callback: v => m === "gain" ? short(v) : m === "ret" ? v + "%" : v } }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
+    options: { indexAxis: "y", layout: { padding: { right: 70, left: 40 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const r = rows[c.dataIndex]; return [`Gain ${sgn(r.gain)}`, `Return ${pct(r.ret)}${r.full ? "" : " while held"}`, `Impact on portfolio return ${pct(r.pts)}`]; } } } }, scales: { x: { ticks: { callback: v => m === "gain" ? short(v) : v + "%" } }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
   stockTable();
 }
 const OPEN = new Set(); // stocks whose transactions are expanded
@@ -705,7 +717,7 @@ function stockTable() {
     return `<tr class="sub"><td colspan="9"><table><thead><tr><th>Date</th><th class="l">Action</th><th>Shares</th><th>Price</th><th>Amount</th></tr></thead><tbody>` + (L.map(t => `<tr><td>${t.date}</td><td class="l">${esc(t.action)}</td><td>${t.dq ? (t.dq > 0 ? "+" : "−") + Math.abs(t.dq).toLocaleString("en-US", { maximumFractionDigits: 4 }) : ""}</td><td>${t.price ? "$" + t.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : ""}</td><td class="${cls(t.amt)}">${t.amt ? usd(t.amt, 2) : ""}</td></tr>`).join("") || `<tr><td colspan="5">No transactions in this period</td></tr>`) + `</tbody></table></td></tr>`;
   };
   const since = `since ${new Date((P.a + 1) * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })},<br>or purchase if later`;
-  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain on shares sold<div class="soft">${since}</div></th><th>Gain on shares still held<div class="soft">${since}</div></th><th>Dividends, net</th><th>Total gain</th><th>Return</th><th>Points</th></tr></thead><tbody>`
+  $("stTable").innerHTML = `<table><thead><tr><th>Stock</th><th>Start value</th><th>End value</th><th>Gain on shares sold<div class="soft">${since}</div></th><th>Gain on shares still held<div class="soft">${since}</div></th><th>Dividends, net</th><th>Total gain</th><th>Return (%)</th><th>Impact on portfolio<br>return (%)</th></tr></thead><tbody>`
     + P.rows.map(r => { const o = OPEN.has(r.s); return `<tr><td><button class="exp" data-stock="${esc(r.s)}" aria-expanded="${o}">${o ? "▾" : "▸"} ${esc(r.s)}${r.est ? "*" : ""}</button></td>${held(r.v0, r.q0)}${held(r.v1, r.q1)}${money(realized(r))}${money(r.unr)}${money(net(r))}${money(r.gain)}<td class="${cls(r.ret)}">${pct(r.ret)}${r.full ? "" : "†"}</td><td>${(r.pts * 100).toFixed(1)}</td></tr>${o ? list(r.s) : ""}`; }).join("")
     + `<tr class="tot"><td>Total</td><td>${usd(sum(P.rows, r => r.v0))}</td><td>${usd(sum(P.rows, r => r.v1))}</td>${money(sum(P.rows, realized))}${money(sum(P.rows, r => r.unr))}${money(sum(P.rows, net))}${money(P.stockGain)}<td>${pct(P.ret)}</td><td>${(sum(P.rows, r => r.pts) * 100).toFixed(1)}</td></tr></tbody></table>`;
 }
