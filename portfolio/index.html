@@ -54,6 +54,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 #chip{font-size:13px;color:var(--soft)}
 td input{width:105px;text-align:right;padding:4px 7px;min-height:32px}
 td button.exp{border-color:transparent;background:none;padding:4px 6px;font-weight:600;white-space:nowrap}
+#txTable{max-height:480px;overflow:auto}
+#txTable th{position:sticky;top:0;background:var(--card)}
 tr.sub>td{background:var(--bg);padding:6px 9px 12px 26px}
 tr.sub table{width:auto}
 td input.est{border-color:var(--loss)}
@@ -72,8 +74,7 @@ td input.est{border-color:var(--loss)}
     <button data-tab="overview">Overview</button>
     <button data-tab="stocks">By stock</button>
     <button data-tab="cash">Cash &amp; interest</button>
-    <button data-tab="tx">Transactions</button>
-    <button data-tab="prices">Prices</button>
+    <button data-tab="data">Data</button>
   </nav>
 </header>
 <main>
@@ -102,6 +103,7 @@ td input.est{border-color:var(--loss)}
       <div class="seg" id="metric" style="margin:8px 0">
         <button data-m="pts">Points of total return</button><button data-m="gain">Gain ($)</button><button data-m="ret">Own return (%)</button>
       </div>
+      <div class="soft" id="mNote" style="margin-bottom:8px"></div>
       <div class="cv" id="stBox"><canvas id="cSt"></canvas></div>
     </div>
     <div class="card"><div class="scroll" id="stTable"></div>
@@ -117,6 +119,7 @@ td input.est{border-color:var(--loss)}
 
   <section id="t-tx" class="hide">
     <div class="card">
+      <h2 style="margin-bottom:8px">Transactions</h2>
       <div class="seg" style="margin-bottom:8px"><input id="q" placeholder="Search action, symbol, description" aria-label="Search transactions" style="flex:1;min-width:200px">
       <select id="qc" aria-label="Category"></select></div>
       <div class="soft" id="txCount"></div>
@@ -553,7 +556,7 @@ function analyze(acct) {
   }
   // month-end balances where every held stock has a real price
   const bal = [];
-  for (const n of C) { let v = 0, ok = true; for (const s of syms) { const x = val(s, n); if (x.est) { ok = false; break; } v += x.v; } if (ok) bal.push({ n, v: v + cash.get(n) }); }
+  for (const n of C) { let v = 0, ok = true; for (const s of syms) { const x = val(s, n); if (x.est) { ok = false; break; } v += x.v; } if (ok) bal.push({ n, inv: v, cash: cash.get(n) }); }
   const negQ = syms.filter(s => C.some(n => qtyAt(s, n) < -1e-3));
   return { ...base, all: A, multi: !!A && A.days >= 365, ints, cash, bal, negQ, unsure: T.filter(t => !certain(t)).length, minCash: Math.min(...cash.values()) };
 }
@@ -605,12 +608,12 @@ function priceStatus() { // plain-language state of the missing prices
   const hand = R.need.filter(x => mult(x.s) !== 1 || missed(x.s, x.n)), wait = R.need.filter(x => !hand.includes(x));
   const count = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   if (wait.length) L.push(`Waiting for ${count(wait.length, "price")} (${names(wait)}). ` + (!user ? "Sign in to save the request." : S.reqs.size ? "The request is saved in Firebase. Run getSchwabPrices.js to fill it." : "Saving the request…"));
-  if (hand.length) L.push(`${count(hand.length, "price")} could not be looked up (${names(hand)}). Type them in on the Prices tab, or turn on estimates in Settings.`);
+  if (hand.length) L.push(`${count(hand.length, "price")} could not be looked up (${names(hand)}). Type them in on the Data tab, or turn on estimates in Settings.`);
   return L;
 }
 function notes() {
   const N = [];
-  if (!R) N.push(user ? "Nothing saved yet. Load a Transactions file (CSV, JSON or XML) and a Positions CSV to start." : "Load your Schwab files to start. Sign in to save them to Firebase.");
+  if (!R) N.push(user ? "Nothing saved yet. Load your Schwab files on the Data tab to start." : "Load your Schwab files on the Data tab to start. Sign in to save them to Firebase.");
   else if (R.err) N.push(R.err);
   else {
     if (!R.snap) N.push("No Positions file is loaded, so the app assumes the account was empty before the first transaction. Load a Positions CSV to fix the starting balance.");
@@ -625,21 +628,22 @@ function notes() {
     }
     if (R.negQ.length) N.push(`Share counts go below zero for ${R.negQ.join(", ")}. Some history is probably missing.`);
     if (R.snap && R.minCash < -100) N.push(`Rebuilt cash drops to ${usd(R.minCash)}. This can be margin, or a missing or misread transaction.`);
-    if (R.unsure) N.push(`${R.unsure} rows without a stock symbol were counted as transfers but have an unfamiliar action. Check them on the Transactions tab.`);
-    const gap = R.per.find(p => Math.abs(p.gap) > 1); if (gap) N.push(`${gap.label} does not add up by ${usd(gap.gap, 2)}. Check for unusual rows on the Transactions tab.`);
+    if (R.unsure) N.push(`${R.unsure} rows without a stock symbol were counted as transfers but have an unfamiliar action. Check them on the Data tab.`);
+    const gap = R.per.find(p => Math.abs(p.gap) > 1); if (gap) N.push(`${gap.label} does not add up by ${usd(gap.gap, 2)}. Check for unusual rows on the Data tab.`);
   }
   if (!user && S.tx.size) N.push("You are not signed in, so this data disappears when you close the tab.");
   $("note").innerHTML = N.map(esc).join("<br>");
 }
+const partsOf = t => t === "data" ? ["tx", "prices"] : [t]; // the Data tab shows two sections
 function render() {
   document.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); });
-  for (const t of ["overview", "stocks", "cash", "tx", "prices", "settings"]) $("t-" + t).classList.toggle("hide", t !== tab);
+  for (const t of ["overview", "stocks", "cash", "tx", "prices", "settings"]) $("t-" + t).classList.toggle("hide", !partsOf(tab).includes(t));
   const ok = R && !R.err;
-  $("drop").classList.toggle("hide", tab === "settings");
+  $("drop").classList.toggle("hide", tab !== "data");
   $("years").classList.toggle("hide", !ok || !["overview", "stocks"].includes(tab));
-  if (!ok || (!R.all && ["overview", "stocks"].includes(tab))) { if (tab !== "settings") $("t-" + tab).classList.add("hide"); $("years").classList.add("hide"); return; }
+  if (!ok || (!R.all && ["overview", "stocks"].includes(tab))) { if (tab !== "settings") partsOf(tab).forEach(t => $("t-" + t).classList.add("hide")); $("years").classList.add("hide"); return; }
   $("years").innerHTML = [["all", "All years"], ...R.per.map(p => [p.label, p.label + (p.partial ? " (part)" : "")])].map(([k, l]) => `<button data-y="${k}" class="${k === S.set.year ? "on" : ""}">${l}</button>`).join("");
-  ({ overview: rOverview, stocks: rStocks, cash: rCash, tx: rTx, prices: rPrices, settings: () => {} })[tab]();
+  ({ overview: rOverview, stocks: rStocks, cash: rCash, data: () => { rTx(); rPrices(); }, settings: () => {} })[tab]();
 }
 const WF = new Set(); // expanded columns in the change-in-balance chart
 function toggleWf(k) { if (!WF.delete(k)) WF.add(k); rOverview(); }
@@ -667,7 +671,10 @@ function rOverview() {
   chart("cRet", { type: "bar", data: { labels: L, datasets: [{ label: "Invested money", data: R.per.map(p => p.ret * 100), backgroundColor: css("--accent"), borderRadius: 3 }, { label: "Including cash", data: R.per.map(p => p.aret * 100), backgroundColor: css("--neutral"), borderRadius: 3 }] },
     plugins: [labels((i, d) => pct(d ? R.per[i].aret : R.per[i].ret))], options: { layout: { padding: { top: 18 } }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(1) + "%" } } }, scales: { y: { ticks: { callback: v => v + "%" } }, x: { grid: { display: false } } } } });
   $("balNote").textContent = "Month ends where every price is known";
-  line("cBal", [{ label: "Balance", data: R.bal.map(b => ({ x: b.n, y: b.v })), borderColor: css("--accent"), backgroundColor: css("--accent"), pointRadius: 3, borderWidth: 2 }], short, v => usd(v));
+  const mon = n => new Date(n * 864e5).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  chart("cBal", { type: "bar", data: { labels: R.bal.map(b => mon(b.n)), datasets: [{ label: "Invested", data: R.bal.map(b => b.inv), backgroundColor: css("--accent") }, { label: "Cash", data: R.bal.map(b => b.cash), backgroundColor: css("--gain") }].map(d => ({ ...d, categoryPercentage: 0.9, barPercentage: 0.95 })) },
+    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { title: c => yr(R.bal[c[0].dataIndex].n), label: c => c.dataset.label + ": " + usd(c.parsed.y), footer: c => "Total: " + usd(sum(c, x => x.parsed.y)) } } },
+      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { stacked: true, noLog: true, ticks: { callback: v => short(v) } } } } });
   const cols = [...R.per, R.all], row = (n, f, c) => `<tr class="${c || ""}"><td>${n}</td>${cols.map(p => `<td>${f(p)}</td>`).join("")}</tr>`, sg = k => p => `<span class="${cls(p[k])}">${sgn(p[k])}</span>`;
   $("yrTable").innerHTML = `<table><thead><tr><th></th>${cols.map(p => `<th>${p.label}</th>`).join("")}</tr></thead><tbody>` + row("Starting balance", p => usd(p.start)) + row("Transfers in", sg("tin")) + row("Transfers out", sg("tout")) + row("Interest", sg("int")) + row("Price gain/loss", sg("price")) + row("Dividends", sg("div")) + row("Taxes and fees", sg("fee")) + row("Ending balance", p => usd(p.end), "tot")
     + row("Average cash", p => usd(p.cash)) + row("Interest rate on cash", p => pct(p.rate, 2)) + row("Average invested", p => usd(p.inv)) + row("Return on invested money", p => pct(p.ret), "tot") + row("Return including cash", p => pct(p.aret)) + `</tbody></table><p class="soft">Yearly returns are for the days covered. The All column chains them${R.multi ? " into a yearly rate (CAGR)" : ""}.</p>`;
@@ -679,6 +686,7 @@ function line(id, ds, tick, tip, extra = {}) {
 function rStocks() {
   const P = cur(), m = S.set.metric, all = P === R.all;
   document.querySelectorAll("#metric button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("mNote").textContent = { pts: "How much each stock added to or took from the total return. The points add up to the total. A large holding with a modest return can count for more than a small one with a big return.", gain: "Dollars gained or lost on each stock in this period, including dividends.", ret: "How well each stock did on the money you had in it, whatever the size of the holding. These do not add up to the total." }[m];
   $("stTitle").textContent = `Split by stock, ${all ? "all years" : P.label}: total ${pct(P.ret)}${all && R.multi ? " a year" : ""}`;
   const rows = P.rows.filter(r => r[m] != null).sort((a, b) => b[m] - a[m]);
   $("stBox").style.height = Math.max(200, rows.length * 27 + 50) + "px";
@@ -758,7 +766,7 @@ async function syncQueue() {
     log(`Price requests: ${up.length} saved, ${gone.length} removed`);
   } catch (e) { fbErr("Saving the price request failed", e); } finally { busy--; chip(); requestView(); }
 }
-function requestView() { notes(); if (tab === "prices" && R && !R.err) rPrices(); }
+function requestView() { notes(); if (tab === "data" && R && !R.err) rPrices(); }
 
 /* ---------- Firebase ---------- */
 let fs = null, au = null, auth = null, db = null, user = null, busy = 0, failed = "", loaded = false, unsubs = [];
