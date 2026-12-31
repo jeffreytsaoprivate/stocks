@@ -37,7 +37,9 @@
   .range-btn:hover{ color:var(--text); }
   .range-btn.active{ background:var(--accent); color:#0b1710; }
   .roll-toggle{ display:inline-flex; background:#131822; border:1px solid var(--panel-border); border-radius:7px; padding:2px; gap:2px; }
-  .roll-btn{ appearance:none; border:none; background:transparent; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:5px 9px; border-radius:5px; cursor:pointer; }
+  .roll-btn{ appearance:none; border:none; background:transparent; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:5px 9px; border-radius:5px; cursor:pointer; white-space:nowrap; }
+  #famGroup{ max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  #famGroup::-webkit-scrollbar{ display:none; }
   .roll-btn:hover{ color:var(--text); }
   .roll-btn.active{ background:var(--accent); color:#0b1710; }
   .status{ font-size:11.5px; color:var(--text-dim); margin-left:auto; }
@@ -113,6 +115,19 @@
   .methods h3{ font-size:14.5px; margin:22px 0 6px; color:var(--text); }
   .methods code{ font-family:'IBM Plex Mono',monospace; font-size:12px; background:#131822; padding:1px 5px; border-radius:4px; }
 
+  .sym-select{ width:auto; min-width:150px; font-size:12px; padding:5px 8px; }
+  .inst-h{ text-align:center !important; min-width:92px; }
+  .inst-h .lev{ font-size:10.5px; color:var(--text-dim); font-weight:600; }
+  .inst-h .lev.inv{ color:var(--down); }
+  .inst-h .lev.lev2{ color:var(--warn); }
+  td.cellv{ text-align:center; cursor:pointer; min-width:92px; }
+  td.cellv:hover{ outline:1px solid #3a475f; outline-offset:-1px; }
+  td.cellv .eff{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12px; }
+  td.cellv .pq{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text-dim); margin-top:2px; }
+  td.cellv.yes{ background:rgba(89,209,154,.16); } td.cellv.weak{ background:rgba(224,168,95,.14); } td.cellv.opp{ background:rgba(226,104,126,.16); }
+  .legend-inline{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--text-dim); margin-top:8px; }
+  .legend-inline .sw{ display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
+  .inv-note{ color:var(--down); font-weight:600; }
   footer{ padding:0 clamp(12px,4vw,40px) 30px; color:var(--text-dim); font-size:11.5px; }
 
   .loading-overlay{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; background:rgba(10,13,18,0.92); backdrop-filter:blur(3px); transition:opacity .4s ease; }
@@ -152,11 +167,7 @@
       <button class="range-btn" data-tab="methods">Methods</button>
       <button class="range-btn" data-tab="settings">Settings</button>
     </div>
-    <div class="roll-toggle" id="symGroup" title="Index used on the detail tabs">
-      <button class="roll-btn" data-sym="^GSPC">S&amp;P 500</button>
-      <button class="roll-btn" data-sym="^DJI">Dow</button>
-      <button class="roll-btn" data-sym="^IXIC">Nasdaq</button>
-    </div>
+    <select id="symSelect" class="sym-select" title="Index or ETF used on the detail tabs"></select>
     <div class="roll-toggle" id="dataRangeGroup" title="Which years of data the tests use">
       <button class="roll-btn" data-range="all">All data</button>
       <button class="roll-btn" data-range="10">Last 10 yrs</button>
@@ -173,12 +184,34 @@
       <div class="row-label">
         <span class="idx">SUMMARY</span>
         <div class="row-label-wrap">
-          <h2>Each saying, tested on all three indices</h2>
+          <h2>Each saying, tested on each index and ETF</h2>
           <p id="summarySub"></p>
+        </div>
+        <div class="roll-toggle" id="famGroup" style="margin-left:auto" title="Which instruments to show">
+          <button class="roll-btn" data-fam="indices">Indices</button>
+          <button class="roll-btn" data-fam="sp500">S&amp;P 500 ETFs</button>
+          <button class="roll-btn" data-fam="dow">Dow ETFs</button>
+          <button class="roll-btn" data-fam="ndx">Nasdaq-100 ETFs</button>
+          <button class="roll-btn" data-fam="ixic">Composite</button>
+          <button class="roll-btn" data-fam="all">All</button>
         </div>
       </div>
       <div class="panel table-scroll"><table class="summary-table" id="summaryTable"></table></div>
+      <div class="legend-inline">
+        <span><span class="sw" style="background:rgba(89,209,154,.35)"></span>Supported (q &lt; α)</span>
+        <span><span class="sw" style="background:rgba(224,168,95,.35)"></span>Weak (p &lt; α, not after correction)</span>
+        <span><span class="sw" style="background:rgba(226,104,126,.35)"></span>Significant in the opposite direction</span>
+        <span>no tint = not supported · click a cell to open that saying for that instrument</span>
+      </div>
       <p class="note" id="summaryNote"></p>
+    </section>
+    <section>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Effect vs leverage</span>
+          <select id="levSaying" class="sym-select"></select></div>
+        <div class="chart-wrap tall"><canvas id="chart-lev"></canvas></div>
+        <p class="note" id="levNote"></p>
+      </div>
     </section>
   </div>
 
@@ -695,16 +728,25 @@ function benjaminiHochberg(ps){
 // Config & state
 // ===========================================================================
 const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/seasonality-data.js';
-const SYMS = ['^GSPC', '^DJI', '^IXIC'];
-const NAMES = { '^GSPC': 'S&P 500', '^DJI': 'Dow Jones', '^IXIC': 'Nasdaq' };
-const SYM_COLORS = { '^GSPC': '#5fb0e0', '^DJI': '#e0a85f', '^IXIC': '#a78bfa' };
+// Instruments come from the data file (format 2); the fallback covers the original 3-index file.
+let SYMS = [], INST = {}, FAMS = {}, RAW = {};
+const FAMILY_COLORS = { sp500: '#5fb0e0', dow: '#e0a85f', ndx: '#a78bfa', ixic: '#59d19a' };
+const FAMILY_DEFAULT = { sp500: 'S&P 500', dow: 'Dow Jones', ndx: 'Nasdaq-100', ixic: 'Nasdaq Composite' };
+const FALLBACK_INSTR = [
+  { sym: '^GSPC', family: 'sp500', lev: 1, type: 'index', name: 'S&P 500 index' },
+  { sym: '^DJI',  family: 'dow',   lev: 1, type: 'index', name: 'Dow Jones Industrial Average' },
+  { sym: '^IXIC', family: 'ixic',  lev: 1, type: 'index', name: 'Nasdaq Composite index' },
+];
+const nm = sym => { const i = INST[sym]; return !i ? sym : i.type === 'index' ? (FAMS[i.family] || sym) : sym; };
+const levTxt = l => (l < 0 ? '−' : '') + Math.abs(l) + '×';
+const levCls = l => l < 0 ? 'inv' : Math.abs(l) > 1 ? 'lev2' : '';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DOW = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const CYCLE_NAMES = { 1: 'Post-election', 2: 'Midterm', 3: 'Pre-election', 4: 'Election' };
 const CYCLE_COLORS = { 1: '#7f9cf5', 2: '#e2687e', 3: '#59d19a', 4: '#e0a85f' };
 const SETTINGS_KEY = 'seasonality-settings-v1';
 const DEFAULTS = { sym: '^GSPC', alpha: 0.05, twoSided: false, B: 5000, seed: 42, santaDec: 5, santaJan: 2,
-                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log', period: 'month', range: 'all' };
+                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log', period: 'month', range: 'all', sumFam: 'indices', levSaying: 'sim' };
 let S = { ...DEFAULTS };
 let PREP = {}, RES = {}, charts = {};
 
@@ -724,6 +766,9 @@ const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const rngFor = (sym, tag) => mulberry32(hashStr(S.seed + '|' + sym + '|' + tag));
 const altOf = a => S.twoSided ? 'two' : a;
+// Direction a saying predicts for this instrument: flipped for inverse ETFs.
+const flipAlt = a => a === 'greater' ? 'less' : a === 'less' ? 'greater' : a;
+const altDir = (P, a) => S.twoSided ? 'two' : (P.sign < 0 ? flipAlt(a) : a);
 const altText = a => a === 'greater' ? 'one-sided (>)' : a === 'less' ? 'one-sided (<)' : 'two-sided';
 
 function setLoading(status, detail){ document.getElementById('loadingStatus').textContent = status || ''; document.getElementById('loadingDetail').textContent = detail || ''; }
@@ -752,8 +797,29 @@ function isoWeek(ds){
 function electionDay(y){ for (let d = 2; d <= 8; d++) { const dt = new Date(Date.UTC(y, 10, d)); if (dt.getUTCDay() === 2) return dt.toISOString().slice(0, 10); } }
 function idxOnOrBefore(dates, ds){ let lo = 0, hi = dates.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (dates[mid] <= ds) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
 
+function normalizeData(){
+  const D = SEASONALITY_DATA;
+  FAMS = { ...FAMILY_DEFAULT, ...(D.families || {}) };
+  let list;
+  if (D.format === 2) {
+    list = D.instruments;
+    list.forEach(i => {
+      const sr = D.series[i.sym]; if (!sr) return;
+      const d = [], c = [];
+      sr.c.forEach((v, k) => { if (v !== null && v > 0) { d.push(D.dates[sr.s + k]); c.push(v); } });
+      RAW[i.sym] = { d, c };
+    });
+  } else {
+    list = FALLBACK_INSTR.filter(i => D.series[i.sym]);
+    list.forEach(i => { RAW[i.sym] = { d: D.series[i.sym].d, c: D.series[i.sym].c }; });
+  }
+  list = list.filter(i => RAW[i.sym]);
+  INST = {}; list.forEach(i => INST[i.sym] = i);
+  SYMS = list.map(i => i.sym);
+  if (D.failed && D.failed.length) dbg('Not in data file (download failed): ' + D.failed.join(', '), 'error');
+}
 function prepare(sym){
-  const full = SEASONALITY_DATA.series[sym];
+  const full = RAW[sym];
   if (!full || !full.d || !full.d.length) throw new Error('No data for ' + sym);
   // "Last N years": keep N years plus a 3-month buffer (same as the download script) so the
   // first full year still has a prior October / December close to measure from.
@@ -814,7 +880,8 @@ function prepare(sym){
   }
   monthly.forEach(m => m.lab = m.month);
   const mq = monthly.map(m => ({ key: m.key, year: m.year, lab: (m.month - 1) % 3 + 1, r: m.r }));   // Jan/Apr/Jul/Oct = 1, …
-  return { sym, d, c, lp, N, lastDate, monthKeys, first, last, complete, meLp, monthly, monthlyByKey, mq, weekly, weeklyByKey, quarterly, quarterlyByKey, yearly, daily, y0, y1 };
+  const lev = INST[sym] ? INST[sym].lev : 1;
+  return { sym, lev, sign: Math.sign(lev) || 1, family: INST[sym] ? INST[sym].family : '', d, c, lp, N, lastDate, monthKeys, first, last, complete, meLp, monthly, monthlyByKey, mq, weekly, weeklyByKey, quarterly, quarterlyByKey, yearly, daily, y0, y1 };
 }
 
 // ===========================================================================
@@ -882,7 +949,7 @@ function analyzeSellInMay(P){
     if (o === null || a === null || oc === null) continue;
     rows.push({ year: y, W: a - o, S: oc - a });
   }
-  const d = rows.map(r => r.W - r.S), alt = altOf('greater');
+  const d = rows.map(r => r.W - r.S), alt = altDir(P, 'greater');
   const rng = rngFor(P.sym, 'sim');
   const sf = signFlipTest(d, alt, S.B, rng);
   const pt = oneSampleT(d, alt), wil = wilcoxonSignedRank(d, alt);
@@ -939,7 +1006,7 @@ function analyzeSanta(P){
     if (e > P.last[jk] || e >= P.N) continue;
     events.push({ year: y, s, e });
   }
-  const L = Nd + Nj, alt = altOf('greater');
+  const L = Nd + Nj, alt = altDir(P, 'greater');
   return { events, ...randomWindowTest(P, events, L, alt, S.B, rngFor(P.sym, 'santa')), alt, Nd, Nj };
 }
 
@@ -963,8 +1030,8 @@ function analyzeElections(P){
   const yr = P.yearly;
   const vals = yr.map(y => y.r), cyc = yr.map(y => y.cycle);
   const B = S.B;
-  const pre = groupVsRestTest(vals, cyc.map(c => c === 3), altOf('greater'), B, rngFor(P.sym, 'pre'));
-  const mid = groupVsRestTest(vals, cyc.map(c => c === 2), altOf('less'), B, rngFor(P.sym, 'mid'));
+  const pre = groupVsRestTest(vals, cyc.map(c => c === 3), altDir(P, 'greater'), B, rngFor(P.sym, 'pre'));
+  const mid = groupVsRestTest(vals, cyc.map(c => c === 2), altDir(P, 'less'), B, rngFor(P.sym, 'mid'));
   const kw = kruskalPerm(vals, cyc, Math.min(B, 5000), rngFor(P.sym, 'cyclekw'));
   const byCycle = [1, 2, 3, 4].map(c => { const v = yr.filter(y => y.cycle === c); const r = v.map(x => x.r);
     return { c, n: r.length, mean: mean(r), median: r.length ? median(r) : NaN, up: r.filter(x => x > 0).length, years: v.map(x => x.year) }; });
@@ -979,7 +1046,7 @@ function analyzeElections(P){
   const pres = elections.filter(e => e.type === 'pres'), mids = elections.filter(e => e.type === 'mid');
   const fullMid = mids.filter(e => e.ix + S.postMid < P.N).map(e => ({ s: e.ix, e: e.ix + S.postMid, year: e.year }));
   const fullPres = pres.filter(e => e.ix + S.postElec < P.N).map(e => ({ s: e.ix, e: e.ix + S.postElec, year: e.year }));
-  const postMid = fullMid.length ? randomWindowTest(P, fullMid, S.postMid, altOf('greater'), B, rngFor(P.sym, 'postmid')) : null;
+  const postMid = fullMid.length ? randomWindowTest(P, fullMid, S.postMid, altDir(P, 'greater'), B, rngFor(P.sym, 'postmid')) : null;
   const postPres = fullPres.length ? randomWindowTest(P, fullPres, S.postElec, 'two', B, rngFor(P.sym, 'postpres')) : null;
   if (postMid) postMid.events = fullMid; if (postPres) postPres.events = fullPres;
   const z = (S.twoSided ? normInv(1 - S.alpha / 2) : normInv(1 - S.alpha)) + normInv(0.8);
@@ -999,12 +1066,12 @@ function analyzeOther(P){
   const dq = benjaminiHochberg(dowRows.map(r => r.welch.p)); dowRows.forEach((r, i) => r.q = dq[i]);
   const dowKW = kruskalH(dly.map(x => x.r), dly.map(x => x.dow));
   const mon = dly.filter(x => x.dow === 1).map(x => x.r), notMon = dly.filter(x => x.dow !== 1).map(x => x.r);
-  const monday = { welch: welchT(mon, notMon, altOf('less')), perm: permDiffTest(mon, notMon, altOf('less'), Bd, rngFor(P.sym, 'mon')), n: mon.length };
+  const monday = { welch: welchT(mon, notMon, altDir(P, 'less')), perm: permDiffTest(mon, notMon, altDir(P, 'less'), Bd, rngFor(P.sym, 'mon')), n: mon.length };
   // Turn of month: last trading day of each complete month + first 3 trading days of each month.
   const tom = new Set();
   P.monthKeys.forEach(k => { for (let j = 0; j < 3; j++) { const i = P.first[k] + j; if (i <= P.last[k]) tom.add(i); } if (P.complete.has(k)) tom.add(P.last[k]); });
   const tIn = dly.filter(x => tom.has(x.i)).map(x => x.r), tOut = dly.filter(x => !tom.has(x.i)).map(x => x.r);
-  const tomRes = { welch: welchT(tIn, tOut, altOf('greater')), perm: permDiffTest(tIn, tOut, altOf('greater'), Bd, rngFor(P.sym, 'tom')),
+  const tomRes = { welch: welchT(tIn, tOut, altDir(P, 'greater')), perm: permDiffTest(tIn, tOut, altDir(P, 'greater'), Bd, rngFor(P.sym, 'tom')),
                    nIn: tIn.length, nOut: tOut.length, meanIn: mean(tIn), meanOut: mean(tOut), shareDays: tIn.length / dly.length,
                    shareReturn: sum(tIn) / sum(dly.map(x => x.r)) };
   // January barometer
@@ -1023,15 +1090,15 @@ function analyzeOther(P){
 
 function analyze(sym){
   const t0 = performance.now(), P = PREP[sym];
-  const R = { sym, months: analyzePeriods(P, 'month'), weeks: analyzePeriods(P, 'week'), quarters: analyzePeriods(P, 'quarter'), mq: analyzePeriods(P, 'mq'), sim: analyzeSellInMay(P), santa: analyzeSanta(P), elec: analyzeElections(P), other: analyzeOther(P) };
+  const R = { sym, months: analyzePeriods(P, 'month'), sim: analyzeSellInMay(P), santa: analyzeSanta(P), elec: analyzeElections(P), other: analyzeOther(P) };
   R.tests = buildTests(R);
-  dbg(`${NAMES[sym]}: analysed in ${Math.round(performance.now() - t0)} ms — ${P.monthly.length} months, ${P.yearly.length} full years, ${R.santa.events.length} Santa windows, ${R.elec.elections.length} elections`, 'ok');
+  dbg(`${nm(sym)}: analysed in ${Math.round(performance.now() - t0)} ms — ${P.monthly.length} months, ${P.yearly.length} full years, ${R.santa.events.length} Santa windows, ${R.elec.elections.length} elections`, 'ok');
   return R;
 }
 
 // One row per saying — the primary test behind each verdict.
 function buildTests(R){
-  const M = R.months, sim = R.sim, sa = R.santa, E = R.elec, O = R.other;
+  const M = R.months, sim = R.sim, sa = R.santa, E = R.elec, O = R.other, P = PREP[R.sym];
   const sep = M.per[8];
   const T = [
     { id: 'sim', tab: 'sim', claim: 'Sell in May and go away', sub: 'Nov–Apr beats May–Oct, paired by year',
@@ -1042,20 +1109,20 @@ function buildTests(R){
       test: 'Fisher exact', n: O.janBar.rows.length + ' yrs', dir: 1, alt: altOf('greater'), effect: O.janBar.agree,
       fmt: x => (x * 100).toFixed(0) + '% agree', p: O.janBar.p, oppositeIf: () => { const j = O.janBar; return j.a * j.d < j.b * j.c; } },
     { id: 'sept', tab: 'months', claim: 'September is the worst month', sub: 'September vs the other 11 months',
-      test: 'Permutation of monthly returns', n: sep.n + ' Septembers', dir: -1, alt: altOf('less'), effect: sep.diff, fmt: pp,
-      p: S.twoSided ? sep.pTwo : sep.pLess },
+      test: 'Permutation of monthly returns', n: sep.n + ' Septembers', dir: -1, alt: altDir(P, 'less'), effect: sep.diff, fmt: pp,
+      p: S.twoSided ? sep.pTwo : P.sign < 0 ? sep.pGreater : sep.pLess },
     { id: 'months', tab: 'months', claim: 'Months differ at all', sub: 'Any calendar-month pattern',
       test: 'Kruskal–Wallis', n: M.nMonths + ' months', dir: 0, alt: 'two', effect: M.kw.H, fmt: x => isFinite(x) ? 'H = ' + x.toFixed(1) : '--', p: M.kw.p },
     { id: 'tom', tab: 'other', claim: 'Turn-of-the-month effect', sub: 'Last + first 3 trading days of each month beat other days',
-      test: 'Welch t (daily)', n: O.tom.nIn + ' days', dir: 1, alt: altOf('greater'), effect: O.tom.meanIn - O.tom.meanOut, fmt: x => pp(x, 3) + '/day', p: O.tom.welch.p },
+      test: 'Welch t (daily)', n: O.tom.nIn + ' days', dir: 1, alt: altDir(P, 'greater'), effect: O.tom.meanIn - O.tom.meanOut, fmt: x => pp(x, 3) + '/day', p: O.tom.welch.p },
     { id: 'monday', tab: 'other', claim: 'Monday effect', sub: 'Mondays are weaker than other days',
-      test: 'Welch t (daily)', n: O.monday.n + ' Mondays', dir: -1, alt: altOf('less'), effect: O.monday.welch.diff, fmt: x => pp(x, 3) + '/day', p: O.monday.welch.p },
+      test: 'Welch t (daily)', n: O.monday.n + ' Mondays', dir: -1, alt: altDir(P, 'less'), effect: O.monday.welch.diff, fmt: x => pp(x, 3) + '/day', p: O.monday.welch.p },
     { id: 'pre', tab: 'elections', claim: 'Pre-election year is strongest', sub: 'Year 3 of the presidential term vs other years',
-      test: 'Exact permutation', n: E.byCycle[2].n + ' of ' + E.yr.length + ' yrs', dir: 1, alt: altOf('greater'), effect: E.pre.obs, fmt: pp, p: E.pre.p },
+      test: 'Exact permutation', n: E.byCycle[2].n + ' of ' + E.yr.length + ' yrs', dir: 1, alt: altDir(P, 'greater'), effect: E.pre.obs, fmt: pp, p: E.pre.p },
     { id: 'mid', tab: 'elections', claim: 'Midterm year is weakest', sub: 'Year 2 of the term vs other years',
-      test: 'Exact permutation', n: E.byCycle[1].n + ' of ' + E.yr.length + ' yrs', dir: -1, alt: altOf('less'), effect: E.mid.obs, fmt: pp, p: E.mid.p },
+      test: 'Exact permutation', n: E.byCycle[1].n + ' of ' + E.yr.length + ' yrs', dir: -1, alt: altDir(P, 'less'), effect: E.mid.obs, fmt: pp, p: E.mid.p },
     { id: 'postmid', tab: 'elections', claim: 'Rally after the midterms', sub: `${S.postMid} trading days after midterm election day vs random windows`,
-      test: 'Random-window test', n: (E.postMid ? E.postMid.k : 0) + ' midterms', dir: 1, alt: altOf('greater'),
+      test: 'Random-window test', n: (E.postMid ? E.postMid.k : 0) + ' midterms', dir: 1, alt: altDir(P, 'greater'),
       effect: E.postMid ? E.postMid.excess : NaN, fmt: pp, p: E.postMid ? E.postMid.p : NaN },
     { id: 'postpres', tab: 'elections', claim: 'Unusual move after presidential elections', sub: `${S.postElec} trading days after election day vs random windows`,
       test: 'Random-window test', n: (E.postPres ? E.postPres.k : 0) + ' elections', dir: 0, alt: 'two',
@@ -1063,6 +1130,8 @@ function buildTests(R){
     { id: 'cycle', tab: 'elections', claim: 'Presidential cycle matters at all', sub: 'Any difference between the 4 years of the term',
       test: 'Kruskal–Wallis (permutation)', n: E.yr.length + ' yrs', dir: 0, alt: 'two', effect: E.kw.H, fmt: x => isFinite(x) ? 'H = ' + x.toFixed(1) : '--', p: E.kw.pPerm },
   ];
+  // Inverse ETFs: the saying predicts the opposite sign (January barometer is sign-symmetric).
+  T.forEach(t => { if (t.dir && t.id !== 'jan') { t.dir *= P.sign; t.inv = P.sign < 0; } });
   const q = benjaminiHochberg(T.map(t => t.p));
   T.forEach((t, i) => {
     t.q = q[i];
@@ -1071,6 +1140,13 @@ function buildTests(R){
   return T;
 }
 
+// Week / quarter / month-of-quarter tables are only needed on the Calendar tab — computed on demand.
+function ensurePeriods(R){
+  if (R.weeks) return;
+  const t0 = performance.now(), P = PREP[R.sym];
+  R.weeks = analyzePeriods(P, 'week'); R.quarters = analyzePeriods(P, 'quarter'); R.mq = analyzePeriods(P, 'mq');
+  dbg(`${nm(R.sym)}: week/quarter tables in ${Math.round(performance.now() - t0)} ms`);
+}
 function verdictOf(t){
   if (!isFinite(t.p)) return { c: 'nope', txt: 'Too little data' };
   if (t.q < S.alpha && t.opposite) return { c: 'opp', txt: 'Opposite' };
@@ -1182,49 +1258,97 @@ function histChart(id, nullArr, obs, center, unitMul = 100){
 // ===========================================================================
 // Rendering
 // ===========================================================================
+function summarySyms(){
+  const f = S.sumFam || 'indices';
+  return SYMS.filter(sy => PREP[sy] && (f === 'all' || (f === 'indices' ? INST[sy].type === 'index' : INST[sy].family === f)));
+}
 function renderSummary(){
-  const anyR = RES[S.sym] || RES[SYMS.find(s => RES[s])];
+  const AV = summarySyms().filter(sy => RES[sy]);
+  document.querySelectorAll('#famGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.fam === S.sumFam));
+  const anyR = RES[AV.find(sy => INST[sy].type === 'index')] || RES[AV[0]] || RES[S.sym];
   if (!anyR) return;
+  const anyInv = AV.some(sy => INST[sy].lev < 0);
   document.getElementById('summarySub').textContent =
-    `${rangeLabel()}: ${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · click a row for details`;
-  let h = '<tr><th rowspan="2">Saying</th><th rowspan="2" class="wrap col-test" style="min-width:130px">Primary test</th>';
-  const AV = SYMS.filter(s => RES[s]);
-  AV.forEach(s => { h += `<th class="grp sep" colspan="4" style="color:${SYM_COLORS[s]}">${NAMES[s]}</th>`; });
-  h += '</tr><tr>';
-  AV.forEach(() => { h += '<th class="sep">Effect</th><th>p</th><th>q</th><th style="text-align:left">Verdict</th>'; });
+    `${rangeLabel()}: ${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · ${AV.length} instruments`;
+  let h = '<tr><th>Saying</th><th class="wrap col-test" style="min-width:130px">Primary test</th>';
+  AV.forEach(sy => { const i = INST[sy];
+    h += `<th class="sep inst-h" title="${esc(i.name)}"><div style="color:${FAMILY_COLORS[i.family] || '#e7ebf2'}">${esc(nm(sy))}</div><div class="lev ${levCls(i.lev)}">${i.type === 'index' ? 'index' : levTxt(i.lev)}</div></th>`; });
   h += '</tr>';
   anyR.tests.forEach((t0, i) => {
-    h += `<tr class="clickable" data-tab="${t0.tab}"><td><div class="claim-name">${esc(t0.claim)}</div><div class="claim-sub">${esc(t0.sub)}</div></td>
-          <td class="wrap col-test" style="min-width:130px"><div>${esc(t0.test)}</div><div class="claim-sub">${altText(t0.alt)} · n = ${esc(t0.n)}</div></td>`;
-    AV.forEach(s => {
-      const t = RES[s].tests[i], v = verdictOf(t);
-      const ec = t.dir === 0 ? '' : cls(t.effect * (t.id === 'jan' ? 0 : 1));
-      h += `<td class="num sep ${ec}">${t.fmt(t.effect)}</td><td class="num">${fmtP(t.p)}</td><td class="num">${fmtP(t.q)}</td>
-            <td style="text-align:left"><span class="badge ${v.c}">${v.txt}</span></td>`;
+    const flipNote = anyInv && t0.dir !== 0 && t0.id !== 'jan' && !S.twoSided ? ' · flipped for inverse ETFs' : '';
+    const altT = t0.alt === 'two' ? 'two-sided' : S.twoSided ? 'two-sided' : 'one-sided';
+    h += `<tr><td class="clickable-cell" data-tab="${t0.tab}" style="cursor:pointer"><div class="claim-name">${esc(t0.claim)}</div><div class="claim-sub">${esc(t0.sub)}</div></td>
+          <td class="wrap col-test" style="min-width:130px"><div>${esc(t0.test)}</div><div class="claim-sub">${altT}${flipNote}</div></td>`;
+    AV.forEach(sy => {
+      const t = RES[sy].tests[i], v = verdictOf(t);
+      const ec = t.dir === 0 || t.id === 'jan' ? '' : cls(t.effect);
+      h += `<td class="cellv sep ${v.c}" data-sym="${esc(sy)}" data-tab="${t.tab}" title="${esc(nm(sy))}: ${esc(v.txt)} · n = ${esc(t.n)}${t.inv ? ' · inverse: saying predicts the opposite sign' : ''}">
+              <div class="eff ${ec}">${t.fmt(t.effect)}</div><div class="pq">p ${fmtP(t.p)} · q ${fmtP(t.q)}</div></td>`;
     });
     h += '</tr>';
   });
   document.getElementById('summaryTable').innerHTML = h;
   const nY = anyR.sim.d.length;
   document.getElementById('summaryNote').innerHTML =
-    `<b>How to read this.</b> p = chance of an effect at least this large if the saying were false. q = p adjusted for testing ${anyR.tests.length} sayings at once
-    (Benjamini–Hochberg false-discovery rate, within each index). <span class="badge yes">Supported</span> means q &lt; α; <span class="badge weak">Weak</span> means p &lt; α but not after the correction;
-    <span class="badge nope">No (wrong sign)</span> means the data went the opposite way from the saying. The three indices move together, so agreement across them is not three independent confirmations.
-    With only ~${nY} years of data, most yearly sayings can only be detected if the effect is large — see each tab for the smallest effect the data could reliably detect.` +
+    `<b>How to read this.</b> Each cell: effect, p = chance of an effect at least this large if the saying were false, q = p adjusted for testing ${anyR.tests.length} sayings at once
+    (Benjamini–Hochberg, within each instrument). For <span class="inv-note">inverse ETFs</span> the saying predicts the opposite sign (a Santa rally should make SQQQ fall), so their one-sided tests are flipped;
+    leveraged ETFs should show roughly the index effect times the leverage, minus volatility decay and fees. ETFs use dividend-adjusted prices, indices do not.
+    All instruments in a family are driven by the same index, so agreement across them is <b>not</b> independent confirmation — it mostly shows the effect scaling with leverage.
+    With ~${nY} years of data, yearly sayings can only be detected if the effect is large.` +
     (S.range === '5' ? `<br><b>Last 5 years:</b> with 5 yearly observations an exact two-sided test cannot go below p = 2/2⁵ = 0.0625, and the presidential-cycle tests rest on one or two years per group,
       so most yearly sayings cannot reach significance in this range whatever the data show. Treat this view as descriptive.` : '') +
     (S.range !== 'all' ? `<br>Comparing ranges is informal: the shorter ranges are subsets of the longer ones, not independent tests.` : '');
-  document.querySelectorAll('#summaryTable tr.clickable').forEach(tr => tr.addEventListener('click', () => switchTab(tr.dataset.tab)));
+  document.querySelectorAll('#summaryTable td.cellv').forEach(td => td.addEventListener('click', () => {
+    S.sym = td.dataset.sym; saveSettings(); document.getElementById('symSelect').value = S.sym; switchTab(td.dataset.tab); renderAll(); }));
+  document.querySelectorAll('#summaryTable td.clickable-cell').forEach(td => td.addEventListener('click', () => switchTab(td.dataset.tab)));
+  renderLeverage(AV);
+}
+
+// Effect of one saying against each instrument's leverage, with the line the index effect × leverage would give.
+const LEV_SAYINGS = ['sim', 'santa', 'sept', 'tom', 'monday', 'pre', 'mid', 'postmid', 'postpres'];
+function renderLeverage(AV){
+  const sel = document.getElementById('levSaying');
+  const anyR = RES[AV[0]]; if (!anyR) return;
+  if (!sel.options.length) {
+    sel.innerHTML = LEV_SAYINGS.map(id => { const t = anyR.tests.find(x => x.id === id); return `<option value="${id}">${esc(t.claim)}</option>`; }).join('');
+  }
+  sel.value = S.levSaying;
+  const fams = [...new Set(AV.map(sy => INST[sy].family))];
+  const ds = [];
+  fams.forEach(f => {
+    const members = AV.filter(sy => INST[sy].family === f);
+    const seen = {};
+    const pts = members.map(sy => { const t = RES[sy].tests.find(x => x.id === S.levSaying); const l = INST[sy].lev; seen[l] = (seen[l] || 0) + 1;
+      return { x: l + (seen[l] - 1) * 0.09, y: t.effect * 100, sym: sy, p: t.p, v: verdictOf(t) }; }).filter(p => isFinite(p.y));
+    const col = FAMILY_COLORS[f] || '#e7ebf2';
+    ds.push({ type: 'scatter', label: FAMS[f], data: pts, backgroundColor: pts.map(p => p.v.c === 'yes' ? col : col + '66'),
+      borderColor: col, borderWidth: 1.5, pointRadius: 6, pointHoverRadius: 8 });
+    const idx = members.find(sy => INST[sy].type === 'index') || members.find(sy => INST[sy].lev === 1);
+    if (idx) { const e = RES[idx].tests.find(x => x.id === S.levSaying).effect * 100;
+      if (isFinite(e)) ds.push({ type: 'line', label: FAMS[f] + ' index × leverage', data: [{ x: -3.6, y: -3.6 * e }, { x: 3.6, y: 3.6 * e }],
+        borderColor: col + 'aa', borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0, _ref: true }); }
+  });
+  const t0 = anyR.tests.find(x => x.id === S.levSaying);
+  makeChart('chart-lev', { type: 'scatter', data: { datasets: ds },
+    options: { parsing: false, plugins: { legend: { labels: { boxWidth: 10, filter: it => !ds[it.datasetIndex]._ref } },
+      vlines: { lines: [{ value: 0, color: 'rgba(255,255,255,0.35)', width: 1 }] },
+      tooltip: { filter: it => !it.dataset._ref, callbacks: { label: c => `${nm(c.raw.sym)} (${levTxt(INST[c.raw.sym].lev)}): ${(c.raw.y >= 0 ? '+' : '') + c.raw.y.toFixed(2)} · p = ${fmtP(c.raw.p)} · ${c.raw.v.txt}` } } },
+      scales: { x: { type: 'linear', min: -4, max: 4, ticks: { stepSize: 1, callback: v => Math.abs(v) > 3 ? '' : v === 0 ? '0' : levTxt(v) }, grid: gridOpt, title: { display: true, text: 'daily leverage' } },
+                y: { grid: gridOpt, title: { display: true, text: 'effect (' + (t0.fmt === pp ? 'pp' : 'pp/day') + ')' } } } } });
+  document.getElementById('levNote').innerHTML = AV.length < 3
+    ? 'Choose an ETF family (or All) above to compare leveraged and inverse funds.'
+    : `Filled dots = supported for that instrument. Dashed lines = the index effect multiplied by leverage. Points below the line on the long side (and above it on the inverse side) show volatility decay and fees eating into the effect — strongest for 3× funds and for long windows.`;
 }
 
 function verdictSentence(t){
   const v = verdictOf(t);
-  return `<span class="badge ${v.c}">${v.txt}</span> &nbsp;${esc(t.claim)}: effect ${t.fmt(t.effect)}, p = ${fmtP(t.p)}, q = ${fmtP(t.q)} (${altText(t.alt)}).`;
+  return `<span class="badge ${v.c}">${v.txt}</span> &nbsp;${esc(t.claim)}: effect ${t.fmt(t.effect)}, p = ${fmtP(t.p)}, q = ${fmtP(t.q)} (${altText(t.alt)}${t.inv ? ', <span class="inv-note">flipped for inverse ETF</span>' : ''}).`;
 }
 const testById = (R, id) => R.tests.find(t => t.id === id);
 
 function renderMonths(R){
   const kind = S.period || 'month';
+  if (kind !== 'month') ensurePeriods(R);
   const M = kind === 'week' ? R.weeks : kind === 'quarter' ? R.quarters : kind === 'mq' ? R.mq : R.months, def = M.def, P = PREP[R.sym];
   document.querySelectorAll('#periodGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.period === kind));
   document.querySelectorAll('.periodWord').forEach(el => el.textContent = def.plural);
@@ -1312,7 +1436,7 @@ function card(lbl, val, sub, c = ''){ return `<div class="card"><div class="lbl"
 function renderSim(R){
   const x = R.sim;
   document.getElementById('simVerdict').innerHTML = verdictSentence(testById(R, 'sim')) +
-    `<br><span class="note">Smallest yearly winter-minus-summer gap this many years could detect with 80% power: about ${pp(x.mde)}. Smaller real effects would usually be missed.</span>`;
+    `<br><span class="note">Smallest yearly winter-minus-summer gap this many years could detect with 80% power: about ${(Math.abs(x.mde) * 100).toFixed(1)} pp. Smaller real effects would usually be missed.</span>`;
   document.getElementById('simCards').innerHTML =
     card('Years', x.d.length, `${x.rows[0]?.year}–${x.rows[x.rows.length - 1]?.year}`) +
     card('Mean Nov–Apr', pctLog(x.meanW), '', cls(x.meanW)) +
@@ -1403,7 +1527,7 @@ function eventChart(id, ev, events, subId){
 function renderElections(R){
   const E = R.elec;
   document.getElementById('elecVerdict').innerHTML = ['pre', 'mid', 'postmid', 'postpres', 'cycle'].map(id => verdictSentence(testById(R, id))).join('<br>') +
-    `<br><span class="note">With ${E.byCycle[2].n} pre-election years against ${E.yr.length - E.byCycle[2].n} others, only a gap of roughly ${pp(E.mdeGroup)} per year or more could be detected reliably (80% power).</span>`;
+    `<br><span class="note">With ${E.byCycle[2].n} pre-election years against ${E.yr.length - E.byCycle[2].n} others, only a gap of roughly ${(Math.abs(E.mdeGroup) * 100).toFixed(1)} pp per year or more could be detected reliably (80% power).</span>`;
   const pm = E.postMid, pr = E.postPres;
   document.getElementById('elecCards').innerHTML =
     card('Pre-election yr vs others', pp(E.pre.obs), `p = ${fmtP(E.pre.p)} · exact (${E.pre.nullArr.length} splits)`, cls(E.pre.obs)) +
@@ -1445,7 +1569,7 @@ function renderOther(R){
   document.getElementById('tomCards').innerHTML =
     card('Turn-of-month days', pctLog(T.meanIn, 3), `${T.nIn} days · mean per day`, cls(T.meanIn)) +
     card('Other days', pctLog(T.meanOut, 3), `${T.nOut} days · mean per day`, cls(T.meanOut)) +
-    card('Welch p', fmtP(T.welch.p), altText(altOf('greater'))) + card('Permutation p', fmtP(T.perm.p), 'shuffled days');
+    card('Welch p', fmtP(T.welch.p), altText(altDir(PREP[R.sym], 'greater'))) + card('Permutation p', fmtP(T.perm.p), 'shuffled days');
   document.getElementById('tomNote').innerHTML = verdictSentence(testById(R, 'tom')) +
     ` These days are ${(T.shareDays * 100).toFixed(0)}% of trading days but produced ${isFinite(T.shareReturn) ? (T.shareReturn * 100).toFixed(0) + '%' : '--'} of the total log return.`;
   const J = O.janBar;
@@ -1460,8 +1584,8 @@ function renderOther(R){
 function renderMethods(){
   document.getElementById('methodsText').innerHTML = `
   <h3>Data</h3>
-  <p>Daily closing levels of the S&amp;P 500 (<code>^GSPC</code>), Dow Jones Industrial Average (<code>^DJI</code>) and Nasdaq Composite (<code>^IXIC</code>) from Yahoo Finance.
-  These are price indices — dividends are not included. All returns are <b>log returns</b> (ln of the price ratio), so they add up across periods; percentages shown are log returns × 100,
+  <p>Daily closes from Yahoo Finance for the S&amp;P 500 (<code>^GSPC</code>), Dow Jones Industrial Average (<code>^DJI</code>), Nasdaq-100 (<code>^NDX</code>) and Nasdaq Composite (<code>^IXIC</code>)
+  indices and their major ETFs (plain, 2×, 3×, −1×, −2×, −3×). Indices are price-only; ETFs use dividend- and split-adjusted closes. All returns are <b>log returns</b> (ln of the price ratio), so they add up across periods; percentages shown are log returns × 100,
   which is very close to ordinary % change for moves of a few percent. A month or year is only used once it is complete.</p>
 
   <h3>Why one-sided tests (by default)</h3>
@@ -1491,26 +1615,58 @@ function renderMethods(){
   <p><b>Turn of the month, Monday effect.</b> Daily returns; Welch's t-test (large samples), with a permutation test as a check. The day-of-week table compares each weekday with the rest (two-sided, FDR-corrected).</p>
   <p><b>January barometer.</b> 2×2 table of January's sign vs the sign of February–December; Fisher's exact test for a positive association.</p>
 
+  <h3>ETFs, leveraged and inverse funds</h3>
+  <p>Each fund is analysed exactly like an index, using its split- and dividend-adjusted closing price (so plain ETFs include dividends; the indices do not, which makes ETF returns slightly higher).
+  Leveraged and inverse funds reset their leverage <b>every day</b>, so over longer windows they do not deliver exactly 2× or −3× the index: in choppy markets they lose ground (volatility decay),
+  and they charge roughly 0.9% a year. The "Effect vs leverage" chart on the Summary shows how far each fund falls from index effect × leverage.</p>
+  <p><b>Direction for inverse funds.</b> If a saying is true for the index, it predicts the opposite for an inverse fund (a Santa rally means SQQQ falls; Sell in May means SH does better in summer).
+  One-sided tests are therefore flipped for funds with negative leverage, and "wrong sign" is judged against the flipped direction. The January barometer is symmetric (a down January for SH means an up January for the index) and is not flipped.</p>
+  <p><b>Not independent evidence.</b> Every fund in a family is driven by the same index on the same days, so the same verdict across SPY, SSO, UPRO and SH is one finding seen through different leverage, not four confirmations.
+  Funds launched recently (e.g. QQQM, 2020) have short histories and many tests will show "too little data".</p>
+
   <h3>Multiple testing</h3>
   <p>Testing a dozen sayings means about one in twenty would look "significant" at α = 0.05 by chance even if all were false. The Summary therefore reports
-  <b>q-values</b> (Benjamini–Hochberg false-discovery-rate adjustment across the ${RES[SYMS[0]] ? RES[SYMS[0]].tests.length : 12} sayings, separately for each index). A saying is marked
+  <b>q-values</b> (Benjamini–Hochberg false-discovery-rate adjustment across the 12 sayings, separately for each instrument). A saying is marked
   <span class="badge yes">Supported</span> only when q &lt; α. <span class="badge weak">Weak</span> means p &lt; α but not after the correction.</p>
 
   <h3>Limits — read before trading on any of this</h3>
   <p>• <b>Small samples.</b> Fifteen years means fifteen Sell-in-May comparisons, fifteen Santa windows and three or four of each presidential-cycle year. Only large effects can be detected; "not supported" usually means "not enough evidence", not "proven false". Re-run the download with more years (<code>node getSeasonality.js 30</code>) for more power.</p>
-  <p>• <b>Correlated indices.</b> The three indices move together, so the same result on all three is not three independent confirmations.</p>
+  <p>• <b>Correlated instruments.</b> The indices move together and every ETF follows its index, so the same result across many of them is not independent confirmation.</p>
   <p>• <b>Data snooping.</b> These sayings became famous because they worked in some past period. This data is (mostly) after they were popularised, which makes it a fair out-of-sample test — but small samples cut both ways.</p>
   <p>• <b>Strategy chart.</b> Being out of the market earns 0% here; in reality cash or bonds earn interest, and trading has costs and taxes.</p>
   <p>• <b>Not investment advice.</b> Statistical significance is not the same as an effect large and reliable enough to trade on.</p>
   <p>Random draws use a fixed seed (Settings) so results are reproducible; changing the seed changes p-values only slightly.</p>`;
 }
 
-function renderAll(){
-  const R = RES[S.sym];
-  document.querySelectorAll('.symName').forEach(el => { el.textContent = NAMES[S.sym] + ' · ' + PREP[S.sym].d[0] + ' → ' + PREP[S.sym].lastDate; });
-  document.querySelectorAll('#symGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.sym === S.sym));
+// Compute (and cache) results for whatever is on screen, a few instruments at a time so the page stays responsive.
+let renderToken = 0;
+async function renderAll(){
+  const my = ++renderToken;
+  const need = [...new Set([S.sym, ...summarySyms()])].filter(sy => PREP[sy] && !RES[sy]);
+  const t0 = performance.now();
+  for (let k = 0; k < need.length; k++) {
+    document.getElementById('status').textContent = `Computing ${k + 1}/${need.length}: ${nm(need[k])}…`;
+    await new Promise(r => setTimeout(r, 0));
+    if (my !== renderToken) return;            // a newer request superseded this one
+    if (!RES[need[k]]) RES[need[k]] = analyze(need[k]);
+  }
+  if (my !== renderToken) return;
+  document.getElementById('status').textContent = need.length ? `computed ${need.length} in ${((performance.now() - t0) / 1000).toFixed(1)} s · settings saved` : 'settings saved';
+  const R = RES[S.sym], inst = INST[S.sym];
+  const desc = inst.type === 'index' ? inst.name : `${S.sym} · ${levTxt(inst.lev)} ${FAMS[inst.family]} · ${inst.name}`;
+  document.querySelectorAll('.symName').forEach(el => {
+    el.innerHTML = esc(desc) + ' · ' + PREP[S.sym].d[0] + ' → ' + PREP[S.sym].lastDate +
+      (inst.lev < 0 ? ' · <span class="inv-note">inverse ETF: each saying predicts the opposite sign</span>' : ''); });
+  document.getElementById('symSelect').value = S.sym;
   document.querySelectorAll('#dataRangeGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.range === S.range));
   renderSummary(); renderMonths(R); renderSim(R); renderSanta(R); renderElections(R); renderOther(R); renderMethods();
+}
+function fillSymSelect(){
+  const sel = document.getElementById('symSelect');
+  sel.innerHTML = Object.keys(FAMS).filter(f => SYMS.some(sy => INST[sy].family === f && PREP[sy])).map(f =>
+    `<optgroup label="${esc(FAMS[f])}">` + SYMS.filter(sy => INST[sy].family === f && PREP[sy]).map(sy =>
+      `<option value="${esc(sy)}">${esc(nm(sy))}${INST[sy].type === 'index' ? ' (index)' : ' · ' + levTxt(INST[sy].lev)}</option>`).join('') + '</optgroup>').join('');
+  sel.value = S.sym;
 }
 
 // ===========================================================================
@@ -1532,26 +1688,23 @@ function scheduleRecompute(){
   saveSettings();
   document.getElementById('status').textContent = 'Recomputing…';
   clearTimeout(recomputeTimer);
-  recomputeTimer = setTimeout(() => { computeAll(); renderAll(); }, 250);
+  recomputeTimer = setTimeout(() => { RES = {}; renderAll(); }, 250);
 }
 function buildPrep(){
   PREP = {}; RES = {};
   SYMS.forEach(s => {
-    try { PREP[s] = prepare(s); dbg(`${NAMES[s]}: ${PREP[s].N} days, ${PREP[s].d[0]} → ${PREP[s].lastDate} (range: ${S.range === 'all' ? 'all data' : 'last ' + S.range + ' yrs'})`, 'ok'); }
+    try { PREP[s] = prepare(s); dbg(`${nm(s)}: ${PREP[s].N} days, ${PREP[s].d[0]} → ${PREP[s].lastDate} (range: ${S.range === 'all' ? 'all data' : 'last ' + S.range + ' yrs'})`, 'ok'); }
     catch (e) { dbg(`${s}: ${e.message}`, 'error'); }
   });
   if (!PREP[S.sym]) S.sym = SYMS.find(s => PREP[s]);
+  if (document.getElementById('symSelect')) fillSymSelect();
 }
 function rangeLabel(){
-  const f = SEASONALITY_DATA.series[SYMS[0]] || SEASONALITY_DATA.series[S.sym];
+  const f = RAW[SYMS[0]] || RAW[S.sym];
   const yrs = f ? ((Date.parse(f.d[f.d.length - 1]) - Date.parse(f.d[0])) / (365.25 * 86400000)) : NaN;
   return S.range === 'all' ? `all data (~${Math.round(yrs)} yrs)` : `last ${S.range} years`;
 }
-function computeAll(){
-  const t0 = performance.now();
-  SYMS.forEach(s => { if (PREP[s]) RES[s] = analyze(s); });
-  document.getElementById('status').textContent = `computed in ${((performance.now() - t0) / 1000).toFixed(1)} s · settings saved`;
-}
+
 function switchTab(tab){
   document.querySelectorAll('#tabGroup .range-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
@@ -1559,13 +1712,15 @@ function switchTab(tab){
 }
 function wire(){
   document.getElementById('tabGroup').addEventListener('click', e => { const b = e.target.closest('.range-btn'); if (b) switchTab(b.dataset.tab); });
-  document.getElementById('symGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sym = b.dataset.sym; saveSettings(); renderAll(); });
+  document.getElementById('symSelect').addEventListener('change', e => { S.sym = e.target.value; saveSettings(); renderAll(); });
+  document.getElementById('famGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sumFam = b.dataset.fam; saveSettings(); renderAll(); });
+  document.getElementById('levSaying').addEventListener('change', e => { S.levSaying = e.target.value; saveSettings(); renderLeverage(summarySyms().filter(sy => RES[sy])); });
   document.getElementById('dataRangeGroup').addEventListener('click', e => {
     const b = e.target.closest('.roll-btn'); if (!b || b.dataset.range === S.range) return;
     S.range = b.dataset.range; saveSettings();
     document.querySelectorAll('#dataRangeGroup .roll-btn').forEach(x => x.classList.toggle('active', x.dataset.range === S.range));
     document.getElementById('status').textContent = 'Recomputing…';
-    setTimeout(() => { buildPrep(); computeAll(); renderAll(); }, 30);
+    setTimeout(() => { buildPrep(); renderAll(); }, 30);
   });
   document.getElementById('periodGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.period = b.dataset.period; saveSettings(); renderMonths(RES[S.sym]); });
   document.getElementById('simScaleGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.simScale = b.dataset.scale; saveSettings(); renderSim(RES[S.sym]); });
@@ -1592,12 +1747,14 @@ async function boot(){
     if (typeof SEASONALITY_DATA === 'undefined') await loadScript(DATA_URL);
     if (typeof SEASONALITY_DATA === 'undefined') throw new Error('SEASONALITY_DATA missing — run getSeasonality.js');
     dbg('Data generated ' + SEASONALITY_DATA.generatedAt + ' · ' + SEASONALITY_DATA.yearsOfHistory + ' years requested');
+    normalizeData();
     buildPrep();
+    if (!PREP[S.sym]) throw new Error('No usable price series in the data file');
     document.getElementById('asOf').textContent = 'data through ' + PREP[S.sym].lastDate + ' · generated ' + String(SEASONALITY_DATA.generatedAt).slice(0, 10);
     setLoading('Running statistical tests…', `${S.B.toLocaleString()} random draws per test`);
     await new Promise(r => setTimeout(r, 30));
-    computeAll();
-    fillSettingsForm(); wire(); renderAll();
+    fillSymSelect(); fillSettingsForm(); wire();
+    await renderAll();
     hideLoading();
   } catch (e) {
     dbg(e.stack || e.message, 'error');
