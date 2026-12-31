@@ -97,6 +97,8 @@
   .claim-name{ font-weight:600; }
   .claim-sub{ font-size:11.5px; color:var(--text-dim); margin-top:2px; white-space:normal; }
   .heat td{ padding:5px 6px; font-size:11.5px; }
+  .heat.dense td, .heat.dense th{ padding:3px 3px; font-size:9.5px; min-width:30px; }
+  .stars{ color:#f2d15c; font-weight:700; }
 
   .settings-grid{ display:grid; gap:16px; max-width:860px; }
   .set-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; padding:6px 0; }
@@ -142,7 +144,7 @@
   <div class="controls">
     <div class="range-group" id="tabGroup">
       <button class="range-btn active" data-tab="summary">Summary</button>
-      <button class="range-btn" data-tab="months">Months</button>
+      <button class="range-btn" data-tab="months">Calendar</button>
       <button class="range-btn" data-tab="sim">Sell in May</button>
       <button class="range-btn" data-tab="santa">Santa rally</button>
       <button class="range-btn" data-tab="elections">Elections</button>
@@ -178,20 +180,24 @@
   <!-- ======================= MONTHS ======================= -->
   <div class="view" id="view-months">
     <section>
-      <div class="row-label"><span class="idx">MONTHS</span><div class="row-label-wrap"><h2>Average return by calendar month</h2><p class="symName"></p></div></div>
+      <div class="row-label"><span class="idx">CALENDAR</span><div class="row-label-wrap"><h2 id="periodTitle">Average return by calendar month</h2><p class="symName"></p></div>
+        <div class="roll-toggle" id="periodGroup" style="margin-left:auto">
+          <button class="roll-btn" data-period="week">Week</button><button class="roll-btn" data-period="month">Month</button><button class="roll-btn" data-period="quarter">Quarter</button>
+        </div></div>
       <div class="verdict-box" id="monthsVerdict"></div>
     </section>
     <section class="grid2">
       <div class="panel">
-        <div class="panel-head"><span class="sym">Mean monthly return ± 95% CI</span><span class="sub" id="monthsChartSub"></span></div>
+        <div class="panel-head"><span class="sym" id="periodChartTitle">Mean monthly return ± 95% CI</span><span class="sub" id="monthsChartSub"></span></div>
         <div class="chart-wrap"><canvas id="chart-months"></canvas></div>
-        <p class="note">Bars outlined in white differ from the other months after the false-discovery-rate correction (q &lt; α).</p>
+        <p class="note">Asterisks: mean return different from 0 (exact sign-flip test, two-sided): * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001; † = still significant after the
+        false-discovery-rate correction across all <span class="periodWord">months</span>. Bars outlined in white differ from the other <span class="periodWord">months</span> (q &lt; α).</p>
       </div>
       <div class="panel table-scroll"><table id="monthsTable"></table></div>
     </section>
     <section>
       <div class="panel table-scroll">
-        <div class="panel-head"><span class="sym">Every month, every year</span><span class="sub">% change in the month</span></div>
+        <div class="panel-head"><span class="sym" id="heatTitle">Every month, every year</span><span class="sub" id="heatSub">% change in the month</span></div>
         <table class="heat" id="heatTable"></table>
       </div>
     </section>
@@ -687,7 +693,7 @@ const CYCLE_NAMES = { 1: 'Post-election', 2: 'Midterm', 3: 'Pre-election', 4: 'E
 const CYCLE_COLORS = { 1: '#7f9cf5', 2: '#e2687e', 3: '#59d19a', 4: '#e0a85f' };
 const SETTINGS_KEY = 'seasonality-settings-v1';
 const DEFAULTS = { sym: '^GSPC', alpha: 0.05, twoSided: false, B: 5000, seed: 42, santaDec: 5, santaJan: 2,
-                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log' };
+                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log', period: 'month' };
 let S = { ...DEFAULTS };
 let PREP = {}, RES = {}, charts = {};
 
@@ -726,6 +732,12 @@ function lastWeekdayOfMonth(y, m){ // m = 1..12
 }
 const keyOf = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
 function addMonths(key, n){ let [y, m] = key.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return keyOf(y, m); }
+function isoWeek(ds){
+  const d = new Date(ds + 'T00:00:00Z'), day = (d.getUTCDay() + 6) % 7;   // Mon = 0
+  d.setUTCDate(d.getUTCDate() - day + 3);                                  // Thursday of this week
+  const isoYear = d.getUTCFullYear(), week = 1 + Math.floor((d.getTime() - Date.UTC(isoYear, 0, 1)) / 86400000 / 7);
+  return { isoYear, week, thu: d.getTime(), key: `${isoYear}-W${String(week).padStart(2, '0')}` };
+}
 function electionDay(y){ for (let d = 2; d <= 8; d++) { const dt = new Date(Date.UTC(y, 10, d)); if (dt.getUTCDay() === 2) return dt.toISOString().slice(0, 10); } }
 function idxOnOrBefore(dates, ds){ let lo = 0, hi = dates.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (dates[mid] <= ds) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
 
@@ -758,38 +770,84 @@ function prepare(sym){
     const dt = new Date(d[i] + 'T00:00:00Z');
     daily.push({ i, date: d[i], r: lp[i] - lp[i - 1], dow: dt.getUTCDay(), month: dt.getUTCMonth() + 1 });
   }
-  return { sym, d, c, lp, N, lastDate, monthKeys, first, last, complete, meLp, monthly, monthlyByKey, yearly, daily, y0, y1 };
+  // ISO weeks: return from the last close of one ISO week to the last close of the next.
+  const wk = [];
+  for (let i = 0; i < N; i++) {
+    const w = isoWeek(d[i]);
+    if (!wk.length || wk[wk.length - 1].key !== w.key) wk.push({ ...w, lastIdx: i }); else wk[wk.length - 1].lastIdx = i;
+  }
+  const lastDow = new Date(lastDate + 'T00:00:00Z').getUTCDay();
+  const weekly = [], weeklyByKey = {};
+  for (let g = 1; g < wk.length; g++) {
+    if (wk[g].thu - wk[g - 1].thu !== 7 * 86400000) continue;
+    if (g === wk.length - 1 && lastDow !== 5) continue;       // current week not finished
+    const r = lp[wk[g].lastIdx] - lp[wk[g - 1].lastIdx];
+    weekly.push({ key: wk[g].key, year: wk[g].isoYear, lab: wk[g].week, r }); weeklyByKey[wk[g].key] = r;
+  }
+  const quarterly = [], quarterlyByKey = {};
+  for (let y = y0; y <= y1; y++) for (let q = 1; q <= 4; q++) {
+    const e = meLp(keyOf(y, q * 3)), b = meLp(addMonths(keyOf(y, q * 3), -3));
+    if (e === null || b === null) continue;
+    quarterly.push({ key: `${y}-Q${q}`, year: y, lab: q, r: e - b }); quarterlyByKey[`${y}-Q${q}`] = e - b;
+  }
+  monthly.forEach(m => m.lab = m.month);
+  return { sym, d, c, lp, N, lastDate, monthKeys, first, last, complete, meLp, monthly, monthlyByKey, weekly, weeklyByKey, quarterly, quarterlyByKey, yearly, daily, y0, y1 };
 }
 
 // ===========================================================================
 // Analyses
 // ===========================================================================
-function analyzeMonths(P){
-  const vals = P.monthly.map(m => m.r), labs = P.monthly.map(m => m.month);
-  const rng = rngFor(P.sym, 'months'), B = S.B;
+const PERIODS = {
+  week:    { word: 'week',    plural: 'weeks',    src: 'weekly',    byKey: 'weeklyByKey',    labels: Array.from({ length: 53 }, (_, i) => i + 1), name: l => 'W' + l, heatKey: (y, l) => `${y}-W${String(l).padStart(2, '0')}`, heatScale: 0.04 },
+  month:   { word: 'month',   plural: 'months',   src: 'monthly',   byKey: 'monthlyByKey',   labels: Array.from({ length: 12 }, (_, i) => i + 1), name: l => MONTHS[l - 1], heatKey: (y, l) => keyOf(y, l), heatScale: 0.08 },
+  quarter: { word: 'quarter', plural: 'quarters', src: 'quarterly', byKey: 'quarterlyByKey', labels: [1, 2, 3, 4], name: l => 'Q' + l, heatKey: (y, l) => `${y}-Q${l}`, heatScale: 0.15 },
+};
+const MIN_N = 3;
+const stars = p => !isFinite(p) ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : '';
+
+// For each calendar week / month / quarter:
+//  • vs 0:      is its mean return different from zero? exact sign-flip test (two-sided)
+//  • vs others: does it differ from the other periods? permutation of period returns
+function analyzePeriods(P, kind){
+  const def = PERIODS[kind], series = P[def.src];
+  const vals = series.map(x => x.r), labs = series.map(x => x.lab);
+  const rng = rngFor(P.sym, 'periods-' + kind), B = S.B;
   const per = [];
-  for (let m = 1; m <= 12; m++) {
-    const inV = vals.filter((v, i) => labs[i] === m), outV = vals.filter((v, i) => labs[i] !== m);
-    const sorted = [...inV].sort((a, b) => a - b);
-    per.push({ m, n: inV.length, mean: mean(inV), median: quantile(sorted, 0.5), up: inV.filter(v => v > 0).length / inV.length,
-               ci: meanCI(inV), diff: mean(inV) - mean(outV), welch: welchT(inV, outV, 'two'), ge: 0, le: 0, ab: 0 });
-  }
-  // One shared permutation null: shuffle the monthly returns, keep month labels.
-  const nByM = per.map(o => o.n), total = sum(vals), M = vals.length, v = [...vals];
+  def.labels.forEach(l => {
+    const inV = vals.filter((v, i) => labs[i] === l), outV = vals.filter((v, i) => labs[i] !== l);
+    const o = { lab: l, m: l, name: def.name(l), n: inV.length, ge: 0, le: 0, ab: 0 };
+    if (inV.length >= MIN_N) {
+      const sorted = [...inV].sort((a, b) => a - b);
+      Object.assign(o, { mean: mean(inV), median: quantile(sorted, 0.5), up: inV.filter(v => v > 0).length / inV.length, ci: meanCI(inV),
+        diff: mean(inV) - mean(outV), welch: welchT(inV, outV, 'two'),
+        zero: signFlipTest(inV, 'two', B, rngFor(P.sym, 'zero-' + kind + l)), tZero: oneSampleT(inV, 'two') });
+      o.p0 = o.zero.p; o.zero.nullArr = null;   // free memory
+    } else Object.assign(o, { mean: inV.length ? mean(inV) : NaN, median: NaN, up: NaN, ci: [NaN, NaN], diff: NaN, p0: NaN });
+    per.push(o);
+  });
+  // One shared permutation null for "vs others": shuffle returns, keep labels.
+  const idxOf = new Map(def.labels.map((l, i) => [l, i]));
+  const total = sum(vals), M = vals.length, v = [...vals], nBy = per.map(o => o.n);
   for (let b = 0; b < B; b++) {
     shuffleInPlace(v, rng);
-    const sums = new Array(13).fill(0);
-    for (let i = 0; i < M; i++) sums[labs[i]] += v[i];
-    for (let m = 1; m <= 12; m++) {
-      const o = per[m - 1], k = nByM[m - 1]; if (!k) continue;
-      const dd = sums[m] / k - (total - sums[m]) / (M - k), eps = 1e-12;
+    const sums = new Float64Array(per.length);
+    for (let i = 0; i < M; i++) sums[idxOf.get(labs[i])] += v[i];
+    for (let j = 0; j < per.length; j++) {
+      const o = per[j], k = nBy[j]; if (k < MIN_N) continue;
+      const dd = sums[j] / k - (total - sums[j]) / (M - k), eps = 1e-12;
       if (dd >= o.diff - eps) o.ge++; if (dd <= o.diff + eps) o.le++; if (Math.abs(dd) >= Math.abs(o.diff) - eps) o.ab++;
     }
   }
-  per.forEach(o => { o.pTwo = (o.ab + 1) / (B + 1); o.pLess = (o.le + 1) / (B + 1); o.pGreater = (o.ge + 1) / (B + 1); });
+  per.forEach(o => {
+    const ok = o.n >= MIN_N;
+    o.pTwo = ok ? (o.ab + 1) / (B + 1) : NaN; o.pLess = ok ? (o.le + 1) / (B + 1) : NaN; o.pGreater = ok ? (o.ge + 1) / (B + 1) : NaN;
+  });
   const q = benjaminiHochberg(per.map(o => o.pTwo)); per.forEach((o, i) => o.q = q[i]);
-  const kw = kruskalH(vals, labs);
-  return { per, kw, nMonths: M, years: [...new Set(P.monthly.map(m => m.year))] };
+  const q0 = benjaminiHochberg(per.map(o => o.p0)); per.forEach((o, i) => o.q0 = q0[i]);
+  const okIdx = labs.map((l, i) => per[idxOf.get(l)].n >= MIN_N);
+  const kw = kruskalH(vals.filter((_, i) => okIdx[i]), labs.filter((_, i) => okIdx[i]));
+  return { kind, def, per, kw, nObs: M, nMonths: M, overallMean: mean(vals), overallUp: vals.filter(x => x > 0).length / M,
+           years: [...new Set(series.map(x => x.year))].sort((a, b) => a - b) };
 }
 
 function analyzeSellInMay(P){
@@ -940,7 +998,7 @@ function analyzeOther(P){
 
 function analyze(sym){
   const t0 = performance.now(), P = PREP[sym];
-  const R = { sym, months: analyzeMonths(P), sim: analyzeSellInMay(P), santa: analyzeSanta(P), elec: analyzeElections(P), other: analyzeOther(P) };
+  const R = { sym, months: analyzePeriods(P, 'month'), weeks: analyzePeriods(P, 'week'), quarters: analyzePeriods(P, 'quarter'), sim: analyzeSellInMay(P), santa: analyzeSanta(P), elec: analyzeElections(P), other: analyzeOther(P) };
   R.tests = buildTests(R);
   dbg(`${NAMES[sym]}: analysed in ${Math.round(performance.now() - t0)} ms — ${P.monthly.length} months, ${P.yearly.length} full years, ${R.santa.events.length} Santa windows, ${R.elec.elections.length} elections`, 'ok');
   return R;
@@ -1035,6 +1093,26 @@ Chart.register({
     });
   }
 });
+// Significance labels above/below bars: dataset._labels = [{ text, sub }]
+Chart.register({
+  id: 'barLabels',
+  afterDatasetsDraw(chart){
+    const { ctx, scales: { y } } = chart;
+    chart.data.datasets.forEach((ds, di) => {
+      if (!ds._labels) return; const meta = chart.getDatasetMeta(di);
+      meta.data.forEach((el, i) => {
+        const L = ds._labels[i]; if (!L || !L.text) return;
+        const v = ds.data[i], ci = ds._ci && ds._ci[i], up = v >= 0;
+        const edge = ci && isFinite(ci[0]) ? (up ? ci[1] : ci[0]) : v;
+        let py = y.getPixelForValue(edge) + (up ? -4 : 12);
+        ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#f2d15c';
+        ctx.font = "700 12px 'IBM Plex Mono', monospace"; ctx.fillText(L.text, el.x, py);
+        if (L.sub) { ctx.font = "500 9.5px 'IBM Plex Mono', monospace"; ctx.fillStyle = '#c9d1dc'; ctx.fillText(L.sub, el.x, up ? py - 12 : py + 11); }
+        ctx.restore();
+      });
+    });
+  }
+});
 // Dashed horizontal zero line
 Chart.register({
   id: 'zeroY',
@@ -1118,37 +1196,72 @@ function verdictSentence(t){
 const testById = (R, id) => R.tests.find(t => t.id === id);
 
 function renderMonths(R){
-  const M = R.months;
-  document.getElementById('monthsVerdict').innerHTML =
-    verdictSentence(testById(R, 'months')) + '<br>' + verdictSentence(testById(R, 'sept')) +
-    `<br><span class="note">Each month is also compared with the other 11 (two-sided permutation test, FDR-corrected across the 12 months) in the table.</span>`;
-  const ns = M.per.map(o => o.n); document.getElementById('monthsChartSub').textContent = Math.min(...ns) === Math.max(...ns) ? `${ns[0]} years per month` : `${Math.min(...ns)}–${Math.max(...ns)} years per month`;
+  const kind = S.period || 'month';
+  const M = kind === 'week' ? R.weeks : kind === 'quarter' ? R.quarters : R.months, def = M.def, P = PREP[R.sym];
+  document.querySelectorAll('#periodGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.period === kind));
+  document.querySelectorAll('.periodWord').forEach(el => el.textContent = def.plural);
+  document.getElementById('periodTitle').textContent = `Average return by calendar ${def.word}`;
+  document.getElementById('periodChartTitle').textContent = `Mean ${def.word === 'week' ? 'weekly' : def.word + 'ly'} return ± 95% CI`;
+  document.getElementById('heatTitle').textContent = `Every ${def.word}, every year`;
+  document.getElementById('heatSub').textContent = `% change in the ${def.word}` + (kind === 'week' ? ' (ISO weeks, Mon–Fri)' : '');
+  const tested = M.per.filter(o => o.n >= MIN_N);
+  const sig0 = tested.filter(o => o.p0 < 0.05), sig0q = tested.filter(o => o.q0 < S.alpha), sigO = tested.filter(o => o.q < S.alpha);
+  const pTxt = p => p < 0.001 ? 'p < 0.001' : 'p = ' + fmtP(p);
+  const list = a => a.length ? a.map(o => `${o.name}${stars(o.p0) ? ' <span class="stars">' + stars(o.p0) + '</span>' : ''} (${pctLog(o.mean, 2)}, ${pTxt(o.p0)})`).join(', ') : 'none';
+  let vb = '';
+  if (kind === 'month') vb += verdictSentence(testById(R, 'months')) + '<br>' + verdictSentence(testById(R, 'sept')) + '<br>';
+  else vb += `Do ${def.plural} differ at all? Kruskal–Wallis H = ${M.kw.H.toFixed(1)}, df = ${M.kw.df}, p = ${fmtP(M.kw.p)}.<br>`;
+  vb += `<b>Different from 0</b> (p &lt; 0.05): ${list(sig0)}.`;
+  vb += `<br><b>Still significant after correcting for ${tested.length} ${def.plural}</b> (q &lt; ${S.alpha}): ${sig0q.length ? sig0q.map(o => o.name + ' †').join(', ') : 'none'}.`;
+  vb += `<br><b>Different from the other ${def.plural}</b> (q &lt; ${S.alpha}): ${sigO.length ? sigO.map(o => o.name).join(', ') : 'none'}.`;
+  vb += `<br><span class="note">The market rose in ${(M.overallUp * 100).toFixed(0)}% of all ${def.plural} (average ${pctLog(M.overallMean, 2)} per ${def.word}), so a period can differ from 0 just because stocks usually go up.
+    "Different from the other ${def.plural}" is the test of a real seasonal pattern.` +
+    (kind === 'week' ? ` With ${tested.length} weeks tested, about ${Math.round(tested.length * 0.05)} would reach p &lt; 0.05 by chance alone — rely on the † marks.` : '') + `</span>`;
+  document.getElementById('monthsVerdict').innerHTML = vb;
+  const ns = tested.map(o => o.n);
+  document.getElementById('monthsChartSub').textContent = !ns.length ? '' : Math.min(...ns) === Math.max(...ns) ? `${ns[0]} years per ${def.word}` : `${Math.min(...ns)}–${Math.max(...ns)} years per ${def.word}`;
+  const showP = kind !== 'week';
   makeChart('chart-months', {
     type: 'bar',
-    data: { labels: MONTHS, datasets: [{
+    data: { labels: M.per.map(o => o.name), datasets: [{
       data: M.per.map(o => o.mean * 100), _ci: M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]),
+      _labels: M.per.map(o => ({ text: stars(o.p0) + (o.q0 < S.alpha ? '†' : ''), sub: showP && stars(o.p0) ? (o.p0 < 0.001 ? 'p<0.001' : 'p=' + fmtP(o.p0)) : '' })),
       backgroundColor: M.per.map(o => o.mean >= 0 ? 'rgba(89,209,154,0.55)' : 'rgba(226,104,126,0.55)'),
       borderColor: M.per.map(o => o.q < S.alpha ? '#ffffff' : 'transparent'), borderWidth: M.per.map(o => o.q < S.alpha ? 2 : 0) }] },
-    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const o = M.per[c.dataIndex];
-      return [`mean ${pctLog(o.mean, 2)}  (95% CI ${pctLog(o.ci[0], 1)} to ${pctLog(o.ci[1], 1)})`, `up ${(o.up * 100).toFixed(0)}% of years · q = ${fmtP(o.q)}`]; } } } },
-      scales: { y: { ...ciBounds(M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]), M.per.map(o => o.mean * 100)), ticks: { callback: pctTick(1) }, grid: gridOpt }, x: { grid: { display: false } } } }
+    options: { layout: { padding: { top: showP ? 26 : 14 } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const o = M.per[c.dataIndex];
+        return [`mean ${pctLog(o.mean, 2)}  (95% CI ${pctLog(o.ci[0], 1)} to ${pctLog(o.ci[1], 1)}) · n = ${o.n}`,
+                `vs 0: p = ${fmtP(o.p0)} ${stars(o.p0)}${o.q0 < S.alpha ? ' †' : ''} · q = ${fmtP(o.q0)}`,
+                `vs other ${def.plural}: p = ${fmtP(o.pTwo)} · q = ${fmtP(o.q)}`]; } } } },
+      scales: { y: { ...ciBounds(M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]), M.per.map(o => o.mean * 100)), ticks: { callback: pctTick(1) }, grid: gridOpt },
+                x: { grid: { display: false }, ticks: kind === 'week' ? { autoSkip: true, maxTicksLimit: 14, maxRotation: 0 } : {} } } }
   });
-  let h = '<tr><th>Month</th><th>n</th><th>Mean</th><th>Median</th><th>% up</th><th>vs others</th><th>p (2-sided)</th><th>q</th></tr>';
-  M.per.forEach(o => { h += `<tr><td>${MONTHS[o.m - 1]}</td><td class="num">${o.n}</td><td class="num ${cls(o.mean)}">${pctLog(o.mean, 2)}</td>
-    <td class="num ${cls(o.median)}">${pctLog(o.median, 2)}</td><td class="num">${(o.up * 100).toFixed(0)}%</td><td class="num ${cls(o.diff)}">${pp(o.diff, 2)}</td>
-    <td class="num">${fmtP(o.pTwo)}</td><td class="num">${o.q < S.alpha ? '<b>' + fmtP(o.q) + '</b>' : fmtP(o.q)}</td></tr>`; });
-  h += `<tr><td colspan="8" class="note" style="white-space:normal">Kruskal–Wallis across all months: H = ${M.kw.H.toFixed(2)}, df = ${M.kw.df}, p = ${fmtP(M.kw.p)}</td></tr>`;
+  let h = `<tr><th rowspan="2">${def.word[0].toUpperCase() + def.word.slice(1)}</th><th rowspan="2">n</th><th rowspan="2">Mean</th><th rowspan="2">Median</th><th rowspan="2">% up</th>
+    <th class="grp sep" colspan="3">Different from 0?</th><th class="grp sep" colspan="3">Different from other ${def.plural}?</th></tr>
+    <tr><th class="sep">p</th><th></th><th>q</th><th class="sep">diff</th><th>p</th><th>q</th></tr>`;
+  M.per.forEach(o => {
+    if (!o.n) return;
+    const few = o.n < MIN_N;
+    h += `<tr><td>${o.name}</td><td class="num">${o.n}</td><td class="num ${cls(o.mean)}">${pctLog(o.mean, 2)}</td>
+      <td class="num ${cls(o.median)}">${pctLog(o.median, 2)}</td><td class="num">${few ? '--' : (o.up * 100).toFixed(0) + '%'}</td>
+      <td class="num sep">${few ? 'too few' : fmtP(o.p0)}</td><td class="num stars" style="text-align:left">${stars(o.p0)}${o.q0 < S.alpha ? '†' : ''}</td><td class="num">${fmtP(o.q0)}</td>
+      <td class="num sep ${cls(o.diff)}">${pp(o.diff, 2)}</td><td class="num">${fmtP(o.pTwo)}</td><td class="num">${o.q < S.alpha ? '<b>' + fmtP(o.q) + '</b>' : fmtP(o.q)}</td></tr>`;
+  });
+  h += `<tr><td colspan="11" class="note" style="white-space:normal">"Different from 0": exact sign-flip test on that ${def.word}'s returns (two-sided; t-test agrees closely). q = Benjamini–Hochberg across the ${tested.length} ${def.plural}.
+    "Different from other ${def.plural}": permutation of all ${def.word}ly returns (two-sided). Kruskal–Wallis across all ${def.plural}: H = ${M.kw.H.toFixed(2)}, df = ${M.kw.df}, p = ${fmtP(M.kw.p)}.</td></tr>`;
   document.getElementById('monthsTable').innerHTML = h;
   // Heatmap
-  const P = PREP[R.sym];
-  let hh = '<tr><th>Year</th>' + MONTHS.map(m => `<th>${m}</th>`).join('') + '<th class="sep">Year</th></tr>';
+  const heat = document.getElementById('heatTable');
+  heat.classList.toggle('dense', kind === 'week');
+  const labs = def.labels.filter(l => M.per[l - 1].n > 0);
+  let hh = '<tr><th>Year</th>' + labs.map(l => `<th>${def.name(l)}</th>`).join('') + '<th class="sep">Year</th></tr>';
   M.years.forEach(y => {
     hh += `<tr><td class="num">${y}</td>`;
-    for (let m = 1; m <= 12; m++) { const r = P.monthlyByKey[keyOf(y, m)]; hh += heatCell(r, 0.08); }
-    const yr = P.yearly.find(o => o.year === y); hh += yr ? heatCell(yr.r, 0.3, true) : '<td></td>';
+    labs.forEach(l => { hh += heatCell(P[def.byKey][def.heatKey(y, l)], def.heatScale); });
+    const yr = P.yearly.find(o => o.year === y); hh += yr ? heatCell(yr.r, 0.3, true) : '<td class="sep"></td>';
     hh += '</tr>';
   });
-  document.getElementById('heatTable').innerHTML = hh;
+  heat.innerHTML = hh;
 }
 function heatCell(r, scale, sepCol){
   if (r === undefined || r === null) return `<td class="${sepCol ? 'sep' : ''}"></td>`;
@@ -1328,6 +1441,10 @@ function renderMethods(){
   This automatically accounts for the market's normal upward drift and for volatility. A binomial test compares the share of up years with the share of up windows in general.</p>
   <p><b>Months, September.</b> Monthly returns are shuffled across months many times (permutation test). Each month vs the other 11 is two-sided and FDR-corrected across the 12 months;
   September is tested one-sided as a named claim. Kruskal–Wallis tests whether months differ at all.</p>
+  <p><b>Weeks, months and quarters vs 0.</b> The Calendar tab can group returns by ISO week (Monday–Friday; week 53 occurs only in some years and is shown but not tested when it has fewer than ${MIN_N} years),
+  calendar month or quarter. For each one, an <b>exact sign-flip test</b> asks whether its average return differs from zero (two-sided): if the true mean were 0 and returns symmetric,
+  each year's return would be equally likely to be positive or negative. Asterisks mark p &lt; 0.05 / 0.01 / 0.001; † marks those still significant after a Benjamini–Hochberg correction across all
+  periods of that kind (52 weeks, 12 months or 4 quarters). Because stocks drift upward, "different from 0" is not the same as "seasonal" — the "different from other periods" columns test that.</p>
   <p><b>Presidential cycle.</b> Calendar-year returns labelled by year of the term (1 post-election, 2 midterm, 3 pre-election, 4 election). Pre-election vs other years and midterm vs other years use
   <b>exact permutation tests</b> (every way of choosing which years are "pre-election" is enumerated). Kruskal–Wallis with a permutation p-value tests whether the four years differ at all.</p>
   <p><b>Election dates.</b> Election day is the Tuesday after the first Monday in November. The post-midterm rally (default 252 trading days ≈ 12 months) and the move after presidential elections
@@ -1390,6 +1507,7 @@ function switchTab(tab){
 function wire(){
   document.getElementById('tabGroup').addEventListener('click', e => { const b = e.target.closest('.range-btn'); if (b) switchTab(b.dataset.tab); });
   document.getElementById('symGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sym = b.dataset.sym; saveSettings(); renderAll(); });
+  document.getElementById('periodGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.period = b.dataset.period; saveSettings(); renderMonths(RES[S.sym]); });
   document.getElementById('simScaleGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.simScale = b.dataset.scale; saveSettings(); renderSim(RES[S.sym]); });
   document.getElementById('setSidedGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.twoSided = b.dataset.sided === 'two'; fillSettingsForm(); scheduleRecompute(); });
   const num = (id, key, lo, hi) => document.getElementById(id).addEventListener('change', e => {
