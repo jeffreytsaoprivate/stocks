@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market seasonality — S&amp;P 500, Dow, Nasdaq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#10141b; --panel:#171d27; --panel-border:#262f3d; --text:#e7ebf2; --text-dim:#8996ab;
+    --grid:#223047; --accent:#4fd1a5; --up:#59d19a; --down:#e2687e; --warn:#e0a85f;
+    --gspc:#5fb0e0; --dji:#e0a85f; --ixic:#a78bfa;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Space Grotesk', system-ui, sans-serif; }
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; }
+
+  header{
+    padding: 20px clamp(12px,4vw,40px) 14px; border-bottom:1px solid var(--panel-border);
+    display:flex; flex-direction:column; gap:14px; position:sticky; top:0; z-index:10;
+    background: linear-gradient(180deg, var(--bg) 80%, rgba(16,20,27,0.85)); backdrop-filter: blur(6px);
+  }
+  .title-row{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  h1{ margin:0; font-size: clamp(18px, 2.4vw, 28px); font-weight:700; letter-spacing:-0.01em; }
+  h1 .dim{ color:var(--text-dim); font-weight:500; }
+  #asOf{ color:var(--text-dim); font-size:12px; }
+
+  .controls{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .range-group{ display:inline-flex; background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:3px; gap:2px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .range-group::-webkit-scrollbar{ display:none; }
+  .range-btn{
+    appearance:none; border:none; background:transparent; color:var(--text-dim); white-space:nowrap;
+    font-family:inherit; font-size:13px; font-weight:600; padding:7px 12px; border-radius:6px; cursor:pointer; transition: background .15s, color .15s;
+  }
+  .range-btn:hover{ color:var(--text); }
+  .range-btn.active{ background:var(--accent); color:#0b1710; }
+  .roll-toggle{ display:inline-flex; background:#131822; border:1px solid var(--panel-border); border-radius:7px; padding:2px; gap:2px; }
+  .roll-btn{ appearance:none; border:none; background:transparent; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:5px 9px; border-radius:5px; cursor:pointer; }
+  .roll-btn:hover{ color:var(--text); }
+  .roll-btn.active{ background:var(--accent); color:#0b1710; }
+  .status{ font-size:11.5px; color:var(--text-dim); margin-left:auto; }
+
+  main{ padding: 20px clamp(12px,4vw,40px) 60px; }
+  .view{ display:none; flex-direction:column; gap:28px; }
+  .view.active{ display:flex; }
+
+  .row-label{ display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .row-label .idx{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--bg); background:var(--text-dim); border-radius:4px; padding:2px 6px; font-weight:600; }
+  .row-label h2{ font-size:15px; margin:0; font-weight:600; }
+  .row-label p{ margin:2px 0 0; font-size:12.5px; color:var(--text-dim); }
+  .row-label-wrap{ display:flex; flex-direction:column; }
+
+  .grid2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  @media (max-width: 1000px){ .grid2{ grid-template-columns:1fr; } }
+  .panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:14px 14px 10px; display:flex; flex-direction:column; min-width:0; }
+  .panel-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; gap:10px; flex-wrap:wrap; }
+  .panel-head .sym{ font-weight:700; font-size:13.5px; }
+  .panel-head .sub{ font-size:11.5px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .chart-wrap{ position:relative; height:300px; }
+  .chart-wrap.tall{ height:380px; }
+  @media (max-width: 600px){ .chart-wrap{ height:250px; } .chart-wrap.tall{ height:300px; } }
+  .note{ font-size:12px; color:var(--text-dim); margin:8px 0 0; line-height:1.5; }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px; }
+  .card{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:10px 12px; }
+  .card .lbl{ font-size:11px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .card .val{ font-size:18px; font-weight:700; margin-top:4px; font-family:'IBM Plex Mono',monospace; }
+  .card .sub{ font-size:11px; color:var(--text-dim); margin-top:2px; }
+  .verdict-box{ border-radius:10px; padding:12px 14px; border:1px solid var(--panel-border); background:var(--panel); font-size:13.5px; line-height:1.5; }
+  .verdict-box b{ font-weight:700; }
+
+  .table-scroll{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td{ padding:7px 9px; border-bottom:1px solid var(--panel-border); text-align:right; white-space:nowrap; }
+  th{ color:var(--text-dim); font-weight:600; font-size:11.5px; font-family:'IBM Plex Mono',monospace; }
+  th:first-child, td:first-child{ text-align:left; }
+  td.num{ font-family:'IBM Plex Mono',monospace; }
+  td.wrap, th.wrap{ white-space:normal; min-width:220px; text-align:left; }
+  .up{ color:var(--up); } .down{ color:var(--down); }
+  .sep{ border-left:1px solid #3a475f; }
+  th.grp{ text-align:center; border-bottom:none; }
+  .summary-table td:first-child{ position:sticky; left:0; background:var(--panel); z-index:1; white-space:normal; min-width:190px; max-width:230px; }
+  .summary-table th, .summary-table td{ padding:7px 7px; }
+  @media (max-width: 700px){
+    .summary-table td:first-child{ min-width:118px; max-width:130px; }
+    .summary-table .claim-sub, .summary-table .col-test{ display:none; }
+  }
+  .summary-table tr.clickable{ cursor:pointer; }
+  .summary-table tr.clickable:hover td{ background:#1f2836; }
+  .badge{ display:inline-block; padding:2px 7px; border-radius:5px; font-size:11px; font-weight:700; font-family:'IBM Plex Mono',monospace; }
+  .badge.yes{ background:rgba(89,209,154,.18); color:var(--up); }
+  .badge.weak{ background:rgba(224,168,95,.18); color:var(--warn); }
+  .badge.nope{ background:rgba(137,150,171,.15); color:var(--text-dim); }
+  .badge.opp{ background:rgba(226,104,126,.15); color:var(--down); }
+  .claim-name{ font-weight:600; }
+  .claim-sub{ font-size:11.5px; color:var(--text-dim); margin-top:2px; white-space:normal; }
+  .heat td{ padding:5px 6px; font-size:11.5px; }
+
+  .settings-grid{ display:grid; gap:16px; max-width:860px; }
+  .set-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; padding:6px 0; }
+  .set-row label{ color:var(--text-dim); font-size:12px; font-family:'IBM Plex Mono',monospace; min-width:210px; }
+  .set-row .hint{ font-size:11.5px; color:var(--text-dim); flex-basis:100%; margin-top:-2px; }
+  input[type=number], select{ background:#131822; color:var(--text); border:1px solid var(--panel-border); border-radius:6px; padding:6px 8px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; width:110px; color-scheme:dark; }
+  input:focus, select:focus{ outline:none; border-color:var(--accent); }
+  .btn{ appearance:none; border:1px solid var(--panel-border); background:#131822; color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:12px; padding:7px 12px; border-radius:6px; cursor:pointer; }
+  .btn:hover{ border-color:#3a475f; }
+  pre.debug{ margin:0; max-height:320px; overflow:auto; white-space:pre-wrap; font-size:11.5px; line-height:1.5; background:#0d1117; border:1px solid var(--panel-border); border-radius:6px; padding:10px; color:#c9d1dc; }
+  .methods{ max-width:900px; font-size:13.5px; line-height:1.65; color:#d3d9e3; }
+  .methods h3{ font-size:14.5px; margin:22px 0 6px; color:var(--text); }
+  .methods code{ font-family:'IBM Plex Mono',monospace; font-size:12px; background:#131822; padding:1px 5px; border-radius:4px; }
+
+  footer{ padding:0 clamp(12px,4vw,40px) 30px; color:var(--text-dim); font-size:11.5px; }
+
+  .loading-overlay{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; background:rgba(10,13,18,0.92); backdrop-filter:blur(3px); transition:opacity .4s ease; }
+  .loading-overlay.hidden{ opacity:0; pointer-events:none; }
+  .loading-box{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:30px 34px; width:min(380px,86vw); display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .loading-spinner{ width:34px; height:34px; border-radius:50%; border:3px solid #263143; border-top-color:var(--accent); animation:spin .9s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .loading-title{ font-weight:700; font-size:15px; }
+  .loading-status{ font-size:13px; text-align:center; }
+  .loading-detail{ font-size:11px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-align:center; min-height:14px; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner" id="loadingSpinner"></div>
+    <div class="loading-title">Loading market data</div>
+    <div class="loading-status" id="loadingStatus">Connecting&hellip;</div>
+    <div class="loading-detail" id="loadingDetail"></div>
+  </div>
+</div>
+
+<header>
+  <div class="title-row">
+    <h1>Market seasonality <span class="dim">— do the old sayings hold up?</span></h1>
+    <div id="asOf" class="mono"></div>
+  </div>
+  <div class="controls">
+    <div class="range-group" id="tabGroup">
+      <button class="range-btn active" data-tab="summary">Summary</button>
+      <button class="range-btn" data-tab="months">Months</button>
+      <button class="range-btn" data-tab="sim">Sell in May</button>
+      <button class="range-btn" data-tab="santa">Santa rally</button>
+      <button class="range-btn" data-tab="elections">Elections</button>
+      <button class="range-btn" data-tab="other">Other effects</button>
+      <button class="range-btn" data-tab="methods">Methods</button>
+      <button class="range-btn" data-tab="settings">Settings</button>
+    </div>
+    <div class="roll-toggle" id="symGroup" title="Index used on the detail tabs">
+      <button class="roll-btn" data-sym="^GSPC">S&amp;P 500</button>
+      <button class="roll-btn" data-sym="^DJI">Dow</button>
+      <button class="roll-btn" data-sym="^IXIC">Nasdaq</button>
+    </div>
+    <span class="status mono" id="status"></span>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= SUMMARY ======================= -->
+  <div class="view active" id="view-summary">
+    <section>
+      <div class="row-label">
+        <span class="idx">SUMMARY</span>
+        <div class="row-label-wrap">
+          <h2>Each saying, tested on all three indices</h2>
+          <p id="summarySub"></p>
+        </div>
+      </div>
+      <div class="panel table-scroll"><table class="summary-table" id="summaryTable"></table></div>
+      <p class="note" id="summaryNote"></p>
+    </section>
+  </div>
+
+  <!-- ======================= MONTHS ======================= -->
+  <div class="view" id="view-months">
+    <section>
+      <div class="row-label"><span class="idx">MONTHS</span><div class="row-label-wrap"><h2>Average return by calendar month</h2><p class="symName"></p></div></div>
+      <div class="verdict-box" id="monthsVerdict"></div>
+    </section>
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Mean monthly return ± 95% CI</span><span class="sub" id="monthsChartSub"></span></div>
+        <div class="chart-wrap"><canvas id="chart-months"></canvas></div>
+        <p class="note">Bars outlined in white differ from the other months after the false-discovery-rate correction (q &lt; α).</p>
+      </div>
+      <div class="panel table-scroll"><table id="monthsTable"></table></div>
+    </section>
+    <section>
+      <div class="panel table-scroll">
+        <div class="panel-head"><span class="sym">Every month, every year</span><span class="sub">% change in the month</span></div>
+        <table class="heat" id="heatTable"></table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= SELL IN MAY ======================= -->
+  <div class="view" id="view-sim">
+    <section>
+      <div class="row-label"><span class="idx">SELL IN MAY</span><div class="row-label-wrap"><h2>Nov–Apr vs May–Oct</h2><p class="symName"></p></div></div>
+      <div class="verdict-box" id="simVerdict"></div>
+    </section>
+    <section class="cards" id="simCards"></section>
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Each year: winter vs summer half</span><span class="sub">winter = Nov (prior yr) – Apr</span></div>
+        <div class="chart-wrap"><canvas id="chart-sim-years"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Growth of $1</span>
+          <div class="roll-toggle" id="simScaleGroup"><button class="roll-btn" data-scale="linear">Linear</button><button class="roll-btn" data-scale="log">Log</button></div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-sim-equity"></canvas></div>
+        <p class="note">Out of the market = 0% return (no interest on cash), no trading costs or taxes, price index without dividends.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Is May–Oct special? All 12 six-month windows</span><span class="sub">mean 6-month return by start month</span></div>
+        <div class="chart-wrap"><canvas id="chart-sim-windows"></canvas></div>
+        <p class="note" id="simWindowsNote"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Null distribution (sign-flip)</span><span class="sub">mean winter − summer if there were no effect</span></div>
+        <div class="chart-wrap"><canvas id="chart-sim-null"></canvas></div>
+        <p class="note">Every way of flipping which half of each year is "winter". The observed value is the white line; the p-value is the share of the grey histogram at or beyond it.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= SANTA ======================= -->
+  <div class="view" id="view-santa">
+    <section>
+      <div class="row-label"><span class="idx">SANTA RALLY</span><div class="row-label-wrap"><h2>Last trading days of December + first of January</h2><p class="symName"></p></div></div>
+      <div class="verdict-box" id="santaVerdict"></div>
+    </section>
+    <section class="cards" id="santaCards"></section>
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Santa window return, each year</span><span class="sub" id="santaYearsSub"></span></div>
+        <div class="chart-wrap"><canvas id="chart-santa-years"></canvas></div>
+        <p class="note">Dashed line: average return of every window of the same length in the data (any time of year).</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Null distribution (random windows)</span><span class="sub">mean of the same number of random same-length windows</span></div>
+        <div class="chart-wrap"><canvas id="chart-santa-null"></canvas></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= ELECTIONS ======================= -->
+  <div class="view" id="view-elections">
+    <section>
+      <div class="row-label"><span class="idx">ELECTIONS</span><div class="row-label-wrap"><h2>Presidential cycle and election dates</h2><p class="symName"></p></div></div>
+      <div class="verdict-box" id="elecVerdict"></div>
+    </section>
+    <section class="cards" id="elecCards"></section>
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Calendar-year return, by year of the presidential term</span></div>
+        <div class="chart-wrap"><canvas id="chart-cycle"></canvas></div>
+      </div>
+      <div class="panel table-scroll"><table id="cycleTable"></table></div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Around presidential elections</span><span class="sub" id="evPresSub"></span></div>
+        <div class="chart-wrap tall"><canvas id="chart-ev-pres"></canvas></div>
+        <p class="note">Trading days from election day's close. Thick line = average; shaded = 95% range of the average for the same number of random start dates.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Around midterm elections</span><span class="sub" id="evMidSub"></span></div>
+        <div class="chart-wrap tall"><canvas id="chart-ev-mid"></canvas></div>
+        <p class="note">Same as left, for midterm elections.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= OTHER ======================= -->
+  <div class="view" id="view-other">
+    <section>
+      <div class="row-label"><span class="idx">OTHER</span><div class="row-label-wrap"><h2>Day of week, turn of the month, January barometer</h2><p class="symName"></p></div></div>
+    </section>
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Mean daily return by weekday ± 95% CI</span><span class="sub" id="dowSub"></span></div>
+        <div class="chart-wrap"><canvas id="chart-dow"></canvas></div>
+      </div>
+      <div class="panel table-scroll"><table id="dowTable"></table></div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">Turn of the month</span><span class="sub">last trading day + first 3 of each month</span></div>
+        <div class="cards" id="tomCards"></div>
+        <p class="note" id="tomNote"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="sym">January barometer</span><span class="sub">"As January goes, so goes the year"</span></div>
+        <div class="table-scroll"><table id="janTable"></table></div>
+        <p class="note" id="janNote"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= METHODS ======================= -->
+  <div class="view" id="view-methods">
+    <section class="methods" id="methodsText"></section>
+  </div>
+
+  <!-- ======================= SETTINGS ======================= -->
+  <div class="view" id="view-settings">
+    <section class="settings-grid">
+      <div class="row-label"><span class="idx">SETTINGS</span><div class="row-label-wrap"><h2>Test settings</h2><p>Saved automatically in this browser. Results recompute when you change something.</p></div></div>
+      <div class="panel">
+        <div class="set-row"><label for="setAlpha">Significance level α</label>
+          <select id="setAlpha"><option value="0.01">0.01</option><option value="0.05">0.05</option><option value="0.10">0.10</option></select>
+          <span class="hint">Used for the verdicts (q &lt; α = supported).</span></div>
+        <div class="set-row"><label>Test direction</label>
+          <div class="roll-toggle" id="setSidedGroup"><button class="roll-btn" data-sided="one">One-sided (as the saying claims)</button><button class="roll-btn" data-sided="two">Two-sided</button></div>
+          <span class="hint">One-sided tests only count an effect in the direction the saying predicts. Two-sided is stricter and also flags effects in the opposite direction.</span></div>
+        <div class="set-row"><label for="setB">Random draws per test</label>
+          <select id="setB"><option value="1000">1,000 (fast)</option><option value="5000">5,000</option><option value="20000">20,000 (slow)</option></select>
+          <span class="hint">For permutation and random-window tests. Tests that can be enumerated exactly always are.</span></div>
+        <div class="set-row"><label for="setSeed">Random seed</label><input type="number" id="setSeed" step="1"></div>
+        <div class="set-row"><label for="setSantaDec">Santa: last Dec trading days</label><input type="number" id="setSantaDec" min="1" max="10" step="1">
+          <label for="setSantaJan" style="min-width:0">first Jan days</label><input type="number" id="setSantaJan" min="0" max="10" step="1">
+          <span class="hint">Hirsch's original definition (Stock Trader's Almanac) is the last 5 trading days of December plus the first 2 of January.</span></div>
+        <div class="set-row"><label for="setPostElec">Post-presidential window (days)</label><input type="number" id="setPostElec" min="1" max="252" step="1">
+          <span class="hint">Trading days after election day tested for an unusual return (two-sided — no folk direction).</span></div>
+        <div class="set-row"><label for="setPostMid">Post-midterm window (days)</label><input type="number" id="setPostMid" min="20" max="504" step="1">
+          <span class="hint">252 ≈ the 12 months after the midterm election, the "midterm rally" claim.</span></div>
+        <div class="set-row"><label for="setEvPre">Election charts: days before / after</label><input type="number" id="setEvPre" min="10" max="252" step="1"><input type="number" id="setEvPost" min="10" max="504" step="1"></div>
+        <div class="set-row"><button class="btn" id="setReset">Reset to defaults</button></div>
+      </div>
+
+      <div class="row-label" style="margin-top:8px;"><span class="idx">DEBUG</span><div class="row-label-wrap"><h2>Data &amp; computation log</h2><p>Copy this if something looks wrong.</p></div></div>
+      <div class="panel">
+        <div class="set-row"><button class="btn" id="dbgCopy">Copy log</button></div>
+        <pre class="debug mono" id="debugLog"></pre>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>Data: Yahoo Finance daily closes (price indices, no dividends) via getSeasonality.js · Statistics computed in your browser · Not investment advice.</footer>
+
+<script>
+// ===========================================================================
+// stats.js — small statistics library used by seasonality.html
+// (inlined into the HTML at build time; also loadable in Node for testing)
+// ===========================================================================
+
+// ---------- seeded RNG (mulberry32) so results are reproducible ----------
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+// ---------- basic descriptives ----------
+const sum = a => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s; };
+const mean = a => a.length ? sum(a) / a.length : NaN;
+function variance(a){
+  const n = a.length; if (n < 2) return NaN;
+  const m = mean(a); let s = 0;
+  for (let i = 0; i < n; i++) s += (a[i] - m) * (a[i] - m);
+  return s / (n - 1);
+}
+const sd = a => Math.sqrt(variance(a));
+function quantile(sortedAsc, q){
+  const n = sortedAsc.length; if (!n) return NaN;
+  const pos = (n - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sortedAsc[lo] + (sortedAsc[hi] - sortedAsc[lo]) * (pos - lo);
+}
+const median = a => quantile([...a].sort((x, y) => x - y), 0.5);
+
+// ---------- special functions ----------
+function lgamma(x){
+  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + g + 0.5;
+  for (let i = 1; i < g + 2; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betacf(a, b, x){
+  const MAXIT = 300, EPS = 3e-16, FPMIN = 1e-300;
+  let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN; d = 1 / d; let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+// Regularized incomplete beta I_x(a,b)
+function ibeta(x, a, b){
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+// Regularized lower incomplete gamma P(a,x)
+function gammaP(a, x){
+  if (x <= 0) return 0;
+  if (x < a + 1) {
+    let ap = a, s = 1 / a, del = s;
+    for (let n = 0; n < 500; n++) { ap += 1; del *= x / ap; s += del; if (Math.abs(del) < Math.abs(s) * 1e-15) break; }
+    return s * Math.exp(-x + a * Math.log(x) - lgamma(a));
+  }
+  let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 500; i++) {
+    const an = -i * (i - a); b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return 1 - Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
+}
+
+// ---------- distributions ----------
+function normCdf(z){
+  // W. J. Cody-style via erfc with high accuracy (Numerical Recipes erfc Chebyshev)
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.5 * x);
+  const r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+  return z >= 0 ? 1 - r / 2 : r / 2;
+}
+function normInv(p){
+  // Acklam's algorithm
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  const pl = 0.02425;
+  if (p < pl) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p > 1 - pl) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+function tCdf(t, df){
+  if (!isFinite(t)) return t > 0 ? 1 : 0;
+  const x = df / (df + t * t);
+  const tail = 0.5 * ibeta(x, df / 2, 0.5);
+  return t > 0 ? 1 - tail : tail;
+}
+function tInv(p, df){ // bisection — only used for CIs
+  let lo = -1e3, hi = 1e3;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (tCdf(mid, df) < p) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+const chi2Sf = (x, k) => Math.max(0, 1 - gammaP(k / 2, x / 2));
+
+// alt: 'greater' (H1: stat > 0), 'less', or 'two'
+function pFromT(t, df, alt){
+  const cdf = tCdf(t, df);
+  if (alt === 'greater') return 1 - cdf;
+  if (alt === 'less') return cdf;
+  return Math.min(1, 2 * Math.min(cdf, 1 - cdf));
+}
+
+// ---------- parametric tests ----------
+function oneSampleT(x, alt, mu0 = 0){
+  const n = x.length, m = mean(x), s = sd(x);
+  const t = (m - mu0) / (s / Math.sqrt(n));
+  return { n, mean: m, sd: s, t, df: n - 1, p: pFromT(t, n - 1, alt) };
+}
+function welchT(a, b, alt){
+  const na = a.length, nb = b.length, ma = mean(a), mb = mean(b), va = variance(a), vb = variance(b);
+  const se2 = va / na + vb / nb;
+  const t = (ma - mb) / Math.sqrt(se2);
+  const df = se2 * se2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1));
+  return { diff: ma - mb, t, df, p: pFromT(t, df, alt) };
+}
+function meanCI(x, level = 0.95){
+  const n = x.length, m = mean(x), s = sd(x);
+  if (n < 2) return [NaN, NaN];
+  const tq = tInv(1 - (1 - level) / 2, n - 1), h = tq * s / Math.sqrt(n);
+  return [m - h, m + h];
+}
+
+// ---------- ranks ----------
+function ranks(x){ // average ranks for ties, 1-based
+  const idx = x.map((v, i) => i).sort((i, j) => x[i] - x[j]);
+  const r = new Array(x.length);
+  for (let i = 0; i < idx.length;) {
+    let j = i; while (j + 1 < idx.length && x[idx[j + 1]] === x[idx[i]]) j++;
+    const avg = (i + j) / 2 + 1;
+    for (let k = i; k <= j; k++) r[idx[k]] = avg;
+    i = j + 1;
+  }
+  return r;
+}
+
+// Wilcoxon signed-rank, exact distribution (handles ties via doubled ranks)
+function wilcoxonSignedRank(d, alt){
+  const nz = d.filter(v => v !== 0);
+  const n = nz.length;
+  if (n === 0) return { n: 0, W: 0, p: 1 };
+  const r = ranks(nz.map(Math.abs));
+  const r2 = r.map(v => Math.round(v * 2));
+  const total2 = r2.reduce((a, b) => a + b, 0);
+  let W2 = 0; nz.forEach((v, i) => { if (v > 0) W2 += r2[i]; });
+  const counts = new Float64Array(total2 + 1); counts[0] = 1;
+  for (const rr of r2) for (let s = total2; s >= rr; s--) counts[s] += counts[s - rr];
+  const tot = Math.pow(2, n);
+  let ge = 0, le = 0;
+  for (let s = 0; s <= total2; s++) { if (s >= W2) ge += counts[s]; if (s <= W2) le += counts[s]; }
+  ge /= tot; le /= tot;
+  const p = alt === 'greater' ? ge : alt === 'less' ? le : Math.min(1, 2 * Math.min(ge, le));
+  return { n, W: W2 / 2, p };
+}
+
+// Kruskal–Wallis H with tie correction (chi-square approximation)
+function kruskalH(values, groups){
+  const N = values.length, r = ranks(values);
+  const byG = new Map();
+  groups.forEach((g, i) => { if (!byG.has(g)) byG.set(g, { n: 0, R: 0 }); const o = byG.get(g); o.n++; o.R += r[i]; });
+  let H = 0; byG.forEach(o => { H += o.R * o.R / o.n; });
+  H = 12 / (N * (N + 1)) * H - 3 * (N + 1);
+  const sorted = [...values].sort((a, b) => a - b);
+  let tie = 0;
+  for (let i = 0; i < N;) { let j = i; while (j + 1 < N && sorted[j + 1] === sorted[i]) j++; const t = j - i + 1; tie += t * t * t - t; i = j + 1; }
+  const C = 1 - tie / (N * N * N - N);
+  if (C > 0) H /= C;
+  const k = byG.size;
+  return { H, df: k - 1, p: chi2Sf(H, k - 1) };
+}
+// Same statistic, permutation p-value (for small samples)
+function kruskalPerm(values, groups, B, rng){
+  const obs = kruskalH(values, groups);
+  const g = [...groups]; let ge = 0;
+  for (let b = 0; b < B; b++) {
+    shuffleInPlace(g, rng);
+    if (kruskalH(values, g).H >= obs.H - 1e-12) ge++;
+  }
+  return { ...obs, pPerm: (ge + 1) / (B + 1) };
+}
+
+// ---------- exact / permutation tests ----------
+function shuffleInPlace(a, rng){
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+// p-value from a null distribution. exact=true: null is the full enumeration
+// (includes the observed arrangement). center: value the null is centred on
+// (for two-sided tests).
+function pEmpirical(nullArr, obs, alt, exact, center = 0){
+  const eps = 1e-12 * Math.max(1, Math.abs(obs));
+  let c = 0;
+  for (let i = 0; i < nullArr.length; i++) {
+    const v = nullArr[i];
+    if (alt === 'greater' ? v >= obs - eps : alt === 'less' ? v <= obs + eps : Math.abs(v - center) >= Math.abs(obs - center) - eps) c++;
+  }
+  return exact ? c / nullArr.length : (c + 1) / (nullArr.length + 1);
+}
+
+// Paired differences: random sign flips (exact enumeration when n <= 20)
+function signFlipTest(d, alt, B, rng){
+  const n = d.length, obs = mean(d);
+  let nullArr, exact;
+  if (n <= 20) {
+    const total = 1 << n; nullArr = new Float64Array(total); exact = true;
+    for (let m = 0; m < total; m++) { let s = 0; for (let i = 0; i < n; i++) s += (m >> i & 1) ? -d[i] : d[i]; nullArr[m] = s / n; }
+  } else {
+    nullArr = new Float64Array(B); exact = false;
+    for (let b = 0; b < B; b++) { let s = 0; for (let i = 0; i < n; i++) s += rng() < 0.5 ? -d[i] : d[i]; nullArr[b] = s / n; }
+  }
+  return { obs, n, exact, nullArr, p: pEmpirical(nullArr, obs, alt, exact, 0) };
+}
+
+function nChooseK(n, k){ let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+
+// Difference in means, group vs rest. Exact enumeration of all C(n,k) group
+// assignments when feasible, otherwise random relabelling.
+function groupVsRestTest(values, inGroup, alt, B, rng){
+  const n = values.length, k = inGroup.filter(Boolean).length;
+  const S = sum(values);
+  const sIn = values.reduce((a, v, i) => a + (inGroup[i] ? v : 0), 0);
+  const diffOf = s => s / k - (S - s) / (n - k);
+  const obs = diffOf(sIn);
+  const total = nChooseK(n, k);
+  let nullArr, exact;
+  if (total <= 200000) {
+    exact = true; nullArr = new Float64Array(total); let w = 0;
+    const idx = Array.from({ length: k }, (_, i) => i);
+    while (true) {
+      let s = 0; for (let i = 0; i < k; i++) s += values[idx[i]];
+      nullArr[w++] = diffOf(s);
+      let i = k - 1; while (i >= 0 && idx[i] === n - k + i) i--;
+      if (i < 0) break;
+      idx[i]++; for (let j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;
+    }
+  } else {
+    exact = false; nullArr = new Float64Array(B); const v = [...values];
+    for (let b = 0; b < B; b++) { shuffleInPlace(v, rng); let s = 0; for (let i = 0; i < k; i++) s += v[i]; nullArr[b] = diffOf(s); }
+  }
+  return { obs, n, k, exact, nullArr, p: pEmpirical(nullArr, obs, alt, exact, 0) };
+}
+
+// Two-sample difference of means by random permutation of pooled values
+function permDiffTest(a, b, alt, B, rng){
+  const pooled = [...a, ...b], na = a.length, n = pooled.length, S = sum(pooled);
+  const obs = mean(a) - mean(b);
+  const nullArr = new Float64Array(B);
+  for (let r = 0; r < B; r++) {
+    // partial Fisher–Yates: only the first na positions are needed
+    for (let i = 0; i < na; i++) { const j = i + Math.floor(rng() * (n - i)); const t = pooled[i]; pooled[i] = pooled[j]; pooled[j] = t; }
+    let s = 0; for (let i = 0; i < na; i++) s += pooled[i];
+    nullArr[r] = s / na - (S - s) / (n - na);
+  }
+  return { obs, nullArr, p: pEmpirical(nullArr, obs, alt, false, 0) };
+}
+
+// Percentile bootstrap CI of the mean
+function bootstrapMeanCI(x, B, rng, level = 0.95){
+  const n = x.length, out = new Float64Array(B);
+  for (let b = 0; b < B; b++) { let s = 0; for (let i = 0; i < n; i++) s += x[Math.floor(rng() * n)]; out[b] = s / n; }
+  const sorted = Array.from(out).sort((a, c) => a - c);
+  return [quantile(sorted, (1 - level) / 2), quantile(sorted, 1 - (1 - level) / 2)];
+}
+
+// ---------- discrete tests ----------
+function lfact(n){ return lgamma(n + 1); }
+function binomSfGE(x, n, p){ // P(X >= x)
+  if (x <= 0) return 1; let s = 0;
+  for (let k = x; k <= n; k++) s += Math.exp(lfact(n) - lfact(k) - lfact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  return Math.min(1, s);
+}
+function binomCdfLE(x, n, p){ return x < 0 ? 0 : Math.min(1, 1 - binomSfGE(x + 1, n, p)); }
+function binomTest(x, n, p0, alt){
+  if (alt === 'greater') return binomSfGE(x, n, p0);
+  if (alt === 'less') return binomCdfLE(x, n, p0);
+  // two-sided: sum of probabilities <= P(X = x)
+  const pmf = k => Math.exp(lfact(n) - lfact(k) - lfact(n - k) + k * Math.log(p0) + (n - k) * Math.log(1 - p0));
+  const px = pmf(x); let s = 0;
+  for (let k = 0; k <= n; k++) { const v = pmf(k); if (v <= px * (1 + 1e-7)) s += v; }
+  return Math.min(1, s);
+}
+// Fisher exact on [[a,b],[c,d]]; 'greater' = positive association (a large)
+function fisherExact(a, b, c, d, alt){
+  const r1 = a + b, r2 = c + d, c1 = a + c, n = r1 + r2;
+  const lo = Math.max(0, c1 - r2), hi = Math.min(r1, c1);
+  const lp = x => lfact(r1) + lfact(r2) + lfact(c1) + lfact(n - c1) - lfact(n) - lfact(x) - lfact(r1 - x) - lfact(c1 - x) - lfact(r2 - c1 + x);
+  let ge = 0, le = 0, two = 0; const pa = Math.exp(lp(a));
+  for (let x = lo; x <= hi; x++) { const v = Math.exp(lp(x)); if (x >= a) ge += v; if (x <= a) le += v; if (v <= pa * (1 + 1e-7)) two += v; }
+  return Math.min(1, alt === 'greater' ? ge : alt === 'less' ? le : two);
+}
+
+// ---------- multiple testing ----------
+function benjaminiHochberg(ps){
+  const m = ps.length, order = ps.map((p, i) => i).filter(i => isFinite(ps[i])).sort((i, j) => ps[i] - ps[j]);
+  const q = new Array(m).fill(NaN); let prev = 1; const mm = order.length;
+  for (let r = mm - 1; r >= 0; r--) { const i = order[r]; prev = Math.min(prev, ps[i] * mm / (r + 1)); q[i] = prev; }
+  return q;
+}
+
+
+</script>
+
+<script>
+// ===========================================================================
+// Config & state
+// ===========================================================================
+const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/seasonality-data.js';
+const SYMS = ['^GSPC', '^DJI', '^IXIC'];
+const NAMES = { '^GSPC': 'S&P 500', '^DJI': 'Dow Jones', '^IXIC': 'Nasdaq' };
+const SYM_COLORS = { '^GSPC': '#5fb0e0', '^DJI': '#e0a85f', '^IXIC': '#a78bfa' };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const CYCLE_NAMES = { 1: 'Post-election', 2: 'Midterm', 3: 'Pre-election', 4: 'Election' };
+const CYCLE_COLORS = { 1: '#7f9cf5', 2: '#e2687e', 3: '#59d19a', 4: '#e0a85f' };
+const SETTINGS_KEY = 'seasonality-settings-v1';
+const DEFAULTS = { sym: '^GSPC', alpha: 0.05, twoSided: false, B: 5000, seed: 42, santaDec: 5, santaJan: 2,
+                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log' };
+let S = { ...DEFAULTS };
+let PREP = {}, RES = {}, charts = {};
+
+// ===========================================================================
+// Small helpers
+// ===========================================================================
+const debugLines = [];
+function dbg(msg, level){
+  const line = new Date().toISOString().slice(11, 23) + '  ' + (level === 'error' ? '✖ ' : level === 'ok' ? '✔ ' : '· ') + msg;
+  debugLines.push(line); (level === 'error' ? console.error : console.log)('[seasonality] ' + msg);
+  const el = document.getElementById('debugLog'); if (el) el.textContent = debugLines.join('\n');
+}
+const pctLog = (x, dec = 1) => (x === null || x === undefined || !isFinite(x)) ? '--' : (x >= 0 ? '+' : '') + (x * 100).toFixed(dec) + '%';
+const pp = (x, dec = 1) => (x === null || x === undefined || !isFinite(x)) ? '--' : (x >= 0 ? '+' : '') + (x * 100).toFixed(dec) + ' pp';
+const fmtP = p => (p === null || p === undefined || !isFinite(p)) ? '--' : p < 0.001 ? '<0.001' : p.toFixed(3);
+const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const rngFor = (sym, tag) => mulberry32(hashStr(S.seed + '|' + sym + '|' + tag));
+const altOf = a => S.twoSided ? 'two' : a;
+const altText = a => a === 'greater' ? 'one-sided (>)' : a === 'less' ? 'one-sided (<)' : 'two-sided';
+
+function setLoading(status, detail){ document.getElementById('loadingStatus').textContent = status || ''; document.getElementById('loadingDetail').textContent = detail || ''; }
+function loadingFailed(status, detail){ setLoading(status, detail); const sp = document.getElementById('loadingSpinner'); sp.style.borderTopColor = '#e2687e'; sp.style.animation = 'none'; }
+function hideLoading(){ const el = document.getElementById('loadingOverlay'); if (!el) return; el.classList.add('hidden'); setTimeout(() => el.remove(), 450); }
+function loadScript(url){
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = url + '?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error('Failed to load ' + url)); document.head.appendChild(s); });
+}
+
+// ===========================================================================
+// Data preparation
+// ===========================================================================
+function lastWeekdayOfMonth(y, m){ // m = 1..12
+  const d = new Date(Date.UTC(y, m, 0));
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+const keyOf = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+function addMonths(key, n){ let [y, m] = key.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return keyOf(y, m); }
+function electionDay(y){ for (let d = 2; d <= 8; d++) { const dt = new Date(Date.UTC(y, 10, d)); if (dt.getUTCDay() === 2) return dt.toISOString().slice(0, 10); } }
+function idxOnOrBefore(dates, ds){ let lo = 0, hi = dates.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (dates[mid] <= ds) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
+
+function prepare(sym){
+  const src = SEASONALITY_DATA.series[sym];
+  if (!src || !src.d || !src.d.length) throw new Error('No data for ' + sym);
+  const d = src.d, c = src.c, N = d.length, lp = c.map(Math.log), lastDate = d[N - 1];
+  const monthKeys = [], first = {}, last = {};
+  for (let i = 0; i < N; i++) { const k = d[i].slice(0, 7); if (!(k in first)) { first[k] = i; monthKeys.push(k); } last[k] = i; }
+  // A month is complete if a later month exists in the data, or the data reaches its last weekday.
+  const complete = new Set(monthKeys.filter((k, i) => i < monthKeys.length - 1 || lastDate >= lastWeekdayOfMonth(+k.slice(0, 4), +k.slice(5, 7))));
+  const meLp = k => complete.has(k) ? lp[last[k]] : null;
+
+  const monthly = [], monthlyByKey = {};
+  for (let j = 1; j < monthKeys.length; j++) {
+    const prev = monthKeys[j - 1], k = monthKeys[j];
+    if (addMonths(prev, 1) !== k || !complete.has(prev) || !complete.has(k)) continue;
+    const r = lp[last[k]] - lp[last[prev]];
+    const o = { key: k, year: +k.slice(0, 4), month: +k.slice(5, 7), r };
+    monthly.push(o); monthlyByKey[k] = r;
+  }
+  const yearly = [];
+  const y0 = +d[0].slice(0, 4), y1 = +lastDate.slice(0, 4);
+  for (let y = y0 + 1; y <= y1; y++) {
+    const a = meLp(keyOf(y - 1, 12)), b = meLp(keyOf(y, 12));
+    if (a !== null && b !== null) yearly.push({ year: y, r: b - a, cycle: y % 4 === 0 ? 4 : y % 4 });
+  }
+  const daily = [];
+  for (let i = 1; i < N; i++) {
+    const dt = new Date(d[i] + 'T00:00:00Z');
+    daily.push({ i, date: d[i], r: lp[i] - lp[i - 1], dow: dt.getUTCDay(), month: dt.getUTCMonth() + 1 });
+  }
+  return { sym, d, c, lp, N, lastDate, monthKeys, first, last, complete, meLp, monthly, monthlyByKey, yearly, daily, y0, y1 };
+}
+
+// ===========================================================================
+// Analyses
+// ===========================================================================
+function analyzeMonths(P){
+  const vals = P.monthly.map(m => m.r), labs = P.monthly.map(m => m.month);
+  const rng = rngFor(P.sym, 'months'), B = S.B;
+  const per = [];
+  for (let m = 1; m <= 12; m++) {
+    const inV = vals.filter((v, i) => labs[i] === m), outV = vals.filter((v, i) => labs[i] !== m);
+    const sorted = [...inV].sort((a, b) => a - b);
+    per.push({ m, n: inV.length, mean: mean(inV), median: quantile(sorted, 0.5), up: inV.filter(v => v > 0).length / inV.length,
+               ci: meanCI(inV), diff: mean(inV) - mean(outV), welch: welchT(inV, outV, 'two'), ge: 0, le: 0, ab: 0 });
+  }
+  // One shared permutation null: shuffle the monthly returns, keep month labels.
+  const nByM = per.map(o => o.n), total = sum(vals), M = vals.length, v = [...vals];
+  for (let b = 0; b < B; b++) {
+    shuffleInPlace(v, rng);
+    const sums = new Array(13).fill(0);
+    for (let i = 0; i < M; i++) sums[labs[i]] += v[i];
+    for (let m = 1; m <= 12; m++) {
+      const o = per[m - 1], k = nByM[m - 1]; if (!k) continue;
+      const dd = sums[m] / k - (total - sums[m]) / (M - k), eps = 1e-12;
+      if (dd >= o.diff - eps) o.ge++; if (dd <= o.diff + eps) o.le++; if (Math.abs(dd) >= Math.abs(o.diff) - eps) o.ab++;
+    }
+  }
+  per.forEach(o => { o.pTwo = (o.ab + 1) / (B + 1); o.pLess = (o.le + 1) / (B + 1); o.pGreater = (o.ge + 1) / (B + 1); });
+  const q = benjaminiHochberg(per.map(o => o.pTwo)); per.forEach((o, i) => o.q = q[i]);
+  const kw = kruskalH(vals, labs);
+  return { per, kw, nMonths: M, years: [...new Set(P.monthly.map(m => m.year))] };
+}
+
+function analyzeSellInMay(P){
+  const rows = [];
+  for (let y = P.y0 + 1; y <= P.y1; y++) {
+    const o = P.meLp(keyOf(y - 1, 10)), a = P.meLp(keyOf(y, 4)), oc = P.meLp(keyOf(y, 10));
+    if (o === null || a === null || oc === null) continue;
+    rows.push({ year: y, W: a - o, S: oc - a });
+  }
+  const d = rows.map(r => r.W - r.S), alt = altOf('greater');
+  const rng = rngFor(P.sym, 'sim');
+  const sf = signFlipTest(d, alt, S.B, rng);
+  const pt = oneSampleT(d, alt), wil = wilcoxonSignedRank(d, alt);
+  const ci = bootstrapMeanCI(d, Math.max(2000, S.B), rngFor(P.sym, 'sim-boot'));
+  const z = (S.twoSided ? normInv(1 - S.alpha / 2) : normInv(1 - S.alpha)) + normInv(0.8);
+  const mde = z * sd(d) / Math.sqrt(d.length);
+  // All 12 six-month windows: mean return of the 6 months starting at month s.
+  const windows = [];
+  for (let s = 1; s <= 12; s++) {
+    const vals = [];
+    for (let y = P.y0; y <= P.y1; y++) {
+      const k0 = keyOf(y, s); let tot = 0, ok = true;
+      for (let j = 0; j < 6; j++) { const r = P.monthlyByKey[addMonths(k0, j)]; if (r === undefined) { ok = false; break; } tot += r; }
+      if (ok) vals.push(tot);
+    }
+    windows.push({ s, mean: mean(vals), n: vals.length });
+  }
+  const sortedLow = [...windows].sort((a, b) => a.mean - b.mean);
+  const mayRank = sortedLow.findIndex(w => w.s === 5) + 1;     // 1 = weakest 6-month window
+  // Strategy curves (daily): in the market only in winter / only in summer.
+  const winter = m => m >= 11 || m <= 4;
+  let bh = 0, w = 0, su = 0; const eq = { dates: [], bh: [], w: [], su: [] };
+  P.daily.forEach(x => {
+    bh += x.r; if (winter(x.month)) w += x.r; else su += x.r;
+    eq.dates.push(x.date); eq.bh.push(Math.exp(bh)); eq.w.push(Math.exp(w)); eq.su.push(Math.exp(su));
+  });
+  return { rows, d, alt, sf, pt, wil, ci, mde, windows, mayRank, eq,
+           meanW: mean(rows.map(r => r.W)), meanS: mean(rows.map(r => r.S)), winsW: d.filter(x => x > 0).length };
+}
+
+// Random-window test: are the returns over k event windows of length L
+// unusual compared with k windows starting on random days?
+function randomWindowTest(P, events, L, alt, B, rng){
+  const { lp, N } = P, nValid = N - L;
+  let allSum = 0, allPos = 0;
+  for (let i = 0; i < nValid; i++) { const r = lp[i + L] - lp[i]; allSum += r; if (r > 0) allPos++; }
+  const allMean = allSum / nValid, posRate = allPos / nValid;
+  const rets = events.map(e => lp[e.e] - lp[e.s]), k = rets.length, obs = mean(rets);
+  const nullArr = new Float64Array(B);
+  for (let b = 0; b < B; b++) { let s = 0; for (let j = 0; j < k; j++) { const i = Math.floor(rng() * nValid); s += lp[i + L] - lp[i]; } nullArr[b] = s / k; }
+  const hits = rets.filter(r => r > 0).length;
+  return { L, k, rets, obs, allMean, excess: obs - allMean, posRate, hits, nullArr,
+           p: pEmpirical(nullArr, obs, alt, false, allMean), pBinom: binomTest(hits, k, posRate, alt) };
+}
+
+function analyzeSanta(P){
+  const Nd = S.santaDec, Nj = S.santaJan, events = [];
+  for (let y = P.y0; y <= P.y1; y++) {
+    const dk = keyOf(y, 12), jk = keyOf(y + 1, 1);
+    if (!P.complete.has(dk) || !(jk in P.first)) continue;
+    const decDays = P.last[dk] - P.first[dk] + 1;
+    if (decDays < Nd + 1) continue;
+    const s = P.last[dk] - Nd, e = Nj > 0 ? P.first[jk] + Nj - 1 : P.last[dk];
+    if (e > P.last[jk] || e >= P.N) continue;
+    events.push({ year: y, s, e });
+  }
+  const L = Nd + Nj, alt = altOf('greater');
+  return { events, ...randomWindowTest(P, events, L, alt, S.B, rngFor(P.sym, 'santa')), alt, Nd, Nj };
+}
+
+function eventStudy(P, idxs, pre, post, rng){
+  const { lp, N } = P, offsets = []; for (let o = -pre; o <= post; o++) offsets.push(o);
+  const paths = idxs.map(ix => offsets.map(o => (ix + o >= 0 && ix + o < N) ? lp[ix + o] - lp[ix] : null));
+  const avg = offsets.map((_, j) => { const v = paths.map(p => p[j]).filter(x => x !== null); return v.length ? mean(v) : null; });
+  const k = idxs.length, lo = [], hi = [];
+  if (k && N - post - pre > 10) {
+    const BB = 600, sets = [];
+    for (let b = 0; b < BB; b++) { const st = []; for (let j = 0; j < k; j++) st.push(pre + Math.floor(rng() * (N - post - pre))); sets.push(st); }
+    offsets.forEach(o => {
+      const vals = sets.map(st => { let s = 0; for (const ix of st) s += lp[ix + o] - lp[ix]; return s / k; }).sort((a, b) => a - b);
+      lo.push(quantile(vals, 0.025)); hi.push(quantile(vals, 0.975));
+    });
+  }
+  return { offsets, paths, avg, lo, hi };
+}
+
+function analyzeElections(P){
+  const yr = P.yearly;
+  const vals = yr.map(y => y.r), cyc = yr.map(y => y.cycle);
+  const B = S.B;
+  const pre = groupVsRestTest(vals, cyc.map(c => c === 3), altOf('greater'), B, rngFor(P.sym, 'pre'));
+  const mid = groupVsRestTest(vals, cyc.map(c => c === 2), altOf('less'), B, rngFor(P.sym, 'mid'));
+  const kw = kruskalPerm(vals, cyc, Math.min(B, 5000), rngFor(P.sym, 'cyclekw'));
+  const byCycle = [1, 2, 3, 4].map(c => { const v = yr.filter(y => y.cycle === c); const r = v.map(x => x.r);
+    return { c, n: r.length, mean: mean(r), median: r.length ? median(r) : NaN, up: r.filter(x => x > 0).length, years: v.map(x => x.year) }; });
+  // Election dates in range
+  const elections = [];
+  for (let y = P.y0; y <= P.y1; y++) {
+    if (y % 2) continue;
+    const ds = electionDay(y); if (ds < P.d[0] || ds > P.lastDate) continue;
+    const ix = idxOnOrBefore(P.d, ds); if (ix < 0) continue;
+    elections.push({ year: y, date: ds, ix, type: y % 4 === 0 ? 'pres' : 'mid' });
+  }
+  const pres = elections.filter(e => e.type === 'pres'), mids = elections.filter(e => e.type === 'mid');
+  const fullMid = mids.filter(e => e.ix + S.postMid < P.N).map(e => ({ s: e.ix, e: e.ix + S.postMid, year: e.year }));
+  const fullPres = pres.filter(e => e.ix + S.postElec < P.N).map(e => ({ s: e.ix, e: e.ix + S.postElec, year: e.year }));
+  const postMid = fullMid.length ? randomWindowTest(P, fullMid, S.postMid, altOf('greater'), B, rngFor(P.sym, 'postmid')) : null;
+  const postPres = fullPres.length ? randomWindowTest(P, fullPres, S.postElec, 'two', B, rngFor(P.sym, 'postpres')) : null;
+  if (postMid) postMid.events = fullMid; if (postPres) postPres.events = fullPres;
+  const z = (S.twoSided ? normInv(1 - S.alpha / 2) : normInv(1 - S.alpha)) + normInv(0.8);
+  const k3 = byCycle[2].n, rest3 = vals.length - k3, sdAll = sd(vals);
+  const mdeGroup = k3 && rest3 ? z * sdAll * Math.sqrt(1 / k3 + 1 / rest3) : NaN;
+  return { yr, pre, mid, kw, byCycle, elections, pres, mids, postMid, postPres, mdeGroup,
+           evPres: eventStudy(P, pres.map(e => e.ix), S.evPre, S.evPost, rngFor(P.sym, 'evpres')),
+           evMid: eventStudy(P, mids.map(e => e.ix), S.evPre, S.evPost, rngFor(P.sym, 'evmid')) };
+}
+
+function analyzeOther(P){
+  const dly = P.daily, Bd = Math.min(S.B, 2000);
+  const dowRows = [1, 2, 3, 4, 5].map(k => {
+    const inV = dly.filter(x => x.dow === k).map(x => x.r), outV = dly.filter(x => x.dow !== k).map(x => x.r);
+    return { k, n: inV.length, mean: mean(inV), ci: meanCI(inV), up: inV.filter(v => v > 0).length / inV.length, welch: welchT(inV, outV, 'two') };
+  });
+  const dq = benjaminiHochberg(dowRows.map(r => r.welch.p)); dowRows.forEach((r, i) => r.q = dq[i]);
+  const dowKW = kruskalH(dly.map(x => x.r), dly.map(x => x.dow));
+  const mon = dly.filter(x => x.dow === 1).map(x => x.r), notMon = dly.filter(x => x.dow !== 1).map(x => x.r);
+  const monday = { welch: welchT(mon, notMon, altOf('less')), perm: permDiffTest(mon, notMon, altOf('less'), Bd, rngFor(P.sym, 'mon')), n: mon.length };
+  // Turn of month: last trading day of each complete month + first 3 trading days of each month.
+  const tom = new Set();
+  P.monthKeys.forEach(k => { for (let j = 0; j < 3; j++) { const i = P.first[k] + j; if (i <= P.last[k]) tom.add(i); } if (P.complete.has(k)) tom.add(P.last[k]); });
+  const tIn = dly.filter(x => tom.has(x.i)).map(x => x.r), tOut = dly.filter(x => !tom.has(x.i)).map(x => x.r);
+  const tomRes = { welch: welchT(tIn, tOut, altOf('greater')), perm: permDiffTest(tIn, tOut, altOf('greater'), Bd, rngFor(P.sym, 'tom')),
+                   nIn: tIn.length, nOut: tOut.length, meanIn: mean(tIn), meanOut: mean(tOut), shareDays: tIn.length / dly.length,
+                   shareReturn: sum(tIn) / sum(dly.map(x => x.r)) };
+  // January barometer
+  const jb = [];
+  for (let y = P.y0 + 1; y <= P.y1; y++) {
+    const dec0 = P.meLp(keyOf(y - 1, 12)), jan = P.meLp(keyOf(y, 1)), dec1 = P.meLp(keyOf(y, 12));
+    if (dec0 === null || jan === null || dec1 === null) continue;
+    jb.push({ year: y, jan: jan - dec0, rest: dec1 - jan });
+  }
+  const a = jb.filter(x => x.jan > 0 && x.rest > 0).length, b = jb.filter(x => x.jan > 0 && x.rest <= 0).length;
+  const c = jb.filter(x => x.jan <= 0 && x.rest > 0).length, d = jb.filter(x => x.jan <= 0 && x.rest <= 0).length;
+  const janBar = { rows: jb, a, b, c, d, p: fisherExact(a, b, c, d, altOf('greater')), agree: (a + d) / Math.max(1, jb.length),
+                   upRate: (a + c) / Math.max(1, jb.length) };
+  return { dowRows, dowKW, monday, tom: tomRes, janBar };
+}
+
+function analyze(sym){
+  const t0 = performance.now(), P = PREP[sym];
+  const R = { sym, months: analyzeMonths(P), sim: analyzeSellInMay(P), santa: analyzeSanta(P), elec: analyzeElections(P), other: analyzeOther(P) };
+  R.tests = buildTests(R);
+  dbg(`${NAMES[sym]}: analysed in ${Math.round(performance.now() - t0)} ms — ${P.monthly.length} months, ${P.yearly.length} full years, ${R.santa.events.length} Santa windows, ${R.elec.elections.length} elections`, 'ok');
+  return R;
+}
+
+// One row per saying — the primary test behind each verdict.
+function buildTests(R){
+  const M = R.months, sim = R.sim, sa = R.santa, E = R.elec, O = R.other;
+  const sep = M.per[8];
+  const T = [
+    { id: 'sim', tab: 'sim', claim: 'Sell in May and go away', sub: 'Nov–Apr beats May–Oct, paired by year',
+      test: 'Exact sign-flip permutation', n: sim.d.length + ' yrs', dir: 1, alt: sim.alt, effect: mean(sim.d), fmt: pp, p: sim.sf.p },
+    { id: 'santa', tab: 'santa', claim: 'Santa Claus rally', sub: `Last ${sa.Nd} Dec + first ${sa.Nj} Jan trading days beat a random ${sa.L}-day window`,
+      test: 'Random-window test', n: sa.k + ' yrs', dir: 1, alt: sa.alt, effect: sa.excess, fmt: pp, p: sa.p },
+    { id: 'jan', tab: 'other', claim: 'January barometer', sub: 'January up → rest of year up (and down → down)',
+      test: 'Fisher exact', n: O.janBar.rows.length + ' yrs', dir: 1, alt: altOf('greater'), effect: O.janBar.agree,
+      fmt: x => (x * 100).toFixed(0) + '% agree', p: O.janBar.p, oppositeIf: () => { const j = O.janBar; return j.a * j.d < j.b * j.c; } },
+    { id: 'sept', tab: 'months', claim: 'September is the worst month', sub: 'September vs the other 11 months',
+      test: 'Permutation of monthly returns', n: sep.n + ' Septembers', dir: -1, alt: altOf('less'), effect: sep.diff, fmt: pp,
+      p: S.twoSided ? sep.pTwo : sep.pLess },
+    { id: 'months', tab: 'months', claim: 'Months differ at all', sub: 'Any calendar-month pattern',
+      test: 'Kruskal–Wallis', n: M.nMonths + ' months', dir: 0, alt: 'two', effect: M.kw.H, fmt: x => 'H = ' + x.toFixed(1), p: M.kw.p },
+    { id: 'tom', tab: 'other', claim: 'Turn-of-the-month effect', sub: 'Last + first 3 trading days of each month beat other days',
+      test: 'Welch t (daily)', n: O.tom.nIn + ' days', dir: 1, alt: altOf('greater'), effect: O.tom.meanIn - O.tom.meanOut, fmt: x => pp(x, 3) + '/day', p: O.tom.welch.p },
+    { id: 'monday', tab: 'other', claim: 'Monday effect', sub: 'Mondays are weaker than other days',
+      test: 'Welch t (daily)', n: O.monday.n + ' Mondays', dir: -1, alt: altOf('less'), effect: O.monday.welch.diff, fmt: x => pp(x, 3) + '/day', p: O.monday.welch.p },
+    { id: 'pre', tab: 'elections', claim: 'Pre-election year is strongest', sub: 'Year 3 of the presidential term vs other years',
+      test: 'Exact permutation', n: E.byCycle[2].n + ' of ' + E.yr.length + ' yrs', dir: 1, alt: altOf('greater'), effect: E.pre.obs, fmt: pp, p: E.pre.p },
+    { id: 'mid', tab: 'elections', claim: 'Midterm year is weakest', sub: 'Year 2 of the term vs other years',
+      test: 'Exact permutation', n: E.byCycle[1].n + ' of ' + E.yr.length + ' yrs', dir: -1, alt: altOf('less'), effect: E.mid.obs, fmt: pp, p: E.mid.p },
+    { id: 'postmid', tab: 'elections', claim: 'Rally after the midterms', sub: `${S.postMid} trading days after midterm election day vs random windows`,
+      test: 'Random-window test', n: (E.postMid ? E.postMid.k : 0) + ' midterms', dir: 1, alt: altOf('greater'),
+      effect: E.postMid ? E.postMid.excess : NaN, fmt: pp, p: E.postMid ? E.postMid.p : NaN },
+    { id: 'postpres', tab: 'elections', claim: 'Unusual move after presidential elections', sub: `${S.postElec} trading days after election day vs random windows`,
+      test: 'Random-window test', n: (E.postPres ? E.postPres.k : 0) + ' elections', dir: 0, alt: 'two',
+      effect: E.postPres ? E.postPres.excess : NaN, fmt: pp, p: E.postPres ? E.postPres.p : NaN },
+    { id: 'cycle', tab: 'elections', claim: 'Presidential cycle matters at all', sub: 'Any difference between the 4 years of the term',
+      test: 'Kruskal–Wallis (permutation)', n: E.yr.length + ' yrs', dir: 0, alt: 'two', effect: E.kw.H, fmt: x => 'H = ' + x.toFixed(1), p: E.kw.pPerm },
+  ];
+  const q = benjaminiHochberg(T.map(t => t.p));
+  T.forEach((t, i) => {
+    t.q = q[i];
+    t.opposite = t.oppositeIf ? t.oppositeIf() : (t.dir !== 0 && isFinite(t.effect) && Math.sign(t.effect) === -t.dir);
+  });
+  return T;
+}
+
+function verdictOf(t){
+  if (!isFinite(t.p)) return { c: 'nope', txt: 'Too little data' };
+  if (t.q < S.alpha && t.opposite) return { c: 'opp', txt: 'Opposite' };
+  if (t.q < S.alpha) return { c: 'yes', txt: 'Supported' };
+  if (t.p < S.alpha) return { c: 'weak', txt: t.opposite ? 'Opposite (weak)' : 'Weak' };
+  return { c: 'nope', txt: t.opposite ? 'No (wrong sign)' : 'No' };
+}
+
+// ===========================================================================
+// Chart helpers
+// ===========================================================================
+Chart.defaults.color = '#8996ab';
+Chart.defaults.borderColor = '#223047';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 10.5;
+
+// Vertical reference lines: options.plugins.vlines = [{ value, color, dash, label }]
+Chart.register({
+  id: 'vlines',
+  afterDatasetsDraw(chart, _a, opts){
+    const lines = opts && opts.lines; if (!lines || !lines.length) return;
+    const { ctx, scales: { x, y } } = chart; if (!x || !y) return;
+    lines.forEach(L => {
+      if (L.value === null || L.value === undefined || !isFinite(L.value)) return;
+      const px = x.getPixelForValue(L.value); if (px < x.left - 1 || px > x.right + 1) return;
+      ctx.save(); ctx.strokeStyle = L.color || '#fff'; ctx.lineWidth = L.width || 2; if (L.dash) ctx.setLineDash(L.dash);
+      ctx.beginPath(); ctx.moveTo(px, y.top); ctx.lineTo(px, y.bottom); ctx.stroke();
+      if (L.label) { ctx.setLineDash([]); ctx.fillStyle = L.color || '#fff'; ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = px > (x.left + x.right) / 2 ? 'right' : 'left'; ctx.fillText(L.label, px + (ctx.textAlign === 'left' ? 5 : -5), y.top + 12 + (L.labelRow || 0) * 14); }
+      ctx.restore();
+    });
+  }
+});
+// Error bars from dataset._ci = [[lo,hi], ...]
+Chart.register({
+  id: 'errorBars',
+  afterDatasetsDraw(chart){
+    const { ctx, scales: { y } } = chart;
+    chart.data.datasets.forEach((ds, di) => {
+      if (!ds._ci) return; const meta = chart.getDatasetMeta(di); if (meta.hidden) return;
+      ctx.save(); ctx.strokeStyle = 'rgba(231,235,242,0.75)'; ctx.lineWidth = 1.2;
+      meta.data.forEach((el, i) => { const ci = ds._ci[i]; if (!ci || !isFinite(ci[0])) return;
+        const y1 = y.getPixelForValue(ci[0]), y2 = y.getPixelForValue(ci[1]), x = el.x;
+        ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.moveTo(x - 4, y1); ctx.lineTo(x + 4, y1); ctx.moveTo(x - 4, y2); ctx.lineTo(x + 4, y2); ctx.stroke(); });
+      ctx.restore();
+    });
+  }
+});
+// Dashed horizontal zero line
+Chart.register({
+  id: 'zeroY',
+  beforeDatasetsDraw(chart, _a, opts){
+    if (opts && opts.off) return; const { ctx, scales: { x, y } } = chart; if (!x || !y || y.type !== 'linear') return;
+    if (!(y.min < 0 && y.max > 0)) return; const py = y.getPixelForValue(0);
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x.left, py); ctx.lineTo(x.right, py); ctx.stroke(); ctx.restore();
+  }
+});
+
+function makeChart(id, cfg){
+  if (charts[id]) charts[id].destroy();
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false }, cfg.options || {});
+  charts[id] = new Chart(document.getElementById(id), cfg);
+  return charts[id];
+}
+function ciBounds(ci, vals){ const all = ci.flat().concat(vals).filter(isFinite); const lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.06; return { min: lo - pad, max: hi + pad }; }
+const pctTick = (dec = 0) => v => (v > 0 ? '+' : '') + Number(v).toFixed(dec) + '%';
+const gridOpt = { color: '#1c2534' };
+
+function histChart(id, nullArr, obs, center, unitMul = 100){
+  const vals = Array.from(nullArr, v => v * unitMul);
+  let lo = Math.min(...vals, obs * unitMul), hi = Math.max(...vals, obs * unitMul);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const bins = 40, w = (hi - lo) / bins, counts = new Array(bins).fill(0);
+  vals.forEach(v => { let k = Math.floor((v - lo) / w); if (k >= bins) k = bins - 1; if (k < 0) k = 0; counts[k]++; });
+  const data = counts.map((cnt, k) => ({ x: lo + w * (k + 0.5), y: cnt / vals.length * 100 }));
+  makeChart(id, {
+    type: 'bar',
+    data: { datasets: [{ data, backgroundColor: 'rgba(137,150,171,0.45)', borderWidth: 0, barPercentage: 1, categoryPercentage: 1 }] },
+    options: {
+      plugins: { legend: { display: false }, zeroY: { off: true },
+        vlines: { lines: [{ value: center * unitMul, color: 'rgba(137,150,171,0.9)', dash: [4, 4], width: 1.2, label: 'no effect' },
+                          { value: obs * unitMul, color: '#ffffff', width: 2.2, label: 'observed', labelRow: 1 }] },
+        tooltip: { callbacks: { title: it => it[0].raw.x.toFixed(2) + '%', label: it => it.raw.y.toFixed(2) + '% of draws' } } },
+      scales: { x: { type: 'linear', min: lo, max: hi, ticks: { callback: pctTick(1) }, grid: gridOpt, title: { display: true, text: 'mean return (%)' } },
+                y: { ticks: { callback: v => v + '%' }, grid: gridOpt, title: { display: true, text: 'share of draws' } } }
+    }
+  });
+}
+
+// ===========================================================================
+// Rendering
+// ===========================================================================
+function renderSummary(){
+  const anyR = RES[S.sym] || RES[SYMS.find(s => RES[s])];
+  if (!anyR) return;
+  document.getElementById('summarySub').textContent =
+    `${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · click a row for details`;
+  let h = '<tr><th rowspan="2">Saying</th><th rowspan="2" class="wrap col-test" style="min-width:130px">Primary test</th>';
+  const AV = SYMS.filter(s => RES[s]);
+  AV.forEach(s => { h += `<th class="grp sep" colspan="4" style="color:${SYM_COLORS[s]}">${NAMES[s]}</th>`; });
+  h += '</tr><tr>';
+  AV.forEach(() => { h += '<th class="sep">Effect</th><th>p</th><th>q</th><th style="text-align:left">Verdict</th>'; });
+  h += '</tr>';
+  anyR.tests.forEach((t0, i) => {
+    h += `<tr class="clickable" data-tab="${t0.tab}"><td><div class="claim-name">${esc(t0.claim)}</div><div class="claim-sub">${esc(t0.sub)}</div></td>
+          <td class="wrap col-test" style="min-width:130px"><div>${esc(t0.test)}</div><div class="claim-sub">${altText(t0.alt)} · n = ${esc(t0.n)}</div></td>`;
+    AV.forEach(s => {
+      const t = RES[s].tests[i], v = verdictOf(t);
+      const ec = t.dir === 0 ? '' : cls(t.effect * (t.id === 'jan' ? 0 : 1));
+      h += `<td class="num sep ${ec}">${t.fmt(t.effect)}</td><td class="num">${fmtP(t.p)}</td><td class="num">${fmtP(t.q)}</td>
+            <td style="text-align:left"><span class="badge ${v.c}">${v.txt}</span></td>`;
+    });
+    h += '</tr>';
+  });
+  document.getElementById('summaryTable').innerHTML = h;
+  const nY = anyR.sim.d.length;
+  document.getElementById('summaryNote').innerHTML =
+    `<b>How to read this.</b> p = chance of an effect at least this large if the saying were false. q = p adjusted for testing ${anyR.tests.length} sayings at once
+    (Benjamini–Hochberg false-discovery rate, within each index). <span class="badge yes">Supported</span> means q &lt; α; <span class="badge weak">Weak</span> means p &lt; α but not after the correction;
+    <span class="badge nope">No (wrong sign)</span> means the data went the opposite way from the saying. The three indices move together, so agreement across them is not three independent confirmations.
+    With only ~${nY} years of data, most yearly sayings can only be detected if the effect is large — see each tab for the smallest effect the data could reliably detect.`;
+  document.querySelectorAll('#summaryTable tr.clickable').forEach(tr => tr.addEventListener('click', () => switchTab(tr.dataset.tab)));
+}
+
+function verdictSentence(t){
+  const v = verdictOf(t);
+  return `<span class="badge ${v.c}">${v.txt}</span> &nbsp;${esc(t.claim)}: effect ${t.fmt(t.effect)}, p = ${fmtP(t.p)}, q = ${fmtP(t.q)} (${altText(t.alt)}).`;
+}
+const testById = (R, id) => R.tests.find(t => t.id === id);
+
+function renderMonths(R){
+  const M = R.months;
+  document.getElementById('monthsVerdict').innerHTML =
+    verdictSentence(testById(R, 'months')) + '<br>' + verdictSentence(testById(R, 'sept')) +
+    `<br><span class="note">Each month is also compared with the other 11 (two-sided permutation test, FDR-corrected across the 12 months) in the table.</span>`;
+  const ns = M.per.map(o => o.n); document.getElementById('monthsChartSub').textContent = Math.min(...ns) === Math.max(...ns) ? `${ns[0]} years per month` : `${Math.min(...ns)}–${Math.max(...ns)} years per month`;
+  makeChart('chart-months', {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [{
+      data: M.per.map(o => o.mean * 100), _ci: M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]),
+      backgroundColor: M.per.map(o => o.mean >= 0 ? 'rgba(89,209,154,0.55)' : 'rgba(226,104,126,0.55)'),
+      borderColor: M.per.map(o => o.q < S.alpha ? '#ffffff' : 'transparent'), borderWidth: M.per.map(o => o.q < S.alpha ? 2 : 0) }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const o = M.per[c.dataIndex];
+      return [`mean ${pctLog(o.mean, 2)}  (95% CI ${pctLog(o.ci[0], 1)} to ${pctLog(o.ci[1], 1)})`, `up ${(o.up * 100).toFixed(0)}% of years · q = ${fmtP(o.q)}`]; } } } },
+      scales: { y: { ...ciBounds(M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]), M.per.map(o => o.mean * 100)), ticks: { callback: pctTick(1) }, grid: gridOpt }, x: { grid: { display: false } } } }
+  });
+  let h = '<tr><th>Month</th><th>n</th><th>Mean</th><th>Median</th><th>% up</th><th>vs others</th><th>p (2-sided)</th><th>q</th></tr>';
+  M.per.forEach(o => { h += `<tr><td>${MONTHS[o.m - 1]}</td><td class="num">${o.n}</td><td class="num ${cls(o.mean)}">${pctLog(o.mean, 2)}</td>
+    <td class="num ${cls(o.median)}">${pctLog(o.median, 2)}</td><td class="num">${(o.up * 100).toFixed(0)}%</td><td class="num ${cls(o.diff)}">${pp(o.diff, 2)}</td>
+    <td class="num">${fmtP(o.pTwo)}</td><td class="num">${o.q < S.alpha ? '<b>' + fmtP(o.q) + '</b>' : fmtP(o.q)}</td></tr>`; });
+  h += `<tr><td colspan="8" class="note" style="white-space:normal">Kruskal–Wallis across all months: H = ${M.kw.H.toFixed(2)}, df = ${M.kw.df}, p = ${fmtP(M.kw.p)}</td></tr>`;
+  document.getElementById('monthsTable').innerHTML = h;
+  // Heatmap
+  const P = PREP[R.sym];
+  let hh = '<tr><th>Year</th>' + MONTHS.map(m => `<th>${m}</th>`).join('') + '<th class="sep">Year</th></tr>';
+  M.years.forEach(y => {
+    hh += `<tr><td class="num">${y}</td>`;
+    for (let m = 1; m <= 12; m++) { const r = P.monthlyByKey[keyOf(y, m)]; hh += heatCell(r, 0.08); }
+    const yr = P.yearly.find(o => o.year === y); hh += yr ? heatCell(yr.r, 0.3, true) : '<td></td>';
+    hh += '</tr>';
+  });
+  document.getElementById('heatTable').innerHTML = hh;
+}
+function heatCell(r, scale, sepCol){
+  if (r === undefined || r === null) return `<td class="${sepCol ? 'sep' : ''}"></td>`;
+  const t = Math.max(-1, Math.min(1, r / scale)), a = Math.abs(t) * 0.6 + 0.05;
+  const bg = t >= 0 ? `rgba(89,209,154,${a})` : `rgba(226,104,126,${a})`;
+  return `<td class="num ${sepCol ? 'sep' : ''}" style="background:${bg};color:#fff">${((Math.exp(r) - 1) * 100).toFixed(1)}</td>`;
+}
+
+function card(lbl, val, sub, c = ''){ return `<div class="card"><div class="lbl">${lbl}</div><div class="val ${c}">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }
+
+function renderSim(R){
+  const x = R.sim;
+  document.getElementById('simVerdict').innerHTML = verdictSentence(testById(R, 'sim')) +
+    `<br><span class="note">Smallest yearly winter-minus-summer gap this many years could detect with 80% power: about ${pp(x.mde)}. Smaller real effects would usually be missed.</span>`;
+  document.getElementById('simCards').innerHTML =
+    card('Years', x.d.length, `${x.rows[0]?.year}–${x.rows[x.rows.length - 1]?.year}`) +
+    card('Mean Nov–Apr', pctLog(x.meanW), '', cls(x.meanW)) +
+    card('Mean May–Oct', pctLog(x.meanS), '', cls(x.meanS)) +
+    card('Winter − summer', pp(mean(x.d)), `95% CI ${pp(x.ci[0])} to ${pp(x.ci[1])} (bootstrap)`, cls(mean(x.d))) +
+    card('Winter won', `${x.winsW}/${x.d.length}`, 'years') +
+    card('Sign-flip p', fmtP(x.sf.p), x.sf.exact ? `exact, all ${x.sf.nullArr.length.toLocaleString()} flips` : 'random flips') +
+    card('Paired t p', fmtP(x.pt.p), `t = ${x.pt.t.toFixed(2)}, df = ${x.pt.df}`) +
+    card('Wilcoxon p', fmtP(x.wil.p), 'signed-rank, exact');
+  makeChart('chart-sim-years', {
+    type: 'bar',
+    data: { labels: x.rows.map(r => r.year), datasets: [
+      { label: 'Nov–Apr', data: x.rows.map(r => r.W * 100), backgroundColor: 'rgba(95,176,224,0.75)' },
+      { label: 'May–Oct', data: x.rows.map(r => r.S * 100), backgroundColor: 'rgba(224,168,95,0.75)' }] },
+    options: { plugins: { legend: { labels: { boxWidth: 10 } }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + pctLog(c.raw / 100) } } },
+      scales: { y: { ticks: { callback: pctTick(0) }, grid: gridOpt }, x: { grid: { display: false } } } }
+  });
+  const step = Math.max(1, Math.floor(x.eq.dates.length / 1500));
+  const thin = a => a.filter((_, i) => i % step === 0 || i === a.length - 1);
+  makeChart('chart-sim-equity', {
+    type: 'line',
+    data: { labels: thin(x.eq.dates), datasets: [
+      { label: 'Buy & hold', data: thin(x.eq.bh), borderColor: '#e7ebf2', borderWidth: 1.6, pointRadius: 0 },
+      { label: 'Only Nov–Apr', data: thin(x.eq.w), borderColor: '#5fb0e0', borderWidth: 1.6, pointRadius: 0 },
+      { label: 'Only May–Oct', data: thin(x.eq.su), borderColor: '#e0a85f', borderWidth: 1.6, pointRadius: 0 }] },
+    options: { interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { boxWidth: 10 } }, zeroY: { off: true }, tooltip: { callbacks: { label: c => c.dataset.label + ': $' + c.raw.toFixed(2) } } },
+      scales: { x: { ticks: { maxTicksLimit: 6 }, grid: gridOpt },
+                y: { type: S.simScale === 'log' ? 'logarithmic' : 'linear', ticks: { callback: v => '$' + Number(v).toFixed(v < 2 ? 2 : 1) }, grid: gridOpt } } }
+  });
+  document.querySelectorAll('#simScaleGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === S.simScale));
+  makeChart('chart-sim-windows', {
+    type: 'bar',
+    data: { labels: x.windows.map(w => MONTHS[w.s - 1] + '–' + MONTHS[(w.s + 4) % 12]), datasets: [{
+      data: x.windows.map(w => w.mean * 100),
+      backgroundColor: x.windows.map(w => w.s === 5 ? '#e0a85f' : w.s === 11 ? '#5fb0e0' : 'rgba(137,150,171,0.45)') }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => pctLog(c.raw / 100) + ` (n = ${x.windows[c.dataIndex].n})` } } },
+      scales: { y: { ticks: { callback: pctTick(0) }, grid: gridOpt }, x: { grid: { display: false }, ticks: { maxRotation: 60, autoSkip: false, font: { size: 9.5 } } } } }
+  });
+  document.getElementById('simWindowsNote').textContent =
+    `May–Oct (orange) ranks #${x.mayRank} weakest of the 12 possible six-month windows. If the "sell in May" timing were arbitrary, it would land anywhere from 1 to 12.`;
+  histChart('chart-sim-null', x.sf.nullArr, x.sf.obs, 0);
+}
+
+function renderSanta(R){
+  const x = R.santa;
+  document.getElementById('santaVerdict').innerHTML = verdictSentence(testById(R, 'santa'));
+  document.getElementById('santaYearsSub').textContent = `${x.L} trading days per window`;
+  document.getElementById('santaCards').innerHTML =
+    card('Windows', x.k, `${x.events[0]?.year}–${x.events[x.events.length - 1]?.year}`) +
+    card('Mean Santa window', pctLog(x.obs, 2), '', cls(x.obs)) +
+    card(`Mean random ${x.L}-day window`, pctLog(x.allMean, 2), 'all windows in the data') +
+    card('Excess', pp(x.excess, 2), '', cls(x.excess)) +
+    card('Random-window p', fmtP(x.p), altText(x.alt)) +
+    card('Up years', `${x.hits}/${x.k}`, `vs ${(x.posRate * 100).toFixed(0)}% of random windows · binomial p = ${fmtP(x.pBinom)}`);
+  makeChart('chart-santa-years', {
+    type: 'bar',
+    data: { labels: x.events.map(e => e.year + '/' + String(e.year + 1).slice(2)), datasets: [
+      { data: x.rets.map(r => r * 100), backgroundColor: x.rets.map(r => r >= 0 ? 'rgba(89,209,154,0.6)' : 'rgba(226,104,126,0.6)') },
+      { type: 'line', data: x.rets.map(() => x.allMean * 100), borderColor: '#e7ebf2', borderDash: [6, 4], borderWidth: 1.4, pointRadius: 0 }] },
+    options: { plugins: { legend: { display: false }, tooltip: { filter: i => i.datasetIndex === 0, callbacks: { label: c => pctLog(c.raw / 100, 2) } } },
+      scales: { y: { ticks: { callback: pctTick(1) }, grid: gridOpt }, x: { grid: { display: false } } } }
+  });
+  histChart('chart-santa-null', x.nullArr, x.obs, x.allMean);
+}
+
+function eventChart(id, ev, events, subId){
+  const ds = [];
+  if (ev.lo.length) {
+    ds.push({ data: ev.offsets.map((o, j) => ({ x: o, y: ev.hi[j] * 100 })), borderWidth: 0, pointRadius: 0, backgroundColor: 'rgba(231,235,242,0.10)', fill: '+1', _band: true });
+    ds.push({ data: ev.offsets.map((o, j) => ({ x: o, y: ev.lo[j] * 100 })), borderWidth: 0, pointRadius: 0, fill: false, _band: true });
+  }
+  const pal = ['#5fb0e0', '#e0a85f', '#a78bfa', '#59d19a', '#f2d15c', '#4fc3d1', '#d17ae0', '#e07f4f'];
+  events.forEach((e, i) => ds.push({ label: `${e.year} (${e.date})`, data: ev.offsets.map((o, j) => ({ x: o, y: ev.paths[i][j] === null ? null : ev.paths[i][j] * 100 })),
+    borderColor: pal[i % pal.length] + 'b0', borderWidth: 1.3, pointRadius: 0, spanGaps: false }));
+  ds.push({ label: 'Average', data: ev.offsets.map((o, j) => ({ x: o, y: ev.avg[j] === null ? null : ev.avg[j] * 100 })), borderColor: '#ffffff', borderWidth: 3, pointRadius: 0 });
+  makeChart(id, {
+    type: 'line', data: { datasets: ds },
+    options: { parsing: false, interaction: { mode: 'nearest', intersect: false },
+      plugins: { legend: { display: false }, vlines: { lines: [{ value: 0, color: 'rgba(255,255,255,0.6)', width: 1 }] },
+        tooltip: { filter: i => !i.dataset._band && i.raw.y !== null, callbacks: { title: it => 'Day ' + (it[0].raw.x > 0 ? '+' : '') + it[0].raw.x, label: c => (c.dataset.label || '') + ': ' + (c.raw.y >= 0 ? '+' : '') + c.raw.y.toFixed(1) + '%' } } },
+      scales: { x: { type: 'linear', min: ev.offsets[0], max: ev.offsets[ev.offsets.length - 1], grid: gridOpt, title: { display: true, text: 'trading days from election day' } },
+                y: { ticks: { callback: pctTick(0) }, grid: gridOpt } } }
+  });
+  document.getElementById(subId).textContent = events.map(e => e.year).join(', ') || 'none in range';
+}
+
+function renderElections(R){
+  const E = R.elec;
+  document.getElementById('elecVerdict').innerHTML = ['pre', 'mid', 'postmid', 'postpres', 'cycle'].map(id => verdictSentence(testById(R, id))).join('<br>') +
+    `<br><span class="note">With ${E.byCycle[2].n} pre-election years against ${E.yr.length - E.byCycle[2].n} others, only a gap of roughly ${pp(E.mdeGroup)} per year or more could be detected reliably (80% power).</span>`;
+  const pm = E.postMid, pr = E.postPres;
+  document.getElementById('elecCards').innerHTML =
+    card('Pre-election yr vs others', pp(E.pre.obs), `p = ${fmtP(E.pre.p)} · exact (${E.pre.nullArr.length} splits)`, cls(E.pre.obs)) +
+    card('Midterm yr vs others', pp(E.mid.obs), `p = ${fmtP(E.mid.p)} · exact (${E.mid.nullArr.length} splits)`, cls(E.mid.obs)) +
+    card(`${S.postMid}d after midterms`, pm ? pctLog(pm.obs) : '--', pm ? `vs ${pctLog(pm.allMean)} random · p = ${fmtP(pm.p)} · ${pm.events.map(e => e.year).join(', ')}` : 'no complete windows', pm ? cls(pm.excess) : '') +
+    card(`${S.postElec}d after pres. election`, pr ? pctLog(pr.obs) : '--', pr ? `vs ${pctLog(pr.allMean)} random · p = ${fmtP(pr.p)}` : 'no complete windows', pr ? cls(pr.excess) : '') +
+    card('Cycle (Kruskal–Wallis)', 'H = ' + E.kw.H.toFixed(2), `permutation p = ${fmtP(E.kw.pPerm)}`);
+  makeChart('chart-cycle', {
+    type: 'bar',
+    data: { labels: E.yr.map(y => y.year), datasets: [{ data: E.yr.map(y => y.r * 100), backgroundColor: E.yr.map(y => CYCLE_COLORS[y.cycle]) }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const y = E.yr[c.dataIndex]; return `${CYCLE_NAMES[y.cycle]} year: ${pctLog(y.r)}`; } } } },
+      scales: { y: { ticks: { callback: pctTick(0) }, grid: gridOpt }, x: { grid: { display: false } } } }
+  });
+  let h = '<tr><th>Year of term</th><th>n</th><th>Mean</th><th>Median</th><th>Up</th><th style="text-align:left">Years</th></tr>';
+  E.byCycle.forEach(o => { h += `<tr><td><span class="badge" style="background:${CYCLE_COLORS[o.c]}33;color:${CYCLE_COLORS[o.c]}">${o.c}. ${CYCLE_NAMES[o.c]}</span></td>
+    <td class="num">${o.n}</td><td class="num ${cls(o.mean)}">${pctLog(o.mean)}</td><td class="num ${cls(o.median)}">${pctLog(o.median)}</td><td class="num">${o.up}/${o.n}</td>
+    <td style="text-align:left" class="num">${o.years.join(', ')}</td></tr>`; });
+  document.getElementById('cycleTable').innerHTML = h;
+  eventChart('chart-ev-pres', E.evPres, E.pres, 'evPresSub');
+  eventChart('chart-ev-mid', E.evMid, E.mids, 'evMidSub');
+}
+
+function renderOther(R){
+  const O = R.other;
+  document.getElementById('dowSub').textContent = `Kruskal–Wallis p = ${fmtP(O.dowKW.p)}`;
+  makeChart('chart-dow', {
+    type: 'bar',
+    data: { labels: O.dowRows.map(r => DOW[r.k]), datasets: [{ data: O.dowRows.map(r => r.mean * 100), _ci: O.dowRows.map(r => [r.ci[0] * 100, r.ci[1] * 100]),
+      backgroundColor: O.dowRows.map(r => r.mean >= 0 ? 'rgba(89,209,154,0.55)' : 'rgba(226,104,126,0.55)') }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => pctLog(c.raw / 100, 3) + '/day' } } },
+      scales: { y: { ...ciBounds(O.dowRows.map(r => [r.ci[0] * 100, r.ci[1] * 100]), O.dowRows.map(r => r.mean * 100)), ticks: { callback: pctTick(2) }, grid: gridOpt }, x: { grid: { display: false } } } }
+  });
+  let h = '<tr><th>Day</th><th>n</th><th>Mean/day</th><th>% up</th><th>vs others</th><th>p (2-sided)</th><th>q</th></tr>';
+  O.dowRows.forEach(r => { h += `<tr><td>${DOW[r.k]}</td><td class="num">${r.n}</td><td class="num ${cls(r.mean)}">${pctLog(r.mean, 3)}</td><td class="num">${(r.up * 100).toFixed(1)}%</td>
+    <td class="num ${cls(r.welch.diff)}">${pp(r.welch.diff, 3)}</td><td class="num">${fmtP(r.welch.p)}</td><td class="num">${fmtP(r.q)}</td></tr>`; });
+  h += `<tr><td colspan="7" class="note" style="white-space:normal">${verdictSentence(testById(R, 'monday'))} Permutation check: p = ${fmtP(O.monday.perm.p)}.</td></tr>`;
+  document.getElementById('dowTable').innerHTML = h;
+  const T = O.tom;
+  document.getElementById('tomCards').innerHTML =
+    card('Turn-of-month days', pctLog(T.meanIn, 3), `${T.nIn} days · mean per day`, cls(T.meanIn)) +
+    card('Other days', pctLog(T.meanOut, 3), `${T.nOut} days · mean per day`, cls(T.meanOut)) +
+    card('Welch p', fmtP(T.welch.p), altText(altOf('greater'))) + card('Permutation p', fmtP(T.perm.p), 'shuffled days');
+  document.getElementById('tomNote').innerHTML = verdictSentence(testById(R, 'tom')) +
+    ` These days are ${(T.shareDays * 100).toFixed(0)}% of trading days but produced ${isFinite(T.shareReturn) ? (T.shareReturn * 100).toFixed(0) + '%' : '--'} of the total log return.`;
+  const J = O.janBar;
+  document.getElementById('janTable').innerHTML =
+    `<tr><th></th><th>Rest of year up</th><th>Rest of year down</th></tr>
+     <tr><td>January up</td><td class="num">${J.a}</td><td class="num">${J.b}</td></tr>
+     <tr><td>January down</td><td class="num">${J.c}</td><td class="num">${J.d}</td></tr>`;
+  document.getElementById('janNote').innerHTML = verdictSentence(testById(R, 'jan')) +
+    ` Note the rest of the year was up in ${(J.upRate * 100).toFixed(0)}% of years regardless, so "agreeing" ${(J.agree * 100).toFixed(0)}% of the time is less impressive than it sounds.`;
+}
+
+function renderMethods(){
+  document.getElementById('methodsText').innerHTML = `
+  <h3>Data</h3>
+  <p>Daily closing levels of the S&amp;P 500 (<code>^GSPC</code>), Dow Jones Industrial Average (<code>^DJI</code>) and Nasdaq Composite (<code>^IXIC</code>) from Yahoo Finance.
+  These are price indices — dividends are not included. All returns are <b>log returns</b> (ln of the price ratio), so they add up across periods; percentages shown are log returns × 100,
+  which is very close to ordinary % change for moves of a few percent. A month or year is only used once it is complete.</p>
+
+  <h3>Why one-sided tests (by default)</h3>
+  <p>Each saying predicts a direction (winter beats summer, September is weak, …), fixed long before this data. A one-sided test only counts evidence in that direction.
+  Switch to two-sided in Settings for a stricter test that also flags effects going the other way. "Months differ", "cycle matters" and "move after presidential elections" have no folk direction and are always two-sided.</p>
+
+  <h3>The tests</h3>
+  <p><b>Sell in May.</b> For each year, the return from the end of October to the end of April (winter) minus the return from the end of April to the end of October (summer).
+  The primary test is an exact <b>sign-flip permutation test</b>: if the saying were false, winter and summer would be interchangeable, so each year's difference is equally likely to be positive or negative.
+  All 2<sup>n</sup> sign combinations are enumerated. A paired t-test and an exact Wilcoxon signed-rank test are shown as cross-checks; a year-resampling bootstrap gives the 95% CI.
+  The 12-window chart guards against cherry-picking: May–Oct should be the weakest of all twelve possible 6-month windows if the timing really matters.</p>
+  <p><b>Santa Claus rally.</b> Return from the close before the last <i>N</i> December trading days to the close of the <i>M</i>-th January trading day (default 5 + 2, Hirsch's definition).
+  Compared with a <b>random-window test</b>: draw the same number of windows of the same length starting on random days anywhere in the data, many times, and see how often their average is as high.
+  This automatically accounts for the market's normal upward drift and for volatility. A binomial test compares the share of up years with the share of up windows in general.</p>
+  <p><b>Months, September.</b> Monthly returns are shuffled across months many times (permutation test). Each month vs the other 11 is two-sided and FDR-corrected across the 12 months;
+  September is tested one-sided as a named claim. Kruskal–Wallis tests whether months differ at all.</p>
+  <p><b>Presidential cycle.</b> Calendar-year returns labelled by year of the term (1 post-election, 2 midterm, 3 pre-election, 4 election). Pre-election vs other years and midterm vs other years use
+  <b>exact permutation tests</b> (every way of choosing which years are "pre-election" is enumerated). Kruskal–Wallis with a permutation p-value tests whether the four years differ at all.</p>
+  <p><b>Election dates.</b> Election day is the Tuesday after the first Monday in November. The post-midterm rally (default 252 trading days ≈ 12 months) and the move after presidential elections
+  use the random-window test with windows starting on election day's close. The event-study charts compare the average path to the 95% range of averages for random start dates.</p>
+  <p><b>Turn of the month, Monday effect.</b> Daily returns; Welch's t-test (large samples), with a permutation test as a check. The day-of-week table compares each weekday with the rest (two-sided, FDR-corrected).</p>
+  <p><b>January barometer.</b> 2×2 table of January's sign vs the sign of February–December; Fisher's exact test for a positive association.</p>
+
+  <h3>Multiple testing</h3>
+  <p>Testing a dozen sayings means about one in twenty would look "significant" at α = 0.05 by chance even if all were false. The Summary therefore reports
+  <b>q-values</b> (Benjamini–Hochberg false-discovery-rate adjustment across the ${RES[SYMS[0]] ? RES[SYMS[0]].tests.length : 12} sayings, separately for each index). A saying is marked
+  <span class="badge yes">Supported</span> only when q &lt; α. <span class="badge weak">Weak</span> means p &lt; α but not after the correction.</p>
+
+  <h3>Limits — read before trading on any of this</h3>
+  <p>• <b>Small samples.</b> Fifteen years means fifteen Sell-in-May comparisons, fifteen Santa windows and three or four of each presidential-cycle year. Only large effects can be detected; "not supported" usually means "not enough evidence", not "proven false". Re-run the download with more years (<code>node getSeasonality.js 30</code>) for more power.</p>
+  <p>• <b>Correlated indices.</b> The three indices move together, so the same result on all three is not three independent confirmations.</p>
+  <p>• <b>Data snooping.</b> These sayings became famous because they worked in some past period. This data is (mostly) after they were popularised, which makes it a fair out-of-sample test — but small samples cut both ways.</p>
+  <p>• <b>Strategy chart.</b> Being out of the market earns 0% here; in reality cash or bonds earn interest, and trading has costs and taxes.</p>
+  <p>• <b>Not investment advice.</b> Statistical significance is not the same as an effect large and reliable enough to trade on.</p>
+  <p>Random draws use a fixed seed (Settings) so results are reproducible; changing the seed changes p-values only slightly.</p>`;
+}
+
+function renderAll(){
+  const R = RES[S.sym];
+  document.querySelectorAll('.symName').forEach(el => { el.textContent = NAMES[S.sym] + ' · ' + PREP[S.sym].d[0] + ' → ' + PREP[S.sym].lastDate; });
+  document.querySelectorAll('#symGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.sym === S.sym));
+  renderSummary(); renderMonths(R); renderSim(R); renderSanta(R); renderElections(R); renderOther(R); renderMethods();
+}
+
+// ===========================================================================
+// Settings
+// ===========================================================================
+function loadSettings(){ try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); if (s) S = { ...DEFAULTS, ...s }; } catch {} }
+function saveSettings(){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(S)); } catch {} }
+function fillSettingsForm(){
+  document.getElementById('setAlpha').value = String(S.alpha.toFixed(2));
+  document.getElementById('setB').value = String(S.B);
+  document.getElementById('setSeed').value = S.seed;
+  document.getElementById('setSantaDec').value = S.santaDec; document.getElementById('setSantaJan').value = S.santaJan;
+  document.getElementById('setPostElec').value = S.postElec; document.getElementById('setPostMid').value = S.postMid;
+  document.getElementById('setEvPre').value = S.evPre; document.getElementById('setEvPost').value = S.evPost;
+  document.querySelectorAll('#setSidedGroup .roll-btn').forEach(b => b.classList.toggle('active', (b.dataset.sided === 'two') === S.twoSided));
+}
+let recomputeTimer = null;
+function scheduleRecompute(){
+  saveSettings();
+  document.getElementById('status').textContent = 'Recomputing…';
+  clearTimeout(recomputeTimer);
+  recomputeTimer = setTimeout(() => { computeAll(); renderAll(); }, 250);
+}
+function computeAll(){
+  const t0 = performance.now();
+  SYMS.forEach(s => { if (PREP[s]) RES[s] = analyze(s); });
+  document.getElementById('status').textContent = `computed in ${((performance.now() - t0) / 1000).toFixed(1)} s · settings saved`;
+}
+function switchTab(tab){
+  document.querySelectorAll('#tabGroup .range-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  window.scrollTo({ top: 0 });
+}
+function wire(){
+  document.getElementById('tabGroup').addEventListener('click', e => { const b = e.target.closest('.range-btn'); if (b) switchTab(b.dataset.tab); });
+  document.getElementById('symGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sym = b.dataset.sym; saveSettings(); renderAll(); });
+  document.getElementById('simScaleGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.simScale = b.dataset.scale; saveSettings(); renderSim(RES[S.sym]); });
+  document.getElementById('setSidedGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.twoSided = b.dataset.sided === 'two'; fillSettingsForm(); scheduleRecompute(); });
+  const num = (id, key, lo, hi) => document.getElementById(id).addEventListener('change', e => {
+    let v = Math.round(Number(e.target.value)); if (!isFinite(v)) v = DEFAULTS[key]; v = Math.max(lo, Math.min(hi, v)); S[key] = v; e.target.value = v; scheduleRecompute(); });
+  num('setSeed', 'seed', 0, 1e9); num('setSantaDec', 'santaDec', 1, 10); num('setSantaJan', 'santaJan', 0, 10);
+  num('setPostElec', 'postElec', 1, 252); num('setPostMid', 'postMid', 20, 504); num('setEvPre', 'evPre', 10, 252); num('setEvPost', 'evPost', 10, 504);
+  document.getElementById('setAlpha').addEventListener('change', e => { S.alpha = Number(e.target.value); saveSettings(); renderAll(); });
+  document.getElementById('setB').addEventListener('change', e => { S.B = Number(e.target.value); scheduleRecompute(); });
+  document.getElementById('setReset').addEventListener('click', () => { const sym = S.sym; S = { ...DEFAULTS, sym }; fillSettingsForm(); scheduleRecompute(); });
+  document.getElementById('dbgCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(debugLines.join('\n')); dbg('log copied', 'ok'); } catch { dbg('clipboard blocked — select and copy manually', 'error'); } });
+}
+
+// ===========================================================================
+// Boot
+// ===========================================================================
+window.addEventListener('error', ev => dbg('JS error: ' + ev.message + ' @ line ' + ev.lineno, 'error'));
+async function boot(){
+  try {
+    loadSettings();
+    if (typeof Chart === 'undefined') throw new Error('Chart.js failed to load from cdn.jsdelivr.net');
+    setLoading('Downloading price history…', 'seasonality-data.js');
+    if (typeof SEASONALITY_DATA === 'undefined') await loadScript(DATA_URL);
+    if (typeof SEASONALITY_DATA === 'undefined') throw new Error('SEASONALITY_DATA missing — run getSeasonality.js');
+    dbg('Data generated ' + SEASONALITY_DATA.generatedAt + ' · ' + SEASONALITY_DATA.yearsOfHistory + ' years requested');
+    SYMS.forEach(s => {
+      try { PREP[s] = prepare(s); dbg(`${NAMES[s]}: ${PREP[s].N} days, ${PREP[s].d[0]} → ${PREP[s].lastDate}`, 'ok'); }
+      catch (e) { dbg(`${s}: ${e.message}`, 'error'); }
+    });
+    if (!PREP[S.sym]) S.sym = SYMS.find(s => PREP[s]);
+    document.getElementById('asOf').textContent = 'data through ' + PREP[S.sym].lastDate + ' · generated ' + String(SEASONALITY_DATA.generatedAt).slice(0, 10);
+    setLoading('Running statistical tests…', `${S.B.toLocaleString()} random draws per test`);
+    await new Promise(r => setTimeout(r, 30));
+    computeAll();
+    fillSettingsForm(); wire(); renderAll();
+    hideLoading();
+  } catch (e) {
+    dbg(e.stack || e.message, 'error');
+    loadingFailed('Failed to load', e.message);
+  }
+}
+boot();
+</script>
+</body>
+</html>
