@@ -157,6 +157,11 @@
       <button class="roll-btn" data-sym="^DJI">Dow</button>
       <button class="roll-btn" data-sym="^IXIC">Nasdaq</button>
     </div>
+    <div class="roll-toggle" id="dataRangeGroup" title="Which years of data the tests use">
+      <button class="roll-btn" data-range="all">All data</button>
+      <button class="roll-btn" data-range="10">Last 10 yrs</button>
+      <button class="roll-btn" data-range="5">Last 5 yrs</button>
+    </div>
     <span class="status mono" id="status"></span>
   </div>
 </header>
@@ -474,6 +479,7 @@ const chi2Sf = (x, k) => Math.max(0, 1 - gammaP(k / 2, x / 2));
 
 // alt: 'greater' (H1: stat > 0), 'less', or 'two'
 function pFromT(t, df, alt){
+  if (Number.isNaN(t) || Number.isNaN(df)) return NaN;
   const cdf = tCdf(t, df);
   if (alt === 'greater') return 1 - cdf;
   if (alt === 'less') return cdf;
@@ -517,7 +523,7 @@ function ranks(x){ // average ranks for ties, 1-based
 function wilcoxonSignedRank(d, alt){
   const nz = d.filter(v => v !== 0);
   const n = nz.length;
-  if (n === 0) return { n: 0, W: 0, p: 1 };
+  if (n === 0) return { n: 0, W: 0, p: NaN };
   const r = ranks(nz.map(Math.abs));
   const r2 = r.map(v => Math.round(v * 2));
   const total2 = r2.reduce((a, b) => a + b, 0);
@@ -545,11 +551,13 @@ function kruskalH(values, groups){
   const C = 1 - tie / (N * N * N - N);
   if (C > 0) H /= C;
   const k = byG.size;
+  if (k < 2 || N < 3) return { H: NaN, df: k - 1, p: NaN };
   return { H, df: k - 1, p: chi2Sf(H, k - 1) };
 }
 // Same statistic, permutation p-value (for small samples)
 function kruskalPerm(values, groups, B, rng){
   const obs = kruskalH(values, groups);
+  if (!isFinite(obs.H)) return { ...obs, pPerm: NaN };
   const g = [...groups]; let ge = 0;
   for (let b = 0; b < B; b++) {
     shuffleInPlace(g, rng);
@@ -567,6 +575,7 @@ function shuffleInPlace(a, rng){
 // (includes the observed arrangement). center: value the null is centred on
 // (for two-sided tests).
 function pEmpirical(nullArr, obs, alt, exact, center = 0){
+  if (!isFinite(obs) || !nullArr.length) return NaN;
   const eps = 1e-12 * Math.max(1, Math.abs(obs));
   let c = 0;
   for (let i = 0; i < nullArr.length; i++) {
@@ -579,6 +588,7 @@ function pEmpirical(nullArr, obs, alt, exact, center = 0){
 // Paired differences: random sign flips (exact enumeration when n <= 20)
 function signFlipTest(d, alt, B, rng){
   const n = d.length, obs = mean(d);
+  if (n < 2) return { obs, n, exact: true, nullArr: new Float64Array(0), p: NaN };
   let nullArr, exact;
   if (n <= 20) {
     const total = 1 << n; nullArr = new Float64Array(total); exact = true;
@@ -596,6 +606,7 @@ function nChooseK(n, k){ let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k 
 // assignments when feasible, otherwise random relabelling.
 function groupVsRestTest(values, inGroup, alt, B, rng){
   const n = values.length, k = inGroup.filter(Boolean).length;
+  if (k < 1 || k >= n) return { obs: NaN, n, k, exact: true, nullArr: new Float64Array(0), p: NaN };
   const S = sum(values);
   const sIn = values.reduce((a, v, i) => a + (inGroup[i] ? v : 0), 0);
   const diffOf = s => s / k - (S - s) / (n - k);
@@ -693,7 +704,7 @@ const CYCLE_NAMES = { 1: 'Post-election', 2: 'Midterm', 3: 'Pre-election', 4: 'E
 const CYCLE_COLORS = { 1: '#7f9cf5', 2: '#e2687e', 3: '#59d19a', 4: '#e0a85f' };
 const SETTINGS_KEY = 'seasonality-settings-v1';
 const DEFAULTS = { sym: '^GSPC', alpha: 0.05, twoSided: false, B: 5000, seed: 42, santaDec: 5, santaJan: 2,
-                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log', period: 'month' };
+                   postElec: 20, postMid: 252, evPre: 60, evPost: 252, simScale: 'log', period: 'month', range: 'all' };
 let S = { ...DEFAULTS };
 let PREP = {}, RES = {}, charts = {};
 
@@ -742,9 +753,20 @@ function electionDay(y){ for (let d = 2; d <= 8; d++) { const dt = new Date(Date
 function idxOnOrBefore(dates, ds){ let lo = 0, hi = dates.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (dates[mid] <= ds) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
 
 function prepare(sym){
-  const src = SEASONALITY_DATA.series[sym];
-  if (!src || !src.d || !src.d.length) throw new Error('No data for ' + sym);
-  const d = src.d, c = src.c, N = d.length, lp = c.map(Math.log), lastDate = d[N - 1];
+  const full = SEASONALITY_DATA.series[sym];
+  if (!full || !full.d || !full.d.length) throw new Error('No data for ' + sym);
+  // "Last N years": keep N years plus a 3-month buffer (same as the download script) so the
+  // first full year still has a prior October / December close to measure from.
+  let i0 = 0;
+  if (S.range !== 'all') {
+    const cut = new Date(full.d[full.d.length - 1] + 'T00:00:00Z');
+    cut.setUTCFullYear(cut.getUTCFullYear() - Number(S.range)); cut.setUTCMonth(cut.getUTCMonth() - 3);
+    const cs = cut.toISOString().slice(0, 10);
+    while (i0 < full.d.length && full.d[i0] < cs) i0++;
+  }
+  const d = full.d.slice(i0), c = full.c.slice(i0), N = d.length;
+  if (N < 60) throw new Error('Too little data for ' + sym + ' in this range');
+  const _unused = 0, lp = c.map(Math.log), lastDate = d[N - 1];
   const monthKeys = [], first = {}, last = {};
   for (let i = 0; i < N; i++) { const k = d[i].slice(0, 7); if (!(k in first)) { first[k] = i; monthKeys.push(k); } last[k] = i; }
   // A month is complete if a later month exists in the data, or the data reaches its last weekday.
@@ -1020,7 +1042,7 @@ function buildTests(R){
       test: 'Permutation of monthly returns', n: sep.n + ' Septembers', dir: -1, alt: altOf('less'), effect: sep.diff, fmt: pp,
       p: S.twoSided ? sep.pTwo : sep.pLess },
     { id: 'months', tab: 'months', claim: 'Months differ at all', sub: 'Any calendar-month pattern',
-      test: 'Kruskal–Wallis', n: M.nMonths + ' months', dir: 0, alt: 'two', effect: M.kw.H, fmt: x => 'H = ' + x.toFixed(1), p: M.kw.p },
+      test: 'Kruskal–Wallis', n: M.nMonths + ' months', dir: 0, alt: 'two', effect: M.kw.H, fmt: x => isFinite(x) ? 'H = ' + x.toFixed(1) : '--', p: M.kw.p },
     { id: 'tom', tab: 'other', claim: 'Turn-of-the-month effect', sub: 'Last + first 3 trading days of each month beat other days',
       test: 'Welch t (daily)', n: O.tom.nIn + ' days', dir: 1, alt: altOf('greater'), effect: O.tom.meanIn - O.tom.meanOut, fmt: x => pp(x, 3) + '/day', p: O.tom.welch.p },
     { id: 'monday', tab: 'other', claim: 'Monday effect', sub: 'Mondays are weaker than other days',
@@ -1036,7 +1058,7 @@ function buildTests(R){
       test: 'Random-window test', n: (E.postPres ? E.postPres.k : 0) + ' elections', dir: 0, alt: 'two',
       effect: E.postPres ? E.postPres.excess : NaN, fmt: pp, p: E.postPres ? E.postPres.p : NaN },
     { id: 'cycle', tab: 'elections', claim: 'Presidential cycle matters at all', sub: 'Any difference between the 4 years of the term',
-      test: 'Kruskal–Wallis (permutation)', n: E.yr.length + ' yrs', dir: 0, alt: 'two', effect: E.kw.H, fmt: x => 'H = ' + x.toFixed(1), p: E.kw.pPerm },
+      test: 'Kruskal–Wallis (permutation)', n: E.yr.length + ' yrs', dir: 0, alt: 'two', effect: E.kw.H, fmt: x => isFinite(x) ? 'H = ' + x.toFixed(1) : '--', p: E.kw.pPerm },
   ];
   const q = benjaminiHochberg(T.map(t => t.p));
   T.forEach((t, i) => {
@@ -1161,7 +1183,7 @@ function renderSummary(){
   const anyR = RES[S.sym] || RES[SYMS.find(s => RES[s])];
   if (!anyR) return;
   document.getElementById('summarySub').textContent =
-    `${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · click a row for details`;
+    `${rangeLabel()}: ${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · click a row for details`;
   let h = '<tr><th rowspan="2">Saying</th><th rowspan="2" class="wrap col-test" style="min-width:130px">Primary test</th>';
   const AV = SYMS.filter(s => RES[s]);
   AV.forEach(s => { h += `<th class="grp sep" colspan="4" style="color:${SYM_COLORS[s]}">${NAMES[s]}</th>`; });
@@ -1185,7 +1207,10 @@ function renderSummary(){
     `<b>How to read this.</b> p = chance of an effect at least this large if the saying were false. q = p adjusted for testing ${anyR.tests.length} sayings at once
     (Benjamini–Hochberg false-discovery rate, within each index). <span class="badge yes">Supported</span> means q &lt; α; <span class="badge weak">Weak</span> means p &lt; α but not after the correction;
     <span class="badge nope">No (wrong sign)</span> means the data went the opposite way from the saying. The three indices move together, so agreement across them is not three independent confirmations.
-    With only ~${nY} years of data, most yearly sayings can only be detected if the effect is large — see each tab for the smallest effect the data could reliably detect.`;
+    With only ~${nY} years of data, most yearly sayings can only be detected if the effect is large — see each tab for the smallest effect the data could reliably detect.` +
+    (S.range === '5' ? `<br><b>Last 5 years:</b> with 5 yearly observations an exact two-sided test cannot go below p = 2/2⁵ = 0.0625, and the presidential-cycle tests rest on one or two years per group,
+      so most yearly sayings cannot reach significance in this range whatever the data show. Treat this view as descriptive.` : '') +
+    (S.range !== 'all' ? `<br>Comparing ranges is informal: the shorter ranges are subsets of the longer ones, not independent tests.` : '');
   document.querySelectorAll('#summaryTable tr.clickable').forEach(tr => tr.addEventListener('click', () => switchTab(tr.dataset.tab)));
 }
 
@@ -1373,7 +1398,7 @@ function renderElections(R){
     card('Midterm yr vs others', pp(E.mid.obs), `p = ${fmtP(E.mid.p)} · exact (${E.mid.nullArr.length} splits)`, cls(E.mid.obs)) +
     card(`${S.postMid}d after midterms`, pm ? pctLog(pm.obs) : '--', pm ? `vs ${pctLog(pm.allMean)} random · p = ${fmtP(pm.p)} · ${pm.events.map(e => e.year).join(', ')}` : 'no complete windows', pm ? cls(pm.excess) : '') +
     card(`${S.postElec}d after pres. election`, pr ? pctLog(pr.obs) : '--', pr ? `vs ${pctLog(pr.allMean)} random · p = ${fmtP(pr.p)}` : 'no complete windows', pr ? cls(pr.excess) : '') +
-    card('Cycle (Kruskal–Wallis)', 'H = ' + E.kw.H.toFixed(2), `permutation p = ${fmtP(E.kw.pPerm)}`);
+    card('Cycle (Kruskal–Wallis)', isFinite(E.kw.H) ? 'H = ' + E.kw.H.toFixed(2) : '--', `permutation p = ${fmtP(E.kw.pPerm)}`);
   makeChart('chart-cycle', {
     type: 'bar',
     data: { labels: E.yr.map(y => y.year), datasets: [{ data: E.yr.map(y => y.r * 100), backgroundColor: E.yr.map(y => CYCLE_COLORS[y.cycle]) }] },
@@ -1470,6 +1495,7 @@ function renderAll(){
   const R = RES[S.sym];
   document.querySelectorAll('.symName').forEach(el => { el.textContent = NAMES[S.sym] + ' · ' + PREP[S.sym].d[0] + ' → ' + PREP[S.sym].lastDate; });
   document.querySelectorAll('#symGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.sym === S.sym));
+  document.querySelectorAll('#dataRangeGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.range === S.range));
   renderSummary(); renderMonths(R); renderSim(R); renderSanta(R); renderElections(R); renderOther(R); renderMethods();
 }
 
@@ -1494,6 +1520,19 @@ function scheduleRecompute(){
   clearTimeout(recomputeTimer);
   recomputeTimer = setTimeout(() => { computeAll(); renderAll(); }, 250);
 }
+function buildPrep(){
+  PREP = {}; RES = {};
+  SYMS.forEach(s => {
+    try { PREP[s] = prepare(s); dbg(`${NAMES[s]}: ${PREP[s].N} days, ${PREP[s].d[0]} → ${PREP[s].lastDate} (range: ${S.range === 'all' ? 'all data' : 'last ' + S.range + ' yrs'})`, 'ok'); }
+    catch (e) { dbg(`${s}: ${e.message}`, 'error'); }
+  });
+  if (!PREP[S.sym]) S.sym = SYMS.find(s => PREP[s]);
+}
+function rangeLabel(){
+  const f = SEASONALITY_DATA.series[SYMS[0]] || SEASONALITY_DATA.series[S.sym];
+  const yrs = f ? ((Date.parse(f.d[f.d.length - 1]) - Date.parse(f.d[0])) / (365.25 * 86400000)) : NaN;
+  return S.range === 'all' ? `all data (~${Math.round(yrs)} yrs)` : `last ${S.range} years`;
+}
 function computeAll(){
   const t0 = performance.now();
   SYMS.forEach(s => { if (PREP[s]) RES[s] = analyze(s); });
@@ -1507,6 +1546,13 @@ function switchTab(tab){
 function wire(){
   document.getElementById('tabGroup').addEventListener('click', e => { const b = e.target.closest('.range-btn'); if (b) switchTab(b.dataset.tab); });
   document.getElementById('symGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sym = b.dataset.sym; saveSettings(); renderAll(); });
+  document.getElementById('dataRangeGroup').addEventListener('click', e => {
+    const b = e.target.closest('.roll-btn'); if (!b || b.dataset.range === S.range) return;
+    S.range = b.dataset.range; saveSettings();
+    document.querySelectorAll('#dataRangeGroup .roll-btn').forEach(x => x.classList.toggle('active', x.dataset.range === S.range));
+    document.getElementById('status').textContent = 'Recomputing…';
+    setTimeout(() => { buildPrep(); computeAll(); renderAll(); }, 30);
+  });
   document.getElementById('periodGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.period = b.dataset.period; saveSettings(); renderMonths(RES[S.sym]); });
   document.getElementById('simScaleGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.simScale = b.dataset.scale; saveSettings(); renderSim(RES[S.sym]); });
   document.getElementById('setSidedGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.twoSided = b.dataset.sided === 'two'; fillSettingsForm(); scheduleRecompute(); });
@@ -1532,11 +1578,7 @@ async function boot(){
     if (typeof SEASONALITY_DATA === 'undefined') await loadScript(DATA_URL);
     if (typeof SEASONALITY_DATA === 'undefined') throw new Error('SEASONALITY_DATA missing — run getSeasonality.js');
     dbg('Data generated ' + SEASONALITY_DATA.generatedAt + ' · ' + SEASONALITY_DATA.yearsOfHistory + ' years requested');
-    SYMS.forEach(s => {
-      try { PREP[s] = prepare(s); dbg(`${NAMES[s]}: ${PREP[s].N} days, ${PREP[s].d[0]} → ${PREP[s].lastDate}`, 'ok'); }
-      catch (e) { dbg(`${s}: ${e.message}`, 'error'); }
-    });
-    if (!PREP[S.sym]) S.sym = SYMS.find(s => PREP[s]);
+    buildPrep();
     document.getElementById('asOf').textContent = 'data through ' + PREP[S.sym].lastDate + ' · generated ' + String(SEASONALITY_DATA.generatedAt).slice(0, 10);
     setLoading('Running statistical tests…', `${S.B.toLocaleString()} random draws per test`);
     await new Promise(r => setTimeout(r, 30));
