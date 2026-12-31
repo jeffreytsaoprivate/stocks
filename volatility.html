@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nasdaq-100 &amp; VXN around market events</title>
+<title>S&amp;P500 &amp; VIX around market events</title>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
@@ -163,7 +163,7 @@
 
 <header>
   <div class="title-row">
-    <h1>Nasdaq-100 <span class="dim">&amp;</span> VXN <span class="dim">around event dates</span></h1>
+    <h1>S&amp;P500 <span class="dim">&amp;</span> VIX <span class="dim">around event dates</span></h1>
     <div id="asOf" class="mono"></div>
   </div>
   <div class="controls">
@@ -204,11 +204,11 @@
       </div>
       <div class="grid2">
         <div class="panel">
-          <div class="panel-head"><span class="sym" style="color:var(--gspc)">Nasdaq-100 (^NDX)</span><span class="sub" id="sub-gspc"></span></div>
+          <div class="panel-head"><span class="sym" style="color:var(--gspc)">S&amp;P500</span><span class="sub" id="sub-gspc"></span></div>
           <div class="chart-wrap"><canvas id="chart-gspc"></canvas></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><span class="sym" style="color:var(--vix)">VXN (Nasdaq-100 volatility)</span><span class="sub" id="sub-vix"></span></div>
+          <div class="panel-head"><span class="sym" style="color:var(--vix)">VIX</span><span class="sub" id="sub-vix"></span></div>
           <div class="chart-wrap"><canvas id="chart-vix"></canvas></div>
         </div>
       </div>
@@ -282,7 +282,7 @@
 </main>
 
 <footer>
-  Data source: Yahoo Finance (via getNasdaq.js) · Event settings stored in Firebase
+  Data source: Yahoo Finance (via getMajorIndices.js) · Event settings stored in Firebase
 </footer>
 
 <script type="module">
@@ -309,9 +309,9 @@ const collPath = () => `artifacts/${FIREBASE_CONFIG.appId}/public/data/${FIRESTO
 const docRef = id => fsApi.doc(db, 'artifacts', FIREBASE_CONFIG.appId, 'public', 'data', FIRESTORE_COLLECTION, id);
 let authApi = null, auth = null, authUid = null;
 const LOCAL_KEY = 'volatility-settings-v1';
-const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/Nasdaq.js';
+const DATA_URL = 'https://jeffreytsaoprivate.github.io/stocks/MajorIndicesData.js';   // only ^GSPC and ^VIX are used
 
-const SYM_GSPC = '^NDX', SYM_VIX = '^VXN';   // index line and its volatility index (names kept from the S&P version)
+const SYM_GSPC = '^GSPC', SYM_VIX = '^VIX';
 const DAY_MS = 86400000;
 const SNAPSHOT_OFFSETS = [5, 20, 60, 100];
 
@@ -818,7 +818,7 @@ function renderTable(comp){
     return `<td class="num ${cls}${sc}">${fmtPct(v)}</td>`;
   };
   const vixCells = arr => offs.map((o, i) => cell(arr, o, i === 0)).join('');
-  let html = `<tr><th></th><th></th><th class="grp" colspan="${offs.length}">Nasdaq-100</th><th class="grp sep" colspan="${offs.length}">VXN</th></tr>`;
+  let html = `<tr><th></th><th></th><th class="grp" colspan="${offs.length}">S&amp;P500</th><th class="grp sep" colspan="${offs.length}">VIX</th></tr>`;
   html += '<tr><th>Event</th><th>Date</th>' +
     offs.map(o => `<th>+${o}d</th>`).join('') + offs.map((o, i) => `<th${i === 0 ? ' class="sep"' : ''}>+${o}d</th>`).join('') + '</tr>';
   [...comp.rows].reverse().filter(r => r.enabled).forEach(r => {
@@ -849,7 +849,7 @@ function renderChips(comp){
   };
   row.innerHTML =
     `<div class="chip" style="min-width:0"><span class="sym" style="color:var(--text-dim);font-weight:500">Latest:</span><span class="sym">${escapeHtml(L.label || L.date)}</span></div>` +
-    chip('Nasdaq-100', '#5fb0e0', L.gspc) + chip('VXN', '#e05f7e', L.vix);
+    chip('S&amp;P500', '#5fb0e0', L.gspc) + chip('VIX', '#e05f7e', L.vix);
 }
 
 function coverageText(e){
@@ -857,7 +857,7 @@ function coverageText(e){
   const t0 = toMs(e.date);
   if (Number.isNaN(t0)) return { text: 'invalid date', warn: true };
   const parts = [];
-  for (const [sym, name] of [[SYM_GSPC, 'Nasdaq'], [SYM_VIX, 'VXN']]) {
+  for (const [sym, name] of [[SYM_GSPC, 'S&P'], [SYM_VIX, 'VIX']]) {
     const s = series[sym];
     if (!s) { parts.push(name + ': no data'); continue; }
     if (t0 < s.t[0]) parts.push(name + ': before data start');
@@ -1076,7 +1076,7 @@ async function boot(){
     setLoading('Loading saved event dates…');
     await loadSettings();
 
-    setLoading('Downloading price history…', 'Nasdaq-100 + VXN daily closes');
+    setLoading('Downloading price history…', 'S&P500 + VIX daily closes');
     if (typeof STOCK_DATA === 'undefined') await loadScript(DATA_URL);
     if (typeof STOCK_DATA === 'undefined') throw new Error('STOCK_DATA missing');
 
@@ -1087,7 +1087,7 @@ async function boot(){
       series[sym] = { t: pts.map(p => p.t), v: pts.map(p => p.v) };
     }
     if (!series[SYM_VIX]) {
-      loadingFailed('VXN data not found', 'Re-run getNasdaq.js (with ^VXN in SYMBOLS) to refresh Nasdaq.js.');
+      loadingFailed('VIX data not found', 'Re-run getMajorIndices.js (with ^VIX in SYMBOLS) to refresh MajorIndicesData.js.');
       return;
     }
 

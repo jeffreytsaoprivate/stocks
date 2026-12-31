@@ -155,22 +155,22 @@
 </main>
 
 <footer>
-  Data source: Yahoo Finance via <span class="mono">stocks.js</span> (<span class="mono">getNasdaq.js</span>) · Weekly interval · Growth uses linear interpolation between bars, never extrapolation beyond the earliest available date.
+  Data source: Yahoo Finance via <span class="mono">stocks.js</span> (<span class="mono">getMajorIndices.js</span>) · Weekly interval · Growth uses linear interpolation between bars, never extrapolation beyond the earliest available date.
 </footer>
 
-<script src="https://jeffreytsaoprivate.github.io/stocks/Nasdaq.js"></script>
+<script src="https://jeffreytsaoprivate.github.io/stocks/MajorIndicesData.js"></script>
 <script>
 (function(){
   if (typeof STOCK_DATA === 'undefined') {
-    document.body.innerHTML = '<p style="padding:40px;color:#e2687e;font-family:monospace">Nasdaq.js not found or failed to load. Run "node getNasdaq.js" first, which uploads Nasdaq.js to GitHub.</p>';
+    document.body.innerHTML = '<p style="padding:40px;color:#e2687e;font-family:monospace">MajorIndicesData.js not found or failed to load. Run "node getMajorIndices.js" first, which uploads MajorIndicesData.js to GitHub.</p>';
     return;
   }
 
-  // Nasdaq.js also carries ^VXN (volatility index, for volatility.html) — not shown here.
-  const SYMBOLS = STOCK_DATA.symbols.filter(s => s !== '^VXN'); // ["^NDX","QQQ","TQQQ"]
+  // MajorIndicesData.js holds several indices; this page shows only the Nasdaq-100 group.
+  const SYMBOLS = ['^NDX', 'QQQ', 'TQQQ'].filter(s => STOCK_DATA.series[s]);
   const BASE = '^NDX';                // everything else is compared against the Nasdaq-100
   if (!SYMBOLS.includes(BASE)) {
-    document.body.innerHTML = '<p style="padding:40px;color:#e2687e;font-family:monospace">Nasdaq.js does not contain ^NDX. Re-run "node getNasdaq.js".</p>';
+    document.body.innerHTML = '<p style="padding:40px;color:#e2687e;font-family:monospace">MajorIndicesData.js does not contain ^NDX. Re-run "node getMajorIndices.js".</p>';
     return;
   }
   const COLORS = { '^NDX': '#5fb0e0', 'QQQ': '#e0a85f', 'TQQQ': '#e05f7e' };
