@@ -16,9 +16,13 @@
  * (jeffreytsaoprivate/stocks), where seasonality.html loads it from.
  *
  * Usage:
- *   node getSeasonality.js            (15 years, the default)
- *   node getSeasonality.js 30         (any number of years; funds that are
+ *   node getSeasonality.js            (30 years, the default)
+ *   node getSeasonality.js 15         (any number of years; funds that are
  *                                      younger simply start later)
+ *
+ * With 30 years the indices go back to the 1990s, but most leveraged and
+ * inverse ETFs only launched in 2006-2010 (QQQM in 2020), so their tests
+ * use their own shorter histories.
  *
  * To add or remove a fund, edit INSTRUMENTS below — the dashboard reads the
  * list (family, leverage, description) from the data file.
@@ -67,7 +71,7 @@ const INSTRUMENTS = [
 ];
 const FAMILIES = { sp500: 'S&P 500', dow: 'Dow Jones', ndx: 'Nasdaq-100', ixic: 'Nasdaq Composite' };
 
-const YEARS_OF_HISTORY = Number(process.argv[2]) > 0 ? Number(process.argv[2]) : 15;
+const YEARS_OF_HISTORY = Number(process.argv[2]) > 0 ? Number(process.argv[2]) : 30;
 const BUFFER_MONTHS = 3;       // so the first full year has a prior Oct / Dec close
 const INTERVAL = '1d';
 const GITHUB_REPO = 'jeffreytsaoprivate/stocks';

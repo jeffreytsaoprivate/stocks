@@ -38,8 +38,6 @@
   .range-btn.active{ background:var(--accent); color:#0b1710; }
   .roll-toggle{ display:inline-flex; background:#131822; border:1px solid var(--panel-border); border-radius:7px; padding:2px; gap:2px; }
   .roll-btn{ appearance:none; border:none; background:transparent; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:5px 9px; border-radius:5px; cursor:pointer; white-space:nowrap; }
-  #famGroup{ max-width:100%; overflow-x:auto; scrollbar-width:none; }
-  #famGroup::-webkit-scrollbar{ display:none; }
   .roll-btn:hover{ color:var(--text); }
   .roll-btn.active{ background:var(--accent); color:#0b1710; }
   .status{ font-size:11.5px; color:var(--text-dim); margin-left:auto; }
@@ -83,7 +81,7 @@
   .up{ color:var(--up); } .down{ color:var(--down); }
   .sep{ border-left:1px solid #3a475f; }
   th.grp{ text-align:center; border-bottom:none; }
-  .summary-table td:first-child{ position:sticky; left:0; background:var(--panel); z-index:1; white-space:normal; min-width:190px; max-width:230px; }
+  .summary-table td:first-child{ position:sticky; left:0; background:var(--panel); z-index:1; white-space:normal; min-width:170px; max-width:210px; }
   .summary-table th, .summary-table td{ padding:7px 7px; }
   @media (max-width: 700px){
     .summary-table td:first-child{ min-width:118px; max-width:130px; }
@@ -116,15 +114,48 @@
   .methods code{ font-family:'IBM Plex Mono',monospace; font-size:12px; background:#131822; padding:1px 5px; border-radius:4px; }
 
   .sym-select{ width:auto; min-width:150px; font-size:12px; padding:5px 8px; }
-  .inst-h{ text-align:center !important; min-width:92px; }
-  .inst-h .lev{ font-size:10.5px; color:var(--text-dim); font-weight:600; }
+  /* Summary grid: one narrow column per instrument */
+  .summary-table{ width:auto; }
+  .summary-table th.inst-h{ text-align:center !important; min-width:40px; max-width:48px; padding:5px 2px; font-size:10px; line-height:1.25; }
+  .summary-table th.fam-h{ text-align:center !important; font-size:10.5px; padding:4px 2px; border-bottom:none; }
+  .inst-h .lev{ font-size:9.5px; color:var(--text-dim); font-weight:600; }
   .inst-h .lev.inv{ color:var(--down); }
   .inst-h .lev.lev2{ color:var(--warn); }
-  td.cellv{ text-align:center; cursor:pointer; min-width:92px; }
-  td.cellv:hover{ outline:1px solid #3a475f; outline-offset:-1px; }
-  td.cellv .eff{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12px; }
-  td.cellv .pq{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text-dim); margin-top:2px; }
-  td.cellv.yes{ background:rgba(89,209,154,.16); } td.cellv.weak{ background:rgba(224,168,95,.14); } td.cellv.opp{ background:rgba(226,104,126,.16); }
+  .summary-table td.cellv{ text-align:center; cursor:pointer; min-width:40px; padding:6px 2px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8996ab; }
+  .summary-table td.cellv:hover{ outline:1px solid #c9d1dc; outline-offset:-2px; }
+  td.cellv.g1{ background:rgba(89,209,154,.20); color:#bfeedd; } td.cellv.g2{ background:rgba(89,209,154,.42); color:#eafff6; } td.cellv.g3{ background:rgba(89,209,154,.72); color:#06170f; font-weight:700; }
+  td.cellv.r1{ background:rgba(226,104,126,.20); color:#f6c9d1; } td.cellv.r2{ background:rgba(226,104,126,.42); color:#fff0f3; } td.cellv.r3{ background:rgba(226,104,126,.72); color:#1c070b; font-weight:700; }
+  td.cellv.qsig{ box-shadow: inset 0 0 0 2px #ffffff; }
+  td.cellv.na{ color:#4a566b; }
+  .summary-table tr.grp-row td{ background:#131822; font-size:10.5px; font-family:'IBM Plex Mono',monospace; color:var(--text-dim); letter-spacing:.05em; text-transform:uppercase; padding:5px 8px; position:static; }
+  .summary-table tr.grp-row td:first-child{ position:sticky; left:0; z-index:1; background:#131822; }
+  .info-btn{ appearance:none; border:1px solid #3a475f; background:transparent; color:var(--text-dim); border-radius:50%; width:16px; height:16px; font-size:10px; line-height:13px; padding:0; margin-left:5px; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-weight:700; vertical-align:1px; }
+  .info-btn:hover, .info-btn.open{ color:var(--text); border-color:var(--accent); }
+  .claim-info{ font-size:11.5px; color:var(--text-dim); margin-top:4px; white-space:normal; line-height:1.45; }
+  .claim-link{ cursor:pointer; }
+  .claim-link:hover{ text-decoration:underline; }
+  .tip{ position:fixed; z-index:2000; pointer-events:none; background:#0d1117; border:1px solid #3a475f; border-radius:7px; padding:8px 10px; font-size:12px; line-height:1.5; color:#d3d9e3; max-width:320px; box-shadow:0 6px 20px rgba(0,0,0,.45); display:none; }
+  .tip b{ color:var(--text); }
+  .tip .mono{ font-family:'IBM Plex Mono',monospace; }
+  /* Calendar: one short chart per instrument */
+  .cal-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px; align-items:start; }
+  .cal-detail{ display:flex; flex-direction:column; gap:12px; position:sticky; top:150px; max-height:calc(100vh - 165px); overflow:auto; }
+  @media (max-width: 1000px){ .cal-grid{ grid-template-columns:1fr; } .cal-detail{ position:static; max-height:none; } }
+  .cal-row, .cal-axis{ display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; }
+  .cal-row{ border-radius:6px; cursor:pointer; padding:1px 0; border:1px solid transparent; }
+  .cal-row:hover{ background:#1a2230; }
+  .cal-row.sel{ background:#1f2836; border-color:var(--accent); }
+  .cal-lab{ font-family:'IBM Plex Mono',monospace; font-size:11px; padding-left:6px; line-height:1.25; }
+  .cal-lab b{ font-size:11.5px; }
+  .cal-lab .lev{ color:var(--text-dim); font-size:10px; margin-left:4px; }
+  .cal-lab .lev.inv{ color:var(--down); } .cal-lab .lev.lev2{ color:var(--warn); }
+  .cal-lab .scale{ display:block; color:#5e6a7e; font-size:9.5px; }
+  .cal-chart{ position:relative; height:44px; }
+  .cal-fam{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; margin:8px 0 2px 6px; }
+  .cal-ticks{ display:grid; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--text-dim); text-align:center; }
+  .cal-ticks span{ overflow:visible; white-space:nowrap; }
+  .cal-legend{ display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--text-dim); margin-top:8px; }
+  .cal-legend .sw{ display:inline-block; width:11px; height:11px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
   .legend-inline{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--text-dim); margin-top:8px; }
   .legend-inline .sw{ display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
   .inv-note{ color:var(--down); font-weight:600; }
@@ -187,22 +218,20 @@
           <h2>Each saying, tested on each index and ETF</h2>
           <p id="summarySub"></p>
         </div>
-        <div class="roll-toggle" id="famGroup" style="margin-left:auto" title="Which instruments to show">
-          <button class="roll-btn" data-fam="indices">Indices</button>
-          <button class="roll-btn" data-fam="sp500">S&amp;P 500 ETFs</button>
-          <button class="roll-btn" data-fam="dow">Dow ETFs</button>
-          <button class="roll-btn" data-fam="ndx">Nasdaq-100 ETFs</button>
-          <button class="roll-btn" data-fam="ixic">Composite</button>
-          <button class="roll-btn" data-fam="all">All</button>
-        </div>
       </div>
       <div class="panel table-scroll"><table class="summary-table" id="summaryTable"></table></div>
       <div class="legend-inline">
-        <span><span class="sw" style="background:rgba(89,209,154,.35)"></span>Supported (q &lt; α)</span>
-        <span><span class="sw" style="background:rgba(224,168,95,.35)"></span>Weak (p &lt; α, not after correction)</span>
-        <span><span class="sw" style="background:rgba(226,104,126,.35)"></span>Significant in the opposite direction</span>
-        <span>no tint = not supported · click a cell to open that saying for that instrument</span>
+        <span>In the saying's direction:</span>
+        <span><span class="sw" style="background:rgba(89,209,154,.20)"></span>p &lt; 0.05</span>
+        <span><span class="sw" style="background:rgba(89,209,154,.42)"></span>p &lt; 0.01</span>
+        <span><span class="sw" style="background:rgba(89,209,154,.72)"></span>p &lt; 0.001</span>
+        <span style="margin-left:6px">Opposite direction:</span>
+        <span><span class="sw" style="background:rgba(226,104,126,.20)"></span>p &lt; 0.05</span>
+        <span><span class="sw" style="background:rgba(226,104,126,.42)"></span>p &lt; 0.01</span>
+        <span><span class="sw" style="background:rgba(226,104,126,.72)"></span>p &lt; 0.001</span>
+        <span style="margin-left:6px"><span class="sw" style="box-shadow:inset 0 0 0 2px #fff"></span>still significant after correcting for all sayings (q &lt; α)</span>
       </div>
+      <p class="note" style="margin-top:4px">Hover a cell for the value, p, q and the test used · click it to open that saying for that instrument · ⓘ explains a saying.</p>
       <p class="note" id="summaryNote"></p>
     </section>
     <section>
@@ -222,20 +251,31 @@
         <div class="roll-toggle" id="periodGroup" style="margin-left:auto">
           <button class="roll-btn" data-period="week">Week</button><button class="roll-btn" data-period="month">Month</button><button class="roll-btn" data-period="quarter">Quarter</button><button class="roll-btn" data-period="mq">Month of qtr</button>
         </div></div>
-      <div class="verdict-box" id="monthsVerdict"></div>
     </section>
-    <section class="grid2">
+    <section class="cal-grid">
       <div class="panel">
-        <div class="panel-head"><span class="sym" id="periodChartTitle">Mean monthly return ± 95% CI</span><span class="sub" id="monthsChartSub"></span></div>
-        <div class="chart-wrap"><canvas id="chart-months"></canvas></div>
-        <p class="note">Asterisks: mean return different from 0 (exact sign-flip test, two-sided): * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001; † = still significant after the
-        false-discovery-rate correction across all <span class="periodWord">months</span>. Bars outlined in white differ from the other <span class="periodWord">months</span> (q &lt; α).</p>
+        <div class="panel-head"><span class="sym" id="periodChartTitle">Mean monthly return, every index and ETF</span><span class="sub" id="monthsChartSub"></span></div>
+        <div id="calRows"></div>
+        <div class="cal-legend">
+          <span><span class="sw" style="background:rgba(89,209,154,0.9)"></span><span class="sw" style="background:rgba(226,104,126,0.9)"></span>different from 0 (p &lt; 0.05)</span>
+          <span><span class="sw" style="background:rgba(89,209,154,0.3)"></span><span class="sw" style="background:rgba(226,104,126,0.3)"></span>not significant</span>
+          <span><span class="sw" style="box-shadow:inset 0 0 0 2px #fff"></span>differs from the other <span class="periodWord">months</span> (q &lt; α)</span>
+        </div>
+        <p class="note">Each row has its own scale (the ± value under the ticker is the tallest bar), so patterns line up across indices and leveraged funds.
+          Stars: * p &lt; 0.05, ** p &lt; 0.01, *** p &lt; 0.001 (different from 0); † = still significant after correcting for all <span class="periodWord">months</span>.
+          Hover a bar for its numbers · click a row to show its table and heat map.</p>
       </div>
-      <div class="panel table-scroll"><table id="monthsTable"></table></div>
+      <div class="cal-detail">
+        <div class="verdict-box" id="monthsVerdict"></div>
+        <div class="panel table-scroll">
+          <div class="panel-head"><span class="sym" id="calDetailTitle"></span></div>
+          <table id="monthsTable"></table>
+        </div>
+      </div>
     </section>
     <section>
       <div class="panel table-scroll">
-        <div class="panel-head"><span class="sym" id="heatTitle">Every month, every year</span><span class="sub" id="heatSub">% change in the month</span></div>
+        <div class="panel-head"><span class="sym"><span id="heatTitle">Every month, every year</span> · <span id="heatSym"></span></span><span class="sub" id="heatSub">% change in the month</span></div>
         <table class="heat" id="heatTable"></table>
       </div>
     </section>
@@ -382,6 +422,7 @@
     </section>
   </div>
 </main>
+<div class="tip" id="tip"></div>
 
 <footer>Data: Yahoo Finance daily closes (price indices, no dividends) via getSeasonality.js · Statistics computed in your browser · Not investment advice.</footer>
 
@@ -624,8 +665,15 @@ function signFlipTest(d, alt, B, rng){
   if (n < 2) return { obs, n, exact: true, nullArr: new Float64Array(0), p: NaN };
   let nullArr, exact;
   if (n <= 20) {
+    // Gray-code walk: each step flips one sign, so all 2^n sums cost O(2^n) instead of O(n·2^n).
     const total = 1 << n; nullArr = new Float64Array(total); exact = true;
-    for (let m = 0; m < total; m++) { let s = 0; for (let i = 0; i < n; i++) s += (m >> i & 1) ? -d[i] : d[i]; nullArr[m] = s / n; }
+    let s = 0; for (let i = 0; i < n; i++) s += d[i];
+    nullArr[0] = s / n;
+    for (let m = 1, g = 0; m < total; m++) {
+      const i = 31 - Math.clz32(m & -m), bit = 1 << i;
+      g ^= bit; s += (g & bit) ? -2 * d[i] : 2 * d[i];
+      nullArr[m] = s / n;
+    }
   } else {
     nullArr = new Float64Array(B); exact = false;
     for (let b = 0; b < B; b++) { let s = 0; for (let i = 0; i < n; i++) s += rng() < 0.5 ? -d[i] : d[i]; nullArr[b] = s / n; }
@@ -920,10 +968,11 @@ function analyzePeriods(P, kind){
   // One shared permutation null for "vs others": shuffle returns, keep labels.
   const idxOf = new Map(def.labels.map((l, i) => [l, i]));
   const total = sum(vals), M = vals.length, v = [...vals], nBy = per.map(o => o.n);
+  const pos = Int32Array.from(labs, l => idxOf.get(l));
   for (let b = 0; b < B; b++) {
     shuffleInPlace(v, rng);
     const sums = new Float64Array(per.length);
-    for (let i = 0; i < M; i++) sums[idxOf.get(labs[i])] += v[i];
+    for (let i = 0; i < M; i++) sums[pos[i]] += v[i];
     for (let j = 0; j < per.length; j++) {
       const o = per[j], k = nBy[j]; if (k < MIN_N) continue;
       const dd = sums[j] / k - (total - sums[j]) / (M - k), eps = 1e-12;
@@ -1205,9 +1254,9 @@ Chart.register({
         const L = ds._labels[i]; if (!L || !L.text) return;
         const v = ds.data[i], ci = ds._ci && ds._ci[i], up = v >= 0;
         const edge = ci && isFinite(ci[0]) ? (up ? ci[1] : ci[0]) : v;
-        let py = y.getPixelForValue(edge) + (up ? -4 : 12);
+        let py = y.getPixelForValue(edge) + (ds._small ? (up ? -1 : 8) : (up ? -4 : 12));
         ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#f2d15c';
-        ctx.font = "700 12px 'IBM Plex Mono', monospace"; ctx.fillText(L.text, el.x, py);
+        ctx.font = ds._small ? "700 9px 'IBM Plex Mono', monospace" : "700 12px 'IBM Plex Mono', monospace"; ctx.fillText(L.text, el.x, py);
         if (L.sub) { ctx.font = "500 9.5px 'IBM Plex Mono', monospace"; ctx.fillStyle = '#c9d1dc'; ctx.fillText(L.sub, el.x, up ? py - 12 : py + 11); }
         ctx.restore();
       });
@@ -1258,51 +1307,113 @@ function histChart(id, nullArr, obs, center, unitMul = 100){
 // ===========================================================================
 // Rendering
 // ===========================================================================
-function summarySyms(){
-  const f = S.sumFam || 'indices';
-  return SYMS.filter(sy => PREP[sy] && (f === 'all' || (f === 'indices' ? INST[sy].type === 'index' : INST[sy].family === f)));
+function summarySyms(){ return SYMS.filter(sy => PREP[sy]); }
+
+// Rows follow the tab order, so sayings shown on the same tab sit together.
+const TAB_GROUPS = [
+  { tab: 'months',    label: 'Calendar',      ids: ['sept', 'months'] },
+  { tab: 'sim',       label: 'Sell in May',   ids: ['sim'] },
+  { tab: 'santa',     label: 'Santa rally',   ids: ['santa'] },
+  { tab: 'elections', label: 'Elections',     ids: ['pre', 'mid', 'postmid', 'postpres', 'cycle'] },
+  { tab: 'other',     label: 'Other effects', ids: ['jan', 'tom', 'monday'] },
+];
+const openInfo = new Set();
+// Compact number for a summary cell (units are in the hover box).
+function shortVal(t){
+  const e = t.effect; if (!isFinite(e)) return '–';
+  if (t.id === 'jan') return (e * 100).toFixed(0) + '%';
+  if (t.id === 'months' || t.id === 'cycle') return e.toFixed(1);
+  const dec = (t.id === 'tom' || t.id === 'monday') ? 2 : 1;
+  return (e >= 0 ? '+' : '') + (e * 100).toFixed(dec);
 }
+// Colour tier: green = in the saying's direction, red = opposite; darker = smaller p.
+function sigClass(t){
+  if (!isFinite(t.p)) return 'na';
+  const lvl = t.p < 0.001 ? 3 : t.p < 0.01 ? 2 : t.p < 0.05 ? 1 : 0;
+  if (!lvl) return '';
+  return (t.opposite ? 'r' : 'g') + lvl + (t.q < S.alpha ? ' qsig' : '');
+}
+function sidesText(t){
+  if (t.alt === 'two' || S.twoSided) return 'two-sided';
+  return 'one-sided' + (t.inv ? ', flipped because this fund is inverse' : '');
+}
+let tipCells = [];
 function renderSummary(){
   const AV = summarySyms().filter(sy => RES[sy]);
-  document.querySelectorAll('#famGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.fam === S.sumFam));
   const anyR = RES[AV.find(sy => INST[sy].type === 'index')] || RES[AV[0]] || RES[S.sym];
   if (!anyR) return;
-  const anyInv = AV.some(sy => INST[sy].lev < 0);
   document.getElementById('summarySub').textContent =
     `${rangeLabel()}: ${PREP[anyR.sym].d[0]} → ${PREP[anyR.sym].lastDate} · α = ${S.alpha} · ${S.twoSided ? 'two-sided' : 'one-sided in the claimed direction'} · ${AV.length} instruments`;
-  let h = '<tr><th>Saying</th><th class="wrap col-test" style="min-width:130px">Primary test</th>';
+  // Header: family row, then one narrow column per instrument
+  const fams = [];
+  AV.forEach(sy => { const f = INST[sy].family; if (!fams.length || fams[fams.length - 1].f !== f) fams.push({ f, n: 0 }); fams[fams.length - 1].n++; });
+  const firstOfFam = new Set(); { let k = 0; fams.forEach(g => { firstOfFam.add(AV[k]); k += g.n; }); }
+  let h = '<tr><th rowspan="2" style="vertical-align:bottom">Saying</th>' +
+    fams.map(g => `<th class="fam-h sep" colspan="${g.n}" style="color:${FAMILY_COLORS[g.f] || '#e7ebf2'}">${esc(FAMS[g.f] || g.f)}</th>`).join('') + '</tr><tr>';
   AV.forEach(sy => { const i = INST[sy];
-    h += `<th class="sep inst-h" title="${esc(i.name)}"><div style="color:${FAMILY_COLORS[i.family] || '#e7ebf2'}">${esc(nm(sy))}</div><div class="lev ${levCls(i.lev)}">${i.type === 'index' ? 'index' : levTxt(i.lev)}</div></th>`; });
+    h += `<th class="inst-h${firstOfFam.has(sy) ? ' sep' : ''}" title="${esc(i.name)}"><div style="color:${FAMILY_COLORS[i.family] || '#e7ebf2'}">${esc(sy.replace('^', ''))}</div><div class="lev ${levCls(i.lev)}">${i.type === 'index' ? 'index' : levTxt(i.lev)}</div></th>`; });
   h += '</tr>';
-  anyR.tests.forEach((t0, i) => {
-    const flipNote = anyInv && t0.dir !== 0 && t0.id !== 'jan' && !S.twoSided ? ' · flipped for inverse ETFs' : '';
-    const altT = t0.alt === 'two' ? 'two-sided' : S.twoSided ? 'two-sided' : 'one-sided';
-    h += `<tr><td class="clickable-cell" data-tab="${t0.tab}" style="cursor:pointer"><div class="claim-name">${esc(t0.claim)}</div><div class="claim-sub">${esc(t0.sub)}</div></td>
-          <td class="wrap col-test" style="min-width:130px"><div>${esc(t0.test)}</div><div class="claim-sub">${altT}${flipNote}</div></td>`;
-    AV.forEach(sy => {
-      const t = RES[sy].tests[i], v = verdictOf(t);
-      const ec = t.dir === 0 || t.id === 'jan' ? '' : cls(t.effect);
-      h += `<td class="cellv sep ${v.c}" data-sym="${esc(sy)}" data-tab="${t.tab}" title="${esc(nm(sy))}: ${esc(v.txt)} · n = ${esc(t.n)}${t.inv ? ' · inverse: saying predicts the opposite sign' : ''}">
-              <div class="eff ${ec}">${t.fmt(t.effect)}</div><div class="pq">p ${fmtP(t.p)} · q ${fmtP(t.q)}</div></td>`;
+  tipCells = [];
+  TAB_GROUPS.forEach(g => {
+    h += `<tr class="grp-row"><td>${esc(g.label)}</td><td colspan="${AV.length}"></td></tr>`;
+    g.ids.forEach(id => {
+      const t0 = testById(anyR, id); if (!t0) return;
+      const open = openInfo.has(id);
+      h += `<tr><td><span class="claim-name claim-link" data-tab="${t0.tab}">${esc(t0.claim)}</span><button class="info-btn${open ? ' open' : ''}" data-id="${id}" aria-label="About this test" title="About this test">i</button>
+        <div class="claim-info" ${open ? '' : 'hidden'}>${esc(t0.sub)}.<br>Primary test: ${esc(t0.test)} (${t0.alt === 'two' || S.twoSided ? 'two-sided' : 'one-sided'}${AV.some(sy => INST[sy].lev < 0) && t0.dir !== 0 && id !== 'jan' && !S.twoSided ? '; flipped for inverse ETFs' : ''}).</div></td>`;
+      AV.forEach(sy => {
+        const t = testById(RES[sy], id), k = tipCells.length;
+        tipCells.push({ sy, t });
+        h += `<td class="cellv ${sigClass(t)}${firstOfFam.has(sy) ? ' sep' : ''}" data-k="${k}">${shortVal(t)}</td>`;
+      });
+      h += '</tr>';
     });
-    h += '</tr>';
   });
-  document.getElementById('summaryTable').innerHTML = h;
+  const tbl = document.getElementById('summaryTable');
+  tbl.innerHTML = h;
   const nY = anyR.sim.d.length;
   document.getElementById('summaryNote').innerHTML =
-    `<b>How to read this.</b> Each cell: effect, p = chance of an effect at least this large if the saying were false, q = p adjusted for testing ${anyR.tests.length} sayings at once
-    (Benjamini–Hochberg, within each instrument). For <span class="inv-note">inverse ETFs</span> the saying predicts the opposite sign (a Santa rally should make SQQQ fall), so their one-sided tests are flipped;
+    `<b>How to read this.</b> Each cell is the size of the effect (percentage points, or per day for the daily effects); its colour shows how unlikely that is if the saying were false.
+    q = p adjusted for testing ${anyR.tests.length} sayings at once (Benjamini–Hochberg, within each instrument). For <span class="inv-note">inverse ETFs</span> the saying predicts the opposite sign (a Santa rally should make SQQQ fall), so their one-sided tests are flipped and green still means "as the saying predicts";
     leveraged ETFs should show roughly the index effect times the leverage, minus volatility decay and fees. ETFs use dividend-adjusted prices, indices do not.
     All instruments in a family are driven by the same index, so agreement across them is <b>not</b> independent confirmation — it mostly shows the effect scaling with leverage.
     With ~${nY} years of data, yearly sayings can only be detected if the effect is large.` +
     (S.range === '5' ? `<br><b>Last 5 years:</b> with 5 yearly observations an exact two-sided test cannot go below p = 2/2⁵ = 0.0625, and the presidential-cycle tests rest on one or two years per group,
       so most yearly sayings cannot reach significance in this range whatever the data show. Treat this view as descriptive.` : '') +
     (S.range !== 'all' ? `<br>Comparing ranges is informal: the shorter ranges are subsets of the longer ones, not independent tests.` : '');
-  document.querySelectorAll('#summaryTable td.cellv').forEach(td => td.addEventListener('click', () => {
-    S.sym = td.dataset.sym; saveSettings(); document.getElementById('symSelect').value = S.sym; switchTab(td.dataset.tab); renderAll(); }));
-  document.querySelectorAll('#summaryTable td.clickable-cell').forEach(td => td.addEventListener('click', () => switchTab(td.dataset.tab)));
+  tbl.querySelectorAll('td.cellv').forEach(td => {
+    td.addEventListener('click', () => { const c = tipCells[+td.dataset.k]; hideTip(); selectSym(c.sy); switchTab(c.t.tab); });
+    td.addEventListener('mousemove', ev => showTip(summaryTip(tipCells[+td.dataset.k]), ev.clientX, ev.clientY));
+    td.addEventListener('mouseleave', hideTip);
+  });
+  tbl.querySelectorAll('.claim-link').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+  tbl.querySelectorAll('.info-btn').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const id = b.dataset.id, box = b.parentElement.querySelector('.claim-info');
+    if (openInfo.has(id)) openInfo.delete(id); else openInfo.add(id);
+    box.hidden = !openInfo.has(id); b.classList.toggle('open', openInfo.has(id));
+  }));
   renderLeverage(AV);
 }
+function summaryTip(c){
+  const t = c.t, i = INST[c.sy], v = verdictOf(t);
+  return `<b>${esc(c.sy)}</b> · ${i.type === 'index' ? 'index' : levTxt(i.lev)} ${esc(FAMS[i.family] || '')}<br>
+    <b>${esc(t.claim)}</b><br>
+    <span class="mono">Value: ${esc(t.fmt(t.effect))} · ${esc(v.txt)}</span><br>
+    <span class="mono">${pEq('p', t.p)} · ${pEq('q', t.q)}</span><br>
+    Test: ${esc(t.test)} (${esc(sidesText(t))}) · n = ${esc(t.n)}`;
+}
+const pEq = (name, v) => !isFinite(v) ? name + ' = --' : v < 0.001 ? name + ' < 0.001' : name + ' = ' + fmtP(v);
+function showTip(html, x, y){
+  const el = document.getElementById('tip'); el.innerHTML = html; el.style.display = 'block';
+  const w = el.offsetWidth, hh = el.offsetHeight;
+  let left = x + 14, top = y + 14;
+  if (left + w > window.innerWidth - 8) left = x - w - 14;
+  if (top + hh > window.innerHeight - 8) top = y - hh - 14;
+  el.style.left = Math.max(8, left) + 'px'; el.style.top = Math.max(8, top) + 'px';
+}
+function hideTip(){ document.getElementById('tip').style.display = 'none'; }
+function selectSym(sy){ S.sym = sy; saveSettings(); document.getElementById('symSelect').value = sy; renderAll(); }
 
 // Effect of one saying against each instrument's leverage, with the line the index effect × leverage would give.
 const LEV_SAYINGS = ['sim', 'santa', 'sept', 'tom', 'monday', 'pre', 'mid', 'postmid', 'postpres'];
@@ -1349,11 +1460,15 @@ const testById = (R, id) => R.tests.find(t => t.id === id);
 function renderMonths(R){
   const kind = S.period || 'month';
   if (kind !== 'month') ensurePeriods(R);
+  renderCalRows();
   const M = kind === 'week' ? R.weeks : kind === 'quarter' ? R.quarters : kind === 'mq' ? R.mq : R.months, def = M.def, P = PREP[R.sym];
   document.querySelectorAll('#periodGroup .roll-btn').forEach(b => b.classList.toggle('active', b.dataset.period === kind));
   document.querySelectorAll('.periodWord').forEach(el => el.textContent = def.plural);
   document.getElementById('periodTitle').textContent = `Average return by calendar ${def.word}`;
-  document.getElementById('periodChartTitle').textContent = kind === 'mq' ? 'Mean monthly return by month of the quarter ± 95% CI' : `Mean ${def.adj} return ± 95% CI`;
+  document.getElementById('periodChartTitle').textContent = kind === 'mq' ? 'Mean monthly return by month of the quarter, every index and ETF' : `Mean ${def.adj} return, every index and ETF`;
+  const inst = INST[R.sym];
+  document.getElementById('calDetailTitle').textContent = `${R.sym} · ${inst.type === 'index' ? inst.name : levTxt(inst.lev) + ' ' + (FAMS[inst.family] || '')} — by ${def.word}`;
+  document.getElementById('heatSym').textContent = R.sym;
   document.getElementById('heatTitle').textContent = `Every ${def.word}, every year`;
   document.getElementById('heatSub').textContent = `% change in the ${def.obsOne}` + (kind === 'week' ? ' (ISO weeks, Mon–Fri)' : kind === 'mq' ? ' · one row per quarter' : '');
   const tested = M.per.filter(o => o.n >= MIN_N);
@@ -1369,25 +1484,9 @@ function renderMonths(R){
   vb += `<br><span class="note">The market rose in ${(M.overallUp * 100).toFixed(0)}% of all ${def.obs} (average ${pctLog(M.overallMean, 2)} per ${def.obsOne}), so a period can differ from 0 just because stocks usually go up.
     "Different from the other ${def.plural}" is the test of a real seasonal pattern.` +
     (kind === 'week' ? ` With ${tested.length} weeks tested, about ${Math.round(tested.length * 0.05)} would reach p &lt; 0.05 by chance alone — rely on the † marks.` : '') + `</span>`;
-  document.getElementById('monthsVerdict').innerHTML = vb;
+  document.getElementById('monthsVerdict').innerHTML = `<b>${esc(R.sym)}</b><br>` + vb;
   const ns = tested.map(o => o.n);
   document.getElementById('monthsChartSub').textContent = !ns.length ? '' : Math.min(...ns) === Math.max(...ns) ? `${ns[0]} ${def.nUnit} per ${def.word}` : `${Math.min(...ns)}–${Math.max(...ns)} ${def.nUnit} per ${def.word}`;
-  const showP = kind !== 'week';
-  makeChart('chart-months', {
-    type: 'bar',
-    data: { labels: M.per.map(o => o.name), datasets: [{
-      data: M.per.map(o => o.mean * 100), _ci: M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]),
-      _labels: M.per.map(o => ({ text: stars(o.p0) + (o.q0 < S.alpha ? '†' : ''), sub: showP && stars(o.p0) ? (o.p0 < 0.001 ? 'p<0.001' : 'p=' + fmtP(o.p0)) : '' })),
-      backgroundColor: M.per.map(o => o.mean >= 0 ? 'rgba(89,209,154,0.55)' : 'rgba(226,104,126,0.55)'),
-      borderColor: M.per.map(o => o.q < S.alpha ? '#ffffff' : 'transparent'), borderWidth: M.per.map(o => o.q < S.alpha ? 2 : 0) }] },
-    options: { layout: { padding: { top: showP ? 26 : 14 } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const o = M.per[c.dataIndex];
-        return [`mean ${pctLog(o.mean, 2)}  (95% CI ${pctLog(o.ci[0], 1)} to ${pctLog(o.ci[1], 1)}) · n = ${o.n}`,
-                `vs 0: p = ${fmtP(o.p0)} ${stars(o.p0)}${o.q0 < S.alpha ? ' †' : ''} · q = ${fmtP(o.q0)}`,
-                `vs other ${def.plural}: p = ${fmtP(o.pTwo)} · q = ${fmtP(o.q)}`]; } } } },
-      scales: { y: { ...ciBounds(M.per.map(o => [o.ci[0] * 100, o.ci[1] * 100]), M.per.map(o => o.mean * 100)), ticks: { callback: pctTick(1) }, grid: gridOpt },
-                x: { grid: { display: false }, ticks: kind === 'week' ? { autoSkip: true, maxTicksLimit: 14, maxRotation: 0 } : {} } } }
-  });
   let h = `<tr><th rowspan="2">${kind === 'mq' ? 'Month of qtr' : def.word[0].toUpperCase() + def.word.slice(1)}</th><th rowspan="2">n</th><th rowspan="2">Mean</th><th rowspan="2">Median</th><th rowspan="2">% up</th>
     <th class="grp sep" colspan="3">Different from 0?</th><th class="grp sep" colspan="3">Different from other ${def.plural}?</th></tr>
     <tr><th class="sep">p</th><th></th><th>q</th><th class="sep">diff</th><th>p</th><th>q</th></tr>`;
@@ -1423,6 +1522,73 @@ function renderMonths(R){
     hh += '</tr>';
   });
   heat.innerHTML = hh;
+}
+// Left side of the Calendar tab: one short bar chart per instrument, same period axis.
+let calToken = 0;
+const pickPeriods = (R, kind) => kind === 'week' ? R.weeks : kind === 'quarter' ? R.quarters : kind === 'mq' ? R.mq : R.months;
+async function renderCalRows(){
+  const my = ++calToken, kind = S.period || 'month', def = PERIODS[kind];
+  const syms = SYMS.filter(sy => RES[sy]);
+  const box = document.getElementById('calRows');
+  if (kind !== 'month') {
+    const need = syms.filter(sy => !RES[sy].weeks);
+    for (let k = 0; k < need.length; k++) {
+      box.innerHTML = `<p class="note">Computing ${def.word} tables for every index and ETF: ${k + 1} of ${need.length} (${esc(nm(need[k]))})…</p>`;
+      document.getElementById('status').textContent = `Calendar: ${def.word} tables ${k + 1}/${need.length} · ${nm(need[k])}…`;
+      await new Promise(r => setTimeout(r, 0));
+      if (my !== calToken) return;
+      ensurePeriods(RES[need[k]]);
+    }
+    if (need.length) document.getElementById('status').textContent = `${def.word} tables ready · settings saved`;
+  }
+  if (my !== calToken || !syms.length) return;
+  Object.keys(charts).filter(k => k.startsWith('calc-')).forEach(k => { charts[k].destroy(); delete charts[k]; });
+  const ref = pickPeriods(RES[syms[0]], kind);
+  const n = ref.per.length;
+  const tickName = (o, j) => kind === 'week' ? (j % 4 === 0 ? 'W' + o.lab : '') : kind === 'mq' ? ['1st', '2nd', '3rd'][j] : o.name;
+  const ticks = `<div class="cal-axis"><div></div><div class="cal-ticks" style="grid-template-columns:repeat(${n},1fr)">${ref.per.map((o, j) => `<span>${tickName(o, j)}</span>`).join('')}</div></div>`;
+  let h = ticks, lastFam = null;
+  syms.forEach((sy, k) => {
+    const i = INST[sy];
+    if (i.family !== lastFam) { lastFam = i.family; h += `<div class="cal-fam" style="color:${FAMILY_COLORS[i.family] || '#e7ebf2'}">${esc(FAMS[i.family] || i.family)}</div>`; }
+    const M = pickPeriods(RES[sy], kind);
+    const mx = Math.max(...M.per.filter(o => o.n >= MIN_N && isFinite(o.mean)).map(o => Math.abs(o.mean)), 0);
+    h += `<div class="cal-row${sy === S.sym ? ' sel' : ''}" data-sym="${esc(sy)}">
+      <div class="cal-lab"><b>${esc(sy.replace('^', ''))}</b><span class="lev ${levCls(i.lev)}">${i.type === 'index' ? 'index' : levTxt(i.lev)}</span><span class="scale">±${(mx * 100).toFixed(1)}%</span></div>
+      <div class="cal-chart"><canvas id="calc-${k}"></canvas></div></div>`;
+  });
+  h += ticks;
+  box.innerHTML = h;
+  const showStars = kind !== 'week';
+  syms.forEach((sy, k) => {
+    const M = pickPeriods(RES[sy], kind);
+    const vals = M.per.map(o => o.n >= MIN_N && isFinite(o.mean) ? o.mean * 100 : null);
+    const mx = Math.max(...vals.filter(v => v !== null).map(Math.abs), 1e-6) * (showStars ? 1.55 : 1.15);
+    makeChart('calc-' + k, {
+      type: 'bar',
+      data: { labels: M.per.map(o => o.name), datasets: [{
+        data: vals, _small: true,
+        _labels: showStars ? M.per.map(o => ({ text: stars(o.p0) + (o.q0 < S.alpha ? '†' : '') })) : null,
+        backgroundColor: M.per.map(o => (o.mean >= 0 ? 'rgba(89,209,154,' : 'rgba(226,104,126,') + (o.p0 < 0.05 ? '0.9)' : '0.3)')),
+        borderColor: M.per.map(o => o.q < S.alpha ? '#ffffff' : 'transparent'), borderWidth: M.per.map(o => o.q < S.alpha ? 1.5 : 0),
+        categoryPercentage: 0.86, barPercentage: 0.92 }] },
+      options: { layout: { padding: 0 }, events: ['mousemove', 'mouseout', 'click'],
+        plugins: { legend: { display: false }, tooltip: { enabled: false, external: c => calTip(c, sy, M) } },
+        scales: { x: { display: false }, y: { display: false, min: -mx, max: mx } } }
+    });
+  });
+  box.querySelectorAll('.cal-row').forEach(row => row.addEventListener('click', () => { hideTip(); if (row.dataset.sym !== S.sym) selectSym(row.dataset.sym); }));
+}
+function calTip(ctx, sy, M){
+  const tt = ctx.tooltip;
+  if (!tt || tt.opacity === 0 || !tt.dataPoints || !tt.dataPoints.length) { hideTip(); return; }
+  const o = M.per[tt.dataPoints[0].dataIndex], rect = ctx.chart.canvas.getBoundingClientRect(), def = M.def;
+  const pTxt = p => !isFinite(p) ? '--' : p < 0.001 ? 'p < 0.001' : 'p = ' + fmtP(p);
+  showTip(`<b>${esc(sy)}</b> · ${esc(o.name)}<br>` + (o.n < MIN_N ? `<span class="mono">only ${o.n} ${def.nUnit} — not tested</span>` :
+    `<span class="mono">mean ${pctLog(o.mean, 2)} · median ${pctLog(o.median, 2)} · up ${(o.up * 100).toFixed(0)}% · n = ${o.n}</span><br>
+     <span class="mono">vs 0: ${pTxt(o.p0)} <span class="stars">${stars(o.p0)}${o.q0 < S.alpha ? '†' : ''}</span> · q = ${fmtP(o.q0)}</span><br>
+     <span class="mono">vs other ${esc(def.plural)}: ${pTxt(o.pTwo)} · q = ${fmtP(o.q)}</span>`),
+    rect.left + tt.caretX, rect.top + tt.caretY);
 }
 function heatCell(r, scale, sepCol){
   if (r === undefined || r === null) return `<td class="${sepCol ? 'sep' : ''}"></td>`;
@@ -1630,7 +1796,7 @@ function renderMethods(){
   <span class="badge yes">Supported</span> only when q &lt; α. <span class="badge weak">Weak</span> means p &lt; α but not after the correction.</p>
 
   <h3>Limits — read before trading on any of this</h3>
-  <p>• <b>Small samples.</b> Fifteen years means fifteen Sell-in-May comparisons, fifteen Santa windows and three or four of each presidential-cycle year. Only large effects can be detected; "not supported" usually means "not enough evidence", not "proven false". Re-run the download with more years (<code>node getSeasonality.js 30</code>) for more power.</p>
+  <p>• <b>Small samples.</b> Most sayings give one data point per year: 30 years means 30 Sell-in-May comparisons, 30 Santa windows and seven or eight of each presidential-cycle year (fewer for ETFs that launched later, and for the 10- and 5-year views). Only fairly large effects can be detected; "not supported" usually means "not enough evidence", not "proven false". The download length is set when running the script (<code>node getSeasonality.js</code> = 30 years; <code>node getSeasonality.js 40</code> for more).</p>
   <p>• <b>Correlated instruments.</b> The indices move together and every ETF follows its index, so the same result across many of them is not independent confirmation.</p>
   <p>• <b>Data snooping.</b> These sayings became famous because they worked in some past period. This data is (mostly) after they were popularised, which makes it a fair out-of-sample test — but small samples cut both ways.</p>
   <p>• <b>Strategy chart.</b> Being out of the market earns 0% here; in reality cash or bonds earn interest, and trading has costs and taxes.</p>
@@ -1706,6 +1872,7 @@ function rangeLabel(){
 }
 
 function switchTab(tab){
+  hideTip();
   document.querySelectorAll('#tabGroup .range-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
   window.scrollTo({ top: 0 });
@@ -1713,7 +1880,7 @@ function switchTab(tab){
 function wire(){
   document.getElementById('tabGroup').addEventListener('click', e => { const b = e.target.closest('.range-btn'); if (b) switchTab(b.dataset.tab); });
   document.getElementById('symSelect').addEventListener('change', e => { S.sym = e.target.value; saveSettings(); renderAll(); });
-  document.getElementById('famGroup').addEventListener('click', e => { const b = e.target.closest('.roll-btn'); if (!b) return; S.sumFam = b.dataset.fam; saveSettings(); renderAll(); });
+  window.addEventListener('scroll', hideTip, { passive: true });
   document.getElementById('levSaying').addEventListener('change', e => { S.levSaying = e.target.value; saveSettings(); renderLeverage(summarySyms().filter(sy => RES[sy])); });
   document.getElementById('dataRangeGroup').addEventListener('click', e => {
     const b = e.target.closest('.roll-btn'); if (!b || b.dataset.range === S.range) return;
