@@ -44,10 +44,8 @@
   #asOf{ color:var(--text-dim); font-size:12.5px; }
 
   .controls{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
-  .offset-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:2px 0 8px; }
-  .offset-bar .roll-toggle{ margin:0; }
-  .offset-info{ font-size:11px; color:var(--text-dim); line-height:1.5; }
-  .offset-info b{ color:var(--text); font-weight:600; }
+  .axis-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:2px 0 8px; }
+  .axis-bar .roll-toggle{ margin:0; }
   .tab-group{ display:flex; gap:4px; border-bottom:1px solid var(--panel-border); margin-bottom:14px; }
   .tab-btn{ background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; padding:8px 16px;
     color:var(--text-dim); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
@@ -528,16 +526,11 @@ function main(groupKey){
         <span class="sym"><span style="color:${COLORS[y]}">${disp(y)}</span> <span style="color:var(--text-dim)">vs</span> <span style="color:${COLORS[x]}">${disp(x)}</span></span>
         <span class="sub" id="fitEq-${cssId(key)}"></span>
       </div>
-      ${y === F2 ? `<div class="offset-bar">
-        <div class="roll-toggle" id="offsetGroup">
-          <button type="button" class="roll-btn active" data-offset="off">As is</button>
-          <button type="button" class="roll-btn" data-offset="on">With offsets</button>
-        </div>
+      ${y === F2 ? `<div class="axis-bar">
         <div class="roll-toggle" id="axisGroup">
           <button type="button" class="roll-btn active" data-axis="linear">Linear</button>
           <button type="button" class="roll-btn" data-axis="log">Log</button>
         </div>
-        <span class="offset-info mono" id="offsetInfo"></span>
       </div>` : ''}
       <div class="chart-wrap tall"><canvas id="scatterChart-${cssId(key)}"></canvas></div>
       <div class="legend-row grad">
@@ -560,29 +553,13 @@ function main(groupKey){
     if (keep) selectDate(keep);
   });
 
-  const offsetGroup = document.getElementById('offsetGroup');
-  if (offsetGroup) offsetGroup.addEventListener('click', e => {
-    const btn = e.target.closest('.roll-btn');
-    if (!btn) return;
-    offsetMode = btn.dataset.offset === 'on';
-    offsetGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', b === btn));
-    showAxisButtons();
-    const keep = selectedDate;
-    render(currentRange);
-    if (keep) selectDate(keep);
-  });
-  // Linear / Log is remembered separately for "As is" (starts linear) and "With offsets" (starts log).
+  // Prices view of the 3x-fund chart: Linear / Log axes.
   const axisGroup = document.getElementById('axisGroup');
-  function showAxisButtons(){
-    if (!axisGroup) return;
-    const isLog = logAxesFor[offsetMode ? 'on' : 'off'];
-    axisGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', (b.dataset.axis === 'log') === isLog));
-  }
   if (axisGroup) axisGroup.addEventListener('click', e => {
     const btn = e.target.closest('.roll-btn');
     if (!btn) return;
-    logAxesFor[offsetMode ? 'on' : 'off'] = btn.dataset.axis === 'log';
-    showAxisButtons();
+    logAxes = btn.dataset.axis === 'log';
+    axisGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', b === btn));
     const keep = selectedDate;
     render(currentRange);
     if (keep) selectDate(keep);
@@ -627,9 +604,7 @@ function main(groupKey){
   let scatterMeta = {};   // per scatter-pair lookup maps, used by the date explorer
   let selectedDate = null;
   let scatterMode = 'weekly';  // row 3: 'daily' | 'weekly' | 'monthly' returns, or 'prices'
-  let offsetMode = false;   // 3x-fund scatter: false = prices as is, true = prices minus fitted offsets
-  const logAxesFor = { off: false, on: true };   // 3x-fund scatter: log axes? per offset mode
-  const offsetCache = {};   // fitted offsets per range + pair (the fit takes ~0.1 s)
+  let logAxes = false;      // 3x-fund scatter, Prices view: log axes?
   let rollWindowMonths = 3;  // trailing window (months) for the rolling fund-vs-index beta traces
   let currentRange = 'all';
   let currentHorizonYears = 3;  // Row 2 time-horizon slider, independent of currentRange
@@ -738,56 +713,6 @@ function main(groupKey){
     });
     const bins = counts.map((_, i) => min + width * (i + 0.5));
     return { bins, counts, min, max, width };
-  }
-
-  // A 3x fund follows roughly a power of its index: (fund - a) = c * (index - b)^k.
-  // The offsets a and b are chosen to maximise R^2 of ln(fund - a) against ln(index - b).
-  // (A straight-line R^2 on the raw prices cannot change when constants are subtracted,
-  // so the offsets only matter on this log-log fit.)
-  function logR2(px, py, oX, oY){
-    const n = px.length;
-    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
-    for (let i = 0; i < n; i++) {
-      const a = Math.log(px[i] - oX), b = Math.log(py[i] - oY);
-      sx += a; sy += b; sxx += a*a; syy += b*b; sxy += a*b;
-    }
-    const vx = sxx - sx*sx/n, vy = syy - sy*sy/n, c = sxy - sx*sy/n;
-    return (vx > 0 && vy > 0) ? c*c / (vx*vy) : 0;
-  }
-  function bestOffsets(paired){
-    const px = paired.map(p => p.rawX), py = paired.map(p => p.rawY);
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < px.length; i++) {
-      if (px[i] < minX) minX = px[i]; if (px[i] > maxX) maxX = px[i];
-      if (py[i] < minY) minY = py[i]; if (py[i] > maxY) maxY = py[i];
-    }
-    // Search the gap between each series' lowest price and its offset, on a log scale.
-    // Offsets are amounts subtracted, kept between 0 (gap = lowest price) and just under the
-    // lowest price (tiny gap). Negative offsets are not allowed: over short windows the fit
-    // would otherwise keep improving as they run off towards minus infinity.
-    const lnGapX = Math.log(minX), lnGapY = Math.log(minY);
-    let xLo = lnGapX + Math.log(1e-4), xHi = lnGapX;
-    let yLo = lnGapY + Math.log(1e-4), yHi = lnGapY;
-    const clampX = v => Math.min(lnGapX, Math.max(lnGapX + Math.log(1e-4), v));
-    const clampY = v => Math.min(lnGapY, Math.max(lnGapY + Math.log(1e-4), v));
-    let best = { r2: -1 };
-    let steps = 30;
-    for (let pass = 0; pass < 6; pass++) {
-      for (let i = 0; i <= steps; i++) {
-        const lx = xLo + (xHi - xLo) * i / steps;
-        for (let j = 0; j <= steps; j++) {
-          const ly = yLo + (yHi - yLo) * j / steps;
-          const oX = Math.max(0, minX - Math.exp(lx)), oY = Math.max(0, minY - Math.exp(ly));
-          const r2 = logR2(px, py, oX, oY);
-          if (r2 > best.r2) best = { r2, lx, ly, oX, oY };
-        }
-      }
-      const dx = 2 * (xHi - xLo) / steps, dy = 2 * (yHi - yLo) / steps;
-      xLo = clampX(best.lx - dx); xHi = clampX(best.lx + dx); yLo = clampY(best.ly - dy); yHi = clampY(best.ly + dy);
-      steps = 10;
-    }
-    best.r2NoOffset = (minX > 0 && minY > 0) ? logR2(px, py, 0, 0) : NaN;
-    return best;
   }
 
   function linregress(points){
@@ -1010,25 +935,16 @@ function main(groupKey){
         };
       });
 
-      // 3x fund: offsets are always fitted (so they can be shown), but only applied when "With offsets" is on.
       const retMode = scatterMode !== 'prices';
-      const offsetBar = ySym === F2 ? document.querySelector('.offset-bar') : null;
-      if (offsetBar) offsetBar.style.display = retMode ? 'none' : '';
-      let fitted = null;
-      if (!retMode && ySym === F2 && paired.length > 10) {
-        const ck = range + '|' + key;
-        fitted = offsetCache[ck] || (offsetCache[ck] = bestOffsets(paired));
-      }
-      const off = (offsetMode && fitted) ? fitted : null;
-      const useLog = !retMode && ySym === F2 && logAxesFor[off ? 'on' : 'off'];
-      // As is on linear axes: price / latest - 1, i.e. % above/below the latest price, so the
+      const axisBar = ySym === F2 ? document.querySelector('.axis-bar') : null;
+      if (axisBar) axisBar.style.display = retMode ? 'none' : '';
+      const useLog = !retMode && ySym === F2 && logAxes;
+      // Prices on linear axes: price / latest - 1, i.e. % above/below the latest price, so the
       // latest date sits at (0, 0) and a fund with leverage L should hug the line y = L x near it.
       // (Log axes cannot show negative values, so they keep price / latest, where 1 = latest.)
-      const pct = !off && !useLog;   // % axes (also used by returns)
+      const pct = !useLog;   // % axes (prices on linear axes, and returns)
       const LEVERAGE = ySym === F2 ? 3 : 1;
-      const toPoint = (rawX, rawY) => off
-        ? { x: (rawX - off.oX) / (xLatest - off.oX), y: (rawY - off.oY) / (yLatest - off.oY) }
-        : { x: rawX / xLatest - (pct ? 1 : 0), y: rawY / yLatest - (pct ? 1 : 0) };
+      const toPoint = (rawX, rawY) => ({ x: rawX / xLatest - (pct ? 1 : 0), y: rawY / yLatest - (pct ? 1 : 0) });
       paired.forEach(p => Object.assign(p, toPoint(p.rawX, p.rawY)));
 
       // What is plotted: period returns, or the (transformed) prices themselves.
@@ -1044,14 +960,11 @@ function main(groupKey){
             return (rx === undefined || ry === undefined) ? null : { ...toPoint(rx, ry), rawX: rx, rawY: ry, date: d };
           });
       scatterMeta[key] = { xByDate, yByDate, xLatest, yLatest, xSym, ySym, paired, toPoint, pointForDate };
-      // Fit: power law (straight on log-log) with offsets, straight line without.
-      // Drawn as a curve of many points so it is right on either axis type.
-      const fit = off
-        ? linregress(paired.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) })))
-        : linregress(pts);
+      // Straight-line fit, drawn as a curve of many points so it is right on log axes too.
+      const fit = linregress(pts);
       let fitLine = [];
       if (fit && pts.length) {
-        const f = off ? (x => Math.exp(fit.intercept) * x ** fit.slope) : (x => fit.slope * x + fit.intercept);
+        const f = x => fit.slope * x + fit.intercept;
         const xs = pts.map(p => p.x);
         const xMin = Math.min(...xs), xMax = Math.max(...xs), N = 80;
         for (let i = 0; i <= N; i++) {
@@ -1059,15 +972,6 @@ function main(groupKey){
           const y = f(x);
           if (!useLog || y > 0) fitLine.push({ x, y });
         }
-      }
-
-      if (ySym === F2) {
-        const info = document.getElementById('offsetInfo');
-        const amt = v => (v >= 0 ? '\u2212 ' : '+ ') + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (info) info.innerHTML = fitted
-          ? `Offsets: <b>${disp(ySym)} ${amt(fitted.oY)}</b> &nbsp;<b>${disp(xSym)} ${amt(fitted.oX)}</b><br>` +
-            `log\u2013log R\u00B2: ${isNaN(fitted.r2NoOffset) ? '--' : fitted.r2NoOffset.toFixed(3)} without \u2192 <b>${fitted.r2.toFixed(3)}</b> with offsets`
-          : 'Not enough data to fit offsets';
       }
 
       // Give x and y the same extent (min/max), with a little padding, so both
@@ -1096,8 +1000,6 @@ function main(groupKey){
       const eqEl = document.getElementById('fitEq-' + cssId(key));
       eqEl.textContent = !fit ? 'insufficient data' : retMode
         ? `beta ${fit.slope.toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)}  ·  ${pts.length} ${scatterMode.replace('ly', '').replace('dai', 'day')}s`
-        : off
-        ? `y = ${Math.exp(fit.intercept).toFixed(3)}\u00B7x^${fit.slope.toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)} (log\u2013log)`
         : `y = ${fit.slope.toFixed(3)}x ${fit.intercept >= 0 ? '+' : '-'} ${Math.abs(fit.intercept).toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)}`;
 
       scatterCharts[key] = new Chart(scatterCtx[key], {
@@ -1162,10 +1064,10 @@ function main(groupKey){
           scales: {
             x: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
                  ticks: pct ? { callback: pctTick } : {},
-                 title: { display: true, text: retMode ? disp(xSym) + ' ' + scatterMode + ' return' : pct ? disp(xSym) + ' price \u00f7 latest \u2212 1' : (off ? '(' + disp(xSym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(xSym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
+                 title: { display: true, text: retMode ? disp(xSym) + ' ' + scatterMode + ' return' : pct ? disp(xSym) + ' price \u00f7 latest \u2212 1' : disp(xSym) + ' price \u00f7 latest, log scale', color:'#8996ab' } },
             y: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
                  ticks: pct ? { callback: pctTick } : {},
-                 title: { display: true, text: retMode ? disp(ySym) + ' ' + scatterMode + ' return' : pct ? disp(ySym) + ' price \u00f7 latest \u2212 1' : (off ? '(' + disp(ySym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(ySym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
+                 title: { display: true, text: retMode ? disp(ySym) + ' ' + scatterMode + ' return' : pct ? disp(ySym) + ' price \u00f7 latest \u2212 1' : disp(ySym) + ' price \u00f7 latest, log scale', color:'#8996ab' } },
           }
         }
       });
