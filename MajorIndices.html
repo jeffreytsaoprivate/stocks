@@ -255,6 +255,12 @@
         <h2 id="row3Title">Correlation to Nasdaq-100</h2>
         <p id="row3Sub">Correlation with Nasdaq-100</p>
       </div>
+      <div class="roll-toggle" id="scatterModeGroup" style="margin-left:auto;">
+        <button type="button" class="roll-btn" data-smode="daily">Daily returns</button>
+        <button type="button" class="roll-btn active" data-smode="weekly">Weekly returns</button>
+        <button type="button" class="roll-btn" data-smode="monthly">Monthly returns</button>
+        <button type="button" class="roll-btn" data-smode="prices">Prices</button>
+      </div>
     </div>
     <div class="grid3" id="scatterRow"></div>
   </section>
@@ -403,7 +409,7 @@ function main(groupKey){
   document.title = G.name + ' vs. Index ETFs';
   document.getElementById('pageTitle').innerHTML = G.html + ' <span class="dim">vs.</span> Index ETFs <span class="dim">performance</span>';
   document.getElementById('row3Title').innerHTML = 'Correlation to ' + G.html;
-  document.getElementById('row3Sub').innerHTML = 'Correlation with ' + G.html;
+  document.getElementById('row3Sub').innerHTML = 'Fund return vs. ' + G.html + ' return over the same period (slope = beta)';
   const disp = sym => LABELS[sym] || sym;
   const GRAD_OLD = '#3d4a63'; // muted slate = oldest point; fades toward each symbol's own color at the latest point
 
@@ -538,9 +544,20 @@ function main(groupKey){
         <span><i style="background:${GRAD_OLD}"></i>oldest</span>
         <span><i style="background:${COLORS[y]}"></i>newest</span>
         <span><i style="background:#f2f4f8;border:2px solid ${COLORS[y]}"></i>selected date</span>
+        <span><i style="background:#8996ab"></i>${y === F2 ? 3 : 1}\u00d7 line</span>
       </div>`;
     scatterRow.appendChild(p);
     scatterCtx[key] = p.querySelector('canvas').getContext('2d');
+  });
+
+  document.getElementById('scatterModeGroup').addEventListener('click', e => {
+    const btn = e.target.closest('.roll-btn');
+    if (!btn) return;
+    scatterMode = btn.dataset.smode;
+    document.querySelectorAll('#scatterModeGroup .roll-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const keep = selectedDate;
+    render(currentRange);
+    if (keep) selectDate(keep);
   });
 
   const offsetGroup = document.getElementById('offsetGroup');
@@ -609,6 +626,7 @@ function main(groupKey){
   let commonDates = [];   // dates present across all 3 symbols in the current range, ascending
   let scatterMeta = {};   // per scatter-pair lookup maps, used by the date explorer
   let selectedDate = null;
+  let scatterMode = 'weekly';  // row 3: 'daily' | 'weekly' | 'monthly' returns, or 'prices'
   let offsetMode = false;   // 3x-fund scatter: false = prices as is, true = prices minus fitted offsets
   const logAxesFor = { off: false, on: true };   // 3x-fund scatter: log axes? per offset mode
   const offsetCache = {};   // fitted offsets per range + pair (the fit takes ~0.1 s)
@@ -672,6 +690,31 @@ function main(groupKey){
     const h = hex.replace('#','');
     return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
   }
+  // Period returns from paired prices (ascending). Each period closes on its last trading day:
+  // daily = every day, weekly = last day of each Mon-Sun week, monthly = last day of each calendar month.
+  function isoWeekKey(dateStr){
+    const d = new Date(dateStr + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);   // back to Monday
+    return d.toISOString().slice(0, 10);
+  }
+  function periodReturns(paired, mode, color){
+    const keyOf = mode === 'daily' ? (d => d) : mode === 'weekly' ? isoWeekKey : (d => d.slice(0, 7));
+    const closes = [];
+    paired.forEach(p => {
+      const k = keyOf(p.date);
+      if (closes.length && closes[closes.length - 1].k === k) closes[closes.length - 1].p = p;
+      else closes.push({ k, p });
+    });
+    const out = [];
+    for (let i = 1; i < closes.length; i++) {
+      const a = closes[i - 1].p, b = closes[i].p;
+      out.push({ x: b.rawX / a.rawX - 1, y: b.rawY / a.rawY - 1, ret: true, start: a.date, date: b.date, rawX: b.rawX, rawY: b.rawY });
+    }
+    const n = out.length;
+    out.forEach((p, i) => { p._color = lerpColor(GRAD_OLD, color, n > 1 ? i / (n - 1) : 1); });
+    return out;
+  }
+
   function lerpColor(hexA, hexB, t){
     const a = hexToRgb(hexA), b = hexToRgb(hexB);
     const r = Math.round(a[0] + (b[0]-a[0])*t);
@@ -968,29 +1011,48 @@ function main(groupKey){
       });
 
       // 3x fund: offsets are always fitted (so they can be shown), but only applied when "With offsets" is on.
+      const retMode = scatterMode !== 'prices';
+      const offsetBar = ySym === F2 ? document.querySelector('.offset-bar') : null;
+      if (offsetBar) offsetBar.style.display = retMode ? 'none' : '';
       let fitted = null;
-      if (ySym === F2 && paired.length > 10) {
+      if (!retMode && ySym === F2 && paired.length > 10) {
         const ck = range + '|' + key;
         fitted = offsetCache[ck] || (offsetCache[ck] = bestOffsets(paired));
       }
       const off = (offsetMode && fitted) ? fitted : null;
+      const useLog = !retMode && ySym === F2 && logAxesFor[off ? 'on' : 'off'];
+      // As is on linear axes: price / latest - 1, i.e. % above/below the latest price, so the
+      // latest date sits at (0, 0) and a fund with leverage L should hug the line y = L x near it.
+      // (Log axes cannot show negative values, so they keep price / latest, where 1 = latest.)
+      const pct = !off && !useLog;   // % axes (also used by returns)
+      const LEVERAGE = ySym === F2 ? 3 : 1;
       const toPoint = (rawX, rawY) => off
         ? { x: (rawX - off.oX) / (xLatest - off.oX), y: (rawY - off.oY) / (yLatest - off.oY) }
-        : { x: rawX / xLatest, y: rawY / yLatest };
-      if (off) paired.forEach(p => Object.assign(p, toPoint(p.rawX, p.rawY)));
+        : { x: rawX / xLatest - (pct ? 1 : 0), y: rawY / yLatest - (pct ? 1 : 0) };
+      paired.forEach(p => Object.assign(p, toPoint(p.rawX, p.rawY)));
 
-      scatterMeta[key] = { xByDate, yByDate, xLatest, yLatest, xSym, ySym, paired, toPoint };
-
-      const useLog = ySym === F2 && logAxesFor[off ? 'on' : 'off'];
+      // What is plotted: period returns, or the (transformed) prices themselves.
+      const pts = retMode ? periodReturns(paired, scatterMode, COLORS[ySym]) : paired;
+      const pointForDate = retMode
+        ? (d => {   // the return period that contains date d
+            let lo = 0, hi = pts.length;
+            while (lo < hi) { const mid = (lo + hi) >> 1; if (pts[mid].date < d) lo = mid + 1; else hi = mid; }
+            return (lo < pts.length && pts[lo].start < d) ? pts[lo] : null;
+          })
+        : (d => {
+            const rx = xByDate.get(d), ry = yByDate.get(d);
+            return (rx === undefined || ry === undefined) ? null : { ...toPoint(rx, ry), rawX: rx, rawY: ry, date: d };
+          });
+      scatterMeta[key] = { xByDate, yByDate, xLatest, yLatest, xSym, ySym, paired, toPoint, pointForDate };
       // Fit: power law (straight on log-log) with offsets, straight line without.
       // Drawn as a curve of many points so it is right on either axis type.
       const fit = off
         ? linregress(paired.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) })))
-        : linregress(paired);
+        : linregress(pts);
       let fitLine = [];
-      if (fit && paired.length) {
+      if (fit && pts.length) {
         const f = off ? (x => Math.exp(fit.intercept) * x ** fit.slope) : (x => fit.slope * x + fit.intercept);
-        const xs = paired.map(p => p.x);
+        const xs = pts.map(p => p.x);
         const xMin = Math.min(...xs), xMax = Math.max(...xs), N = 80;
         for (let i = 0; i <= N; i++) {
           const x = useLog ? xMin * (xMax / xMin) ** (i / N) : xMin + (xMax - xMin) * i / N;
@@ -1011,10 +1073,13 @@ function main(groupKey){
       // Give x and y the same extent (min/max), with a little padding, so both
       // axes are directly comparable and a 45-degree line means "equal move".
       let axisMin = 0, axisMax = 1;
-      if (paired.length) {
-        const allVals = paired.flatMap(p => [p.x, p.y]);
+      if (pts.length) {
+        const allVals = pts.flatMap(p => [p.x, p.y]);
         const rawMin = Math.min(...allVals), rawMax = Math.max(...allVals);
-        if (useLog) {         // log axes: pad by a factor
+        if (retMode) {        // returns: symmetric around 0, same on both axes
+          const m = Math.max(Math.abs(rawMin), Math.abs(rawMax)) * 1.05 || 0.01;
+          axisMin = -m; axisMax = m;
+        } else if (useLog) {         // log axes: pad by a factor
           axisMin = rawMin / 1.15;
           axisMax = rawMax * 1.15;
         } else {
@@ -1024,8 +1089,14 @@ function main(groupKey){
         }
       }
 
+      let refLine = [];
+      if (pct && pts.length) refLine = [{ x: axisMin, y: LEVERAGE * axisMin }, { x: axisMax, y: LEVERAGE * axisMax }];
+      const pctTick = v => Math.round(v * 100) + '%';
+
       const eqEl = document.getElementById('fitEq-' + cssId(key));
-      eqEl.textContent = !fit ? 'insufficient data' : off
+      eqEl.textContent = !fit ? 'insufficient data' : retMode
+        ? `beta ${fit.slope.toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)}  ·  ${pts.length} ${scatterMode.replace('ly', '').replace('dai', 'day')}s`
+        : off
         ? `y = ${Math.exp(fit.intercept).toFixed(3)}\u00B7x^${fit.slope.toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)} (log\u2013log)`
         : `y = ${fit.slope.toFixed(3)}x ${fit.intercept >= 0 ? '+' : '-'} ${Math.abs(fit.intercept).toFixed(2)}  ·  R\u00B2=${fit.r2.toFixed(3)}`;
 
@@ -1035,10 +1106,10 @@ function main(groupKey){
           datasets: [
             {
               label: LABELS[ySym] + ' vs ' + LABELS[xSym],
-              data: paired,
-              backgroundColor: paired.map(p => p._color),
-              borderColor: paired.map(p => p._color),
-              pointRadius: 2.5,
+              data: pts,
+              backgroundColor: pts.map(p => p._color),
+              borderColor: pts.map(p => p._color),
+              pointRadius: retMode && scatterMode !== 'daily' ? 3 : 2.5,
               pointHoverRadius: 5,
             },
             {
@@ -1061,6 +1132,16 @@ function main(groupKey){
               pointRadius: 6,
               pointHoverRadius: 7,
               pointStyle: 'circle',
+            },
+            {
+              label: LEVERAGE + 'x line',
+              type: 'line',
+              data: refLine,
+              borderColor: '#8996ab',
+              borderWidth: 1,
+              borderDash: [2,3],
+              pointRadius: 0,
+              fill: false,
             }
           ]
         },
@@ -1071,16 +1152,20 @@ function main(groupKey){
             tooltip: {
               filter: item => item.datasetIndex === 0 || item.datasetIndex === 2,
               callbacks: {
-                title: items => items[0]?.raw?.date || '',
-                label: ctx => `${disp(xSym)}: $${ctx.raw.rawX.toFixed(2)}   ${disp(ySym)}: $${ctx.raw.rawY.toFixed(2)}`,
+                title: items => { const r = items[0]?.raw; return r ? (r.ret ? r.start + ' \u2192 ' + r.date : r.date) : ''; },
+                label: ctx => ctx.raw.ret
+                  ? `${disp(xSym)}: ${(ctx.raw.x * 100).toFixed(2)}%   ${disp(ySym)}: ${(ctx.raw.y * 100).toFixed(2)}%`
+                  : `${disp(xSym)}: $${ctx.raw.rawX.toFixed(2)}   ${disp(ySym)}: $${ctx.raw.rawY.toFixed(2)}`,
               }
             }
           },
           scales: {
             x: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
-                 title: { display: true, text: (off ? '(' + disp(xSym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(xSym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
+                 ticks: pct ? { callback: pctTick } : {},
+                 title: { display: true, text: retMode ? disp(xSym) + ' ' + scatterMode + ' return' : pct ? disp(xSym) + ' price \u00f7 latest \u2212 1' : (off ? '(' + disp(xSym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(xSym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
             y: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
-                 title: { display: true, text: (off ? '(' + disp(ySym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(ySym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
+                 ticks: pct ? { callback: pctTick } : {},
+                 title: { display: true, text: retMode ? disp(ySym) + ' ' + scatterMode + ' return' : pct ? disp(ySym) + ' price \u00f7 latest \u2212 1' : (off ? '(' + disp(ySym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(ySym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
           }
         }
       });
@@ -1403,11 +1488,8 @@ function main(groupKey){
     Object.entries(scatterMeta).forEach(([key, meta]) => {
       const chart = scatterCharts[key];
       if (!chart) return;
-      const rawX = meta.xByDate.get(dateStr);
-      const rawY = meta.yByDate.get(dateStr);
-      chart.data.datasets[2].data = (rawX !== undefined && rawY !== undefined && meta.xLatest && meta.yLatest)
-        ? [{ ...meta.toPoint(rawX, rawY), rawX, rawY, date: dateStr }]
-        : [];
+      const pt = meta.pointForDate(dateStr);
+      chart.data.datasets[2].data = pt ? [pt] : [];
       chart.update('none');
     });
 
