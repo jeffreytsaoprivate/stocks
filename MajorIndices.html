@@ -527,6 +527,10 @@ function main(groupKey){
           <button type="button" class="roll-btn active" data-offset="off">As is</button>
           <button type="button" class="roll-btn" data-offset="on">With offsets</button>
         </div>
+        <div class="roll-toggle" id="axisGroup">
+          <button type="button" class="roll-btn active" data-axis="linear">Linear</button>
+          <button type="button" class="roll-btn" data-axis="log">Log</button>
+        </div>
         <span class="offset-info mono" id="offsetInfo"></span>
       </div>` : ''}
       <div class="chart-wrap tall"><canvas id="scatterChart-${cssId(key)}"></canvas></div>
@@ -545,6 +549,23 @@ function main(groupKey){
     if (!btn) return;
     offsetMode = btn.dataset.offset === 'on';
     offsetGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', b === btn));
+    showAxisButtons();
+    const keep = selectedDate;
+    render(currentRange);
+    if (keep) selectDate(keep);
+  });
+  // Linear / Log is remembered separately for "As is" (starts linear) and "With offsets" (starts log).
+  const axisGroup = document.getElementById('axisGroup');
+  function showAxisButtons(){
+    if (!axisGroup) return;
+    const isLog = logAxesFor[offsetMode ? 'on' : 'off'];
+    axisGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', (b.dataset.axis === 'log') === isLog));
+  }
+  if (axisGroup) axisGroup.addEventListener('click', e => {
+    const btn = e.target.closest('.roll-btn');
+    if (!btn) return;
+    logAxesFor[offsetMode ? 'on' : 'off'] = btn.dataset.axis === 'log';
+    showAxisButtons();
     const keep = selectedDate;
     render(currentRange);
     if (keep) selectDate(keep);
@@ -588,7 +609,8 @@ function main(groupKey){
   let commonDates = [];   // dates present across all 3 symbols in the current range, ascending
   let scatterMeta = {};   // per scatter-pair lookup maps, used by the date explorer
   let selectedDate = null;
-  let offsetMode = false;   // 3x-fund scatter: false = prices as is, true = fitted offsets on log-log axes
+  let offsetMode = false;   // 3x-fund scatter: false = prices as is, true = prices minus fitted offsets
+  const logAxesFor = { off: false, on: true };   // 3x-fund scatter: log axes? per offset mode
   const offsetCache = {};   // fitted offsets per range + pair (the fit takes ~0.1 s)
   let rollWindowMonths = 3;  // trailing window (months) for the rolling fund-vs-index beta traces
   let currentRange = 'all';
@@ -959,20 +981,21 @@ function main(groupKey){
 
       scatterMeta[key] = { xByDate, yByDate, xLatest, yLatest, xSym, ySym, paired, toPoint };
 
-      let fit, fitLine = [];
-      if (off) {
-        fit = linregress(paired.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) })));
-        if (fit) {
-          const xs = paired.map(p => p.x);
-          const xMin = Math.min(...xs), xMax = Math.max(...xs), c = Math.exp(fit.intercept);
-          fitLine = [{ x: xMin, y: c * xMin ** fit.slope }, { x: xMax, y: c * xMax ** fit.slope }];
-        }
-      } else {
-        fit = linregress(paired);
-        if (fit && paired.length) {
-          const xs = paired.map(p => p.x);
-          const xMin = Math.min(...xs), xMax = Math.max(...xs);
-          fitLine = [{ x: xMin, y: fit.slope*xMin + fit.intercept }, { x: xMax, y: fit.slope*xMax + fit.intercept }];
+      const useLog = ySym === F2 && logAxesFor[off ? 'on' : 'off'];
+      // Fit: power law (straight on log-log) with offsets, straight line without.
+      // Drawn as a curve of many points so it is right on either axis type.
+      const fit = off
+        ? linregress(paired.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) })))
+        : linregress(paired);
+      let fitLine = [];
+      if (fit && paired.length) {
+        const f = off ? (x => Math.exp(fit.intercept) * x ** fit.slope) : (x => fit.slope * x + fit.intercept);
+        const xs = paired.map(p => p.x);
+        const xMin = Math.min(...xs), xMax = Math.max(...xs), N = 80;
+        for (let i = 0; i <= N; i++) {
+          const x = useLog ? xMin * (xMax / xMin) ** (i / N) : xMin + (xMax - xMin) * i / N;
+          const y = f(x);
+          if (!useLog || y > 0) fitLine.push({ x, y });
         }
       }
 
@@ -991,7 +1014,7 @@ function main(groupKey){
       if (paired.length) {
         const allVals = paired.flatMap(p => [p.x, p.y]);
         const rawMin = Math.min(...allVals), rawMax = Math.max(...allVals);
-        if (off) {            // log axes: pad by a factor
+        if (useLog) {         // log axes: pad by a factor
           axisMin = rawMin / 1.15;
           axisMax = rawMax * 1.15;
         } else {
@@ -1054,10 +1077,10 @@ function main(groupKey){
             }
           },
           scales: {
-            x: { type: off ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
-                 title: { display: true, text: off ? '(' + disp(xSym) + ' \u2212 offset) \u00f7 latest, log scale' : disp(xSym) + ' price \u00f7 latest', color:'#8996ab' } },
-            y: { type: off ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
-                 title: { display: true, text: off ? '(' + disp(ySym) + ' \u2212 offset) \u00f7 latest, log scale' : disp(ySym) + ' price \u00f7 latest', color:'#8996ab' } },
+            x: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
+                 title: { display: true, text: (off ? '(' + disp(xSym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(xSym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
+            y: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
+                 title: { display: true, text: (off ? '(' + disp(ySym) + ' \u2212 offset) \u00f7 (latest \u2212 offset)' : disp(ySym) + ' price \u00f7 latest') + (useLog ? ', log scale' : ''), color:'#8996ab' } },
           }
         }
       });
