@@ -537,7 +537,7 @@ function main(groupKey){
         <span><i style="background:${GRAD_OLD}"></i>oldest</span>
         <span><i style="background:${COLORS[y]}"></i>newest</span>
         <span><i style="background:#f2f4f8;border:2px solid ${COLORS[y]}"></i>selected date</span>
-        <span><i style="background:#8996ab"></i>${y === F2 ? 3 : 1}\u00d7 line</span>
+        <span class="ref-legend"><i style="background:#8996ab"></i>${y === F2 ? 3 : 1}\u00d7 line</span>
       </div>`;
     scatterRow.appendChild(p);
     scatterCtx[key] = p.querySelector('canvas').getContext('2d');
@@ -942,12 +942,12 @@ function main(groupKey){
       const axisBar = scatterCtx[key].canvas.closest('.panel').querySelector('.axis-bar');
       if (axisBar) axisBar.style.display = retMode ? 'none' : '';
       const useLog = !retMode && logAxes;
-      // Prices on linear axes: price / latest - 1, i.e. % above/below the latest price, so the
-      // latest date sits at (0, 0) and a fund with leverage L should hug the line y = L x near it.
-      // (Log axes cannot show negative values, so they keep price / latest, where 1 = latest.)
-      const pct = !useLog;   // % axes (prices on linear axes, and returns)
+      // Returns: % axes with a 1x / 3x reference line. Prices: price / latest (1 = latest), no line.
+      const pct = retMode;
       const LEVERAGE = ySym === F2 ? 3 : 1;
-      const toPoint = (rawX, rawY) => ({ x: rawX / xLatest - (pct ? 1 : 0), y: rawY / yLatest - (pct ? 1 : 0) });
+      const refLegend = scatterCtx[key].canvas.closest('.panel').querySelector('.ref-legend');
+      if (refLegend) refLegend.style.display = retMode ? '' : 'none';
+      const toPoint = (rawX, rawY) => ({ x: rawX / xLatest, y: rawY / yLatest });
       paired.forEach(p => Object.assign(p, toPoint(p.rawX, p.rawY)));
 
       // What is plotted: period returns, or the (transformed) prices themselves.
@@ -991,7 +991,7 @@ function main(groupKey){
           axisMax = rawMax * 1.15;
         } else {
           const pad = (rawMax - rawMin) * 0.05 || 0.05;
-          axisMin = rawMin - pad;
+          axisMin = Math.max(0, rawMin - pad);   // price / latest is never negative
           axisMax = rawMax + pad;
         }
       }
@@ -1074,10 +1074,10 @@ function main(groupKey){
           scales: {
             x: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
                  ticks: pct ? { callback: pctTick } : {},
-                 title: { display: true, text: retMode ? disp(xSym) + ' ' + scatterMode + ' return' : pct ? disp(xSym) + ' price \u00f7 latest \u2212 1' : disp(xSym) + ' price \u00f7 latest, log scale', color:'#8996ab' } },
+                 title: { display: true, text: retMode ? disp(xSym) + ' ' + scatterMode + ' return' : disp(xSym) + ' price \u00f7 latest' + (useLog ? ', log scale' : ''), color:'#8996ab' } },
             y: { type: useLog ? 'logarithmic' : 'linear', min: axisMin, max: axisMax, grid: { color:'#1c2534' },
                  ticks: pct ? { callback: pctTick } : {},
-                 title: { display: true, text: retMode ? disp(ySym) + ' ' + scatterMode + ' return' : pct ? disp(ySym) + ' price \u00f7 latest \u2212 1' : disp(ySym) + ' price \u00f7 latest, log scale', color:'#8996ab' } },
+                 title: { display: true, text: retMode ? disp(ySym) + ' ' + scatterMode + ' return' : disp(ySym) + ' price \u00f7 latest' + (useLog ? ', log scale' : ''), color:'#8996ab' } },
           }
         }
       });
