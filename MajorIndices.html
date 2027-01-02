@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Major indices vs. Index ETFs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
-<link href="SP500.css" rel="stylesheet">
+<link href="stocks.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
 <style>
   :root{
@@ -526,12 +526,12 @@ function main(groupKey){
         <span class="sym"><span style="color:${COLORS[y]}">${disp(y)}</span> <span style="color:var(--text-dim)">vs</span> <span style="color:${COLORS[x]}">${disp(x)}</span></span>
         <span class="sub" id="fitEq-${cssId(key)}"></span>
       </div>
-      ${y === F2 ? `<div class="axis-bar">
-        <div class="roll-toggle" id="axisGroup">
+      <div class="axis-bar">
+        <div class="roll-toggle axis-group">
           <button type="button" class="roll-btn active" data-axis="linear">Linear</button>
           <button type="button" class="roll-btn" data-axis="log">Log</button>
         </div>
-      </div>` : ''}
+      </div>
       <div class="chart-wrap tall"><canvas id="scatterChart-${cssId(key)}"></canvas></div>
       <div class="legend-row grad">
         <span><i style="background:${GRAD_OLD}"></i>oldest</span>
@@ -553,17 +553,16 @@ function main(groupKey){
     if (keep) selectDate(keep);
   });
 
-  // Prices view of the 3x-fund chart: Linear / Log axes.
-  const axisGroup = document.getElementById('axisGroup');
-  if (axisGroup) axisGroup.addEventListener('click', e => {
+  // Prices view of both fund charts: Linear / Log axes (one setting, shown on both panels).
+  document.querySelectorAll('#scatterRow .axis-group').forEach(group => group.addEventListener('click', e => {
     const btn = e.target.closest('.roll-btn');
     if (!btn) return;
     logAxes = btn.dataset.axis === 'log';
-    axisGroup.querySelectorAll('.roll-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#scatterRow .axis-group .roll-btn').forEach(b => b.classList.toggle('active', (b.dataset.axis === 'log') === logAxes));
     const keep = selectedDate;
     render(currentRange);
     if (keep) selectDate(keep);
-  });
+  }));
 
   // Third row-3 panel: click a date on the index price chart to inspect that
   // week — highlights the matching point on both scatter charts above.
@@ -585,7 +584,7 @@ function main(groupKey){
       <span><i style="background:${COLORS[F1]}"></i>${F1}/${G.html} beta</span>
       <span><i style="background:${COLORS[F2]}"></i>${F2}/${G.html} beta</span>
     </div>
-    <div class="date-hint">Click the chart to inspect a week</div>
+    <div class="date-hint">Click this chart, or a point on a correlation chart, to pick a date</div>
     <div class="date-current mono" id="dateCurrent">--</div>
     <div class="date-readout" id="dateReadout"></div>
     <div class="date-nudge">
@@ -604,7 +603,7 @@ function main(groupKey){
   let scatterMeta = {};   // per scatter-pair lookup maps, used by the date explorer
   let selectedDate = null;
   let scatterMode = 'weekly';  // row 3: 'daily' | 'weekly' | 'monthly' returns, or 'prices'
-  let logAxes = false;      // 3x-fund scatter, Prices view: log axes?
+  let logAxes = false;      // fund scatters, Prices view: log axes?
   let rollWindowMonths = 3;  // trailing window (months) for the rolling fund-vs-index beta traces
   let currentRange = 'all';
   let currentHorizonYears = 3;  // Row 2 time-horizon slider, independent of currentRange
@@ -873,9 +872,13 @@ function main(groupKey){
 
     // ---- Row 1: price lines ----
     const priceYBounds = computePriceYBounds(dataByRange);
+    // One shared x-axis for all three price charts: every date any of them has in this range.
+    // A fund with a shorter history is blank (null) before its first price.
+    const priceDates = [...new Set(SYMBOLS.flatMap(s => dataByRange[s].map(p => p.date)))].sort();
 
     SYMBOLS.forEach(sym => {
       const pts = dataByRange[sym];
+      const priceOn = new Map(pts.map(p => [p.date, p.price]));
       const first = pts[0], last = pts[pts.length - 1];
       const rangeChg = first && last ? (last.price - first.price) / first.price : null;
       document.getElementById('pxSub-' + cssId(sym)).textContent =
@@ -889,9 +892,9 @@ function main(groupKey){
       priceCharts[sym] = new Chart(priceCtx[sym], {
         type: 'line',
         data: {
-          labels: pts.map(p => p.date),
+          labels: priceDates,
           datasets: [{
-            data: pts.map(p => p.price),
+            data: priceDates.map(d => priceOn.has(d) ? priceOn.get(d) : null),
             borderColor: COLORS[sym],
             backgroundColor: COLORS[sym] + '22',
             fill: true,
@@ -936,9 +939,9 @@ function main(groupKey){
       });
 
       const retMode = scatterMode !== 'prices';
-      const axisBar = ySym === F2 ? document.querySelector('.axis-bar') : null;
+      const axisBar = scatterCtx[key].canvas.closest('.panel').querySelector('.axis-bar');
       if (axisBar) axisBar.style.display = retMode ? 'none' : '';
-      const useLog = !retMode && ySym === F2 && logAxes;
+      const useLog = !retMode && logAxes;
       // Prices on linear axes: price / latest - 1, i.e. % above/below the latest price, so the
       // latest date sits at (0, 0) and a fund with leverage L should hug the line y = L x near it.
       // (Log axes cannot show negative values, so they keep price / latest, where 1 = latest.)
@@ -1049,6 +1052,13 @@ function main(groupKey){
         },
         options: {
           responsive: true, maintainAspectRatio: false,
+          onClick: (evt, _els, chart) => {
+            const pt = nearestScatterPoint(chart, evt);
+            if (pt) selectDate(pt.date);
+          },
+          onHover: (evt, _els, chart) => {
+            evt.native.target.style.cursor = nearestScatterPoint(chart, evt) ? 'pointer' : 'default';
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1101,6 +1111,7 @@ function main(groupKey){
 
     dateChartInstance = new Chart(dateCtx, {
       type: 'line',
+      plugins: [selectionLinePlugin],
       data: {
         labels: gspcLabels,
         datasets: [
@@ -1352,6 +1363,41 @@ function main(groupKey){
     });
   }
 
+  // Nearest plotted point (dataset 0) to a click, within 20 px; null if none.
+  // On ties (stacked points) the later one wins: it is drawn on top, so it is the one you see.
+  function nearestScatterPoint(chart, evt){
+    const els = chart.getDatasetMeta(0).data;
+    let best = null, bestD = 20 * 20;
+    for (let i = 0; i < els.length; i++) {
+      const dx = els[i].x - evt.x, dy = els[i].y - evt.y, d = dx*dx + dy*dy;
+      if (d <= bestD) { bestD = d; best = i; }
+    }
+    return best === null ? null : chart.data.datasets[0].data[best];
+  }
+
+  // Draws a dashed vertical line at the selected date on the date-explorer chart, and when a
+  // weekly/monthly return is selected, shades that return's period (previous close -> this close).
+  const selectionLinePlugin = {
+    id: 'selectionLine',
+    afterDatasetsDraw(chart){
+      const sel = chart.$selection;
+      if (!sel || sel.idx < 0) return;
+      const x = chart.scales.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
+      const xe = x.getPixelForValue(sel.idx);
+      ctx.save();
+      if (sel.startIdx >= 0 && sel.startIdx < sel.idx) {
+        const xs = x.getPixelForValue(sel.startIdx);
+        ctx.fillStyle = 'rgba(242,244,248,0.12)';
+        ctx.fillRect(xs, top, Math.max(1, xe - xs), bottom - top);
+      }
+      ctx.strokeStyle = '#f2f4f8';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xe, top); ctx.lineTo(xe, bottom); ctx.stroke();
+      ctx.restore();
+    }
+  };
+
   function selectDateByIndex(idx){
     if (!commonDates.length) return;
     idx = Math.max(0, Math.min(commonDates.length - 1, idx));
@@ -1402,6 +1448,9 @@ function main(groupKey){
       const radii = new Array(n).fill(0);
       const bg = new Array(n).fill(COLORS[BASE]);
       if (idx >= 0) { radii[idx] = 6; bg[idx] = '#f2f4f8'; }
+      // the return period containing this date (returns view), for shading
+      const period = Object.values(scatterMeta).map(m => m.pointForDate(dateStr)).find(p => p && p.ret);
+      dateChartInstance.$selection = { idx, startIdx: period ? labels.indexOf(period.start) : -1 };
       dateChartInstance.data.datasets[0].pointRadius = radii;
       dateChartInstance.data.datasets[0].pointBackgroundColor = bg;
       dateChartInstance.update('none');
@@ -1414,7 +1463,7 @@ function main(groupKey){
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: tooltipLabel } },
+        tooltip: { filter: item => item.raw !== null && item.raw !== undefined, callbacks: { label: tooltipLabel } },
       },
       scales: {
         x: { ticks: { maxTicksLimit: xTicks, color:'#8996ab' }, grid: { color:'#1c2534' } },
